@@ -1,0 +1,41 @@
+# Báo Cáo Bàn Giao Dự Án — Motion Control Studio (`v1.1.0-rc.1` + `v2.0` Native C++20 ONNX Engine)
+
+- **Task ID / branch / commit:** Full M0–M5 + Power-User Polish (`ADR-001`..`ADR-006`) + Distribution Kit | `main` & `feat/m0-m5-release-candidate` | Base verified SHA: `76b0fce29018c47cdc7501ad36a20278b7eb47a4` | Public Pre-Release tag: `v1.1.0-rc.1`
+- **Phạm vi và tài liệu đã đọc:** Toàn bộ `AGENTS.md`, `GEMINI.md`, `README.md`, `docs/01_PRODUCT.md`..`docs/12_MVP_REFINEMENT.md`, `docs/adr/001..006`, `planning/BACKLOG.csv`, `planning/TRACEABILITY.csv`, `planning/ACCEPTANCE_CHECKLIST.md`, `planning/AGENT_ROLES.json`.
+- **Acceptance IDs:** Toàn bộ tự động hóa `M0–M5` (`SYS-01..07`, `F-M01..F-M11`, `M-01..M-18` phần core/IPC/safety/packaging); phần `Hardware / Beta / Independent Review` (`M6`, `M13`) giữ nguyên trạng thái trung thực `NOT RUN` chờ chủ dự án và reviewer độc lập.
+- **Thiết kế & quyết định/ADR:**
+  - `docs/adr/001`..`004`: Bộ lọc `1-Euro`, `Precision Pinch Assist`, `Safe Timed Drag` 8s, `Tia Laser`/`Spotlight`, `2-Hand Zoom` (opt-in), `CLAHE` phòng tối, `Few-Shot Personal Pose`, `Browser Native Messaging` Named Pipe (0 mở cổng mạng), UTF-16 `model_asset_buffer` sửa lỗi đường dẫn tiếng Việt, loại bỏ `39.26 MiB` FFmpeg thừa, `Dual-Target Click Guard` Windows 11, song ngữ & Dark/Light Mode.
+  - `docs/adr/005`: Zero-hook `Keyboard Auto-Pause` (`Win32 GetLastInputInfo` + bộ lọc dội ngược `±90 ms`), 4 thanh trượt tinh chỉnh ngưỡng (`Pinch`, `Swipe`, `ScrollSpeed`, `SpotlightRadius`).
+  - `docs/adr/006`: Âm thanh phản hồi Opt-in trong RAM (`Win32SoundFeedback`), tự tiết kiệm pin `480×360 @ 12 FPS` (`Win32PowerStatusProvider`), giao diện song ngữ 100% `ResourceDictionary` (`Strings.vi.xaml`/`Strings.en.xaml`), và **Native C++20 + ONNX Runtime v1.32.0 Worker** (`native-worker/`, Windows Media Foundation, 0 Python, 0 OpenCV, 0 FFmpeg).
+- **Files thay đổi:** Giải pháp 5 tầng `.NET 10 LTS` (`src/*`), Python CPU worker (`worker/*`), Native C++20 ONNX worker (`native-worker/*`), bộ test (`tests/*`, `worker/tests/*`), tiện ích MV3 (`browser-extension/*`), bộ đóng gói & phân phối (`packaging/*`, `scripts/*`, `.github/workflows/*`), chính sách công khai (`LICENSE`, `PRIVACY.md`, `SECURITY.md`, `CONTRIBUTING.md`, `THIRD_PARTY_NOTICES.md`, `docs/SIGNPATH_POLICY.md`, `OWNER_NEXT_STEPS_VI.md`).
+- **Commands đã chạy (kết quả thật):**
+  - `.\scripts\build.ps1 -Configuration Release -Locked` → `exit 0` (`0 Warning(s), 0 Error(s)`)
+  - `.\scripts\test.ps1 -Configuration Release` → `exit 0` (`PASS` blueprint + `36/36` Core + `4/4` Integration + `18/18` Python = **`58/58 PASS`**)
+  - `.\scripts\verify-release.ps1` → `exit 0` (`allAutomatedPreReleaseChecksPassed: true`, `pdbCount: 0`, `ffmpegDllCount: 0`, `activeTcpSocketsDetected: 0`, đường dẫn tiếng Việt có dấu `PASS`)
+  - `.\scripts\submit-winget-pr.ps1` → `exit 0` (`Manifest validation succeeded.`, `HTTP 200 OK`)
+  - GitHub Actions `Windows Build & Contract CI` (`Run #50331528198` trên `76b0fce`) → **`success`** (`build-and-test` `1m35s` + `native-cpp20-onnx-worker` `1m38s`)
+  - GitHub Actions `Package & Verify Release Artifacts` (`Run #50327224268` trên `93b05d0`) → **`success`** (`6m40s`, `0` annotations/warnings), phát hành 9 tệp sạch tại `v1.1.0-rc.1`
+  - Kiểm chứng cục bộ file `motion_worker_native.exe` từ gói `v2.0 Native` trên Windows 11 thật → `SELF_CHECK_OK:hand_detector.onnx+hand_landmarks_detector.onnx:ORT_CPU_VERIFIED`, `MEDIAN_CPU_MS=10.95`, `SMOKE_OFF_RC=0`, `HEALTH_CHECK_RC=0`
+- **Unit/integration test:** **PASS** — `58/58` (.NET Core `36`, .NET Integration `4`, Python Worker `18`) + CI MSVC C++20 ONNX (`--self-check`, `--benchmark-dummy`, đường dẫn tiếng Việt, `--synthetic-smoke`) + `winget validate` PASS.
+- **Windows/manual/hardware:** **NOT RUN** đối với phiên webcam vật lý 10 phút & Beta 5–10 người dùng (`M6`/`M13`). Chỉ chạy kiểm chứng headless/binary trên máy Windows 11 x64 (không tự mở webcam thật).
+- **Benchmark trước/sau, cấu hình và phương pháp:**
+  - Gói Lite ZIP: Python `100.54 MiB` → Native C++20 ONNX **`14.60 MiB`** (**giảm 6.9×**).
+  - Bộ cài Non-Admin `.exe` (gồm full .NET 10 self-contained): Python `136.84 MiB` → Native C++20 ONNX **`53.68 MiB`** (**giảm 2.55×**).
+  - Gói Standalone ZIP: Python `162.63 MiB` → Native C++20 ONNX **`76.69 MiB`** (**giảm 2.12×**).
+  - Suy luận dummy ONNX CPU 640×480 trên Windows 11 thật (`motion_worker_native.exe --benchmark-dummy`): trung vị **`10.95 ms/khung hình`** *(lưu ý: benchmark khung trắng, chưa phải số đo webcam vật lý dài hạn)*.
+- **Bảo mật/quyền riêng tư/license review:** `PASS` — 100% MIT + Apache-2.0 (+ BSD-3-Clause NumPy & PSF Python trong gói chuẩn), 0 NuGet bên thứ ba ở production host, 0 network API (`SYS-07` kiểm tự động cho C#/Python/C++20), 0 socket TCP runtime, 0 keylogger/hook (`SetWindowsHookEx`), 0 quyền Admin (`asInvoker` / `PrivilegesRequired=lowest`), có `SBOM.json`, `PRIVACY.md`, `SECURITY.md`, `SIGNPATH_POLICY.md`, `THIRD_PARTY_NOTICES.md`.
+- **Vấn đề còn tồn tại, cách tái hiện, bước rollback:**
+  - Chưa chạy test webcam vật lý 10 phút & Beta 5–10 người dùng; bản `.exe` chưa ký số thương mại nên SmartScreen có thể hiện cảnh báo lần đầu cho tới khi chủ dự án kích hoạt SignPath Foundation.
+  - Rollback nhanh: quay về tag `v1.0.0-rc.2` (hoặc chọn engine `Python MediaPipe CPU` trong Tab *Thiết bị & Chất lượng* nếu muốn dự phòng từ Native C++20).
+- **Checklist đã cập nhật:** Đã đồng bộ `planning/CHANGELOG.md`, `OWNER_NEXT_STEPS_VI.md`, `docs/DISTRIBUTION_GUIDE.md`, `README.md`; giữ trung thực trạng thái `NOT RUN` cho hardware/beta trong `planning/ACCEPTANCE_CHECKLIST.md`.
+- **Đề xuất task tiếp theo (không tự đổi phạm vi):** Chủ dự án thực hiện checklist ngắn tại `OWNER_NEXT_STEPS_VI.md` (10 phút test webcam thật, 1 lượt review độc lập Codex/Claude Code trên SHA mới nhất, nộp SignPath/WinGet/Edge Add-ons).
+- **Người duyệt / trạng thái:** Chưa duyệt Stable `v1.0.0`/`v1.1.0` — đã phát hành Public Pre-Release `v1.1.0-rc.1` theo chỉ đạo trực tiếp của Owner.
+
+---
+
+- **Agent thực hiện / role hiện tại / reviewer độc lập:** Google Antigravity (Primary Developer) — chờ Codex và/hoặc Claude Code review độc lập theo `prompts/START_HERE.md`.
+- **Base commit / worktree / claim và file ownership:** `main` (`76b0fce`), không còn file chưa commit.
+- **Acceptance scope:** Full automated end-to-end (`M0–M5` + `v2.0` Native C++20 ONNX CI + Distribution Kit), trừ hardware webcam vật lý & beta (`M6`/`M13`).
+- **Test command + exit code + môi trường:** Windows 11 x64, `.NET 10.0.405`, `Python 3.12.10`, `winget v1.30.320`, GitHub Actions `windows-latest` MSVC 2022 + Inno Setup 6 (`exit 0` toàn bộ).
+- **Candidate SHA / integrated SHA:** `76b0fce29018c47cdc7501ad36a20278b7eb47a4` (`v1.1.0-rc.1` artifacts từ `93b05d01027694e0b4f15bc60bf077f25e43c0a9`).
+- **Merge/rollback/handoff:** Antigravity hoàn tất bàn giao; Owner giữ toàn quyền duyệt Stable release, nộp SignPath/WinGet/Edge Store và chốt gate `M6`.
