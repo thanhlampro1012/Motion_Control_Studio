@@ -6,39 +6,43 @@ Tài liệu này tổng hợp quy trình phân phối **Motion Control Studio** 
 
 ## 1. Ký số miễn phí với SignPath Foundation (Loại bỏ cảnh báo Windows SmartScreen)
 
-1. Đăng ký tài khoản tổ chức mã nguồn mở miễn phí tại: https://signpath.org/ (yêu cầu repo Public + `LICENSE` MIT + `SECURITY.md` + CI build tái lập từ nguồn — **tất cả đã đáp ứng đầy đủ**).
-2. Trong bảng điều khiển SignPath, cấu hình **Signing Policy** chỉ chấp nhận artifact xuất từ workflow GitHub Actions chính thức `.github/workflows/release-package.yml` trên nhánh `main` / tag `v*`.
-3. Ký lần lượt `MotionControlStudio.exe`, `motion_worker.exe` và bộ cài `MotionControlStudio-Setup-win-x64.exe`, sau đó xuất bản lại tệp `SHA256SUMS.txt` đã ký.
+1. Toàn bộ hồ sơ điều kiện bắt buộc của SignPath đã được chuẩn bị sẵn trong kho:
+   - Giấy phép mã nguồn mở: [LICENSE](../LICENSE) (MIT)
+   - Chính sách ký số công khai (SignPath bắt buộc): [docs/SIGNPATH_POLICY.md](SIGNPATH_POLICY.md)
+   - Chính sách quyền riêng tư công khai: [PRIVACY.md](../PRIVACY.md)
+   - Chính sách bảo mật: [SECURITY.md](../SECURITY.md)
+   - Workflow ký số tự động (opt-in qua `signpath/github-action-submit-signing-request@v3`) đã tích hợp sẵn trong [.github/workflows/release-package.yml](../.github/workflows/release-package.yml).
+2. Đăng ký dự án mã nguồn mở miễn phí tại: https://about.signpath.io/product/open-source (trỏ URL chính sách ký số về `docs/SIGNPATH_POLICY.md`).
+3. Sau khi SignPath duyệt, làm đúng 4 dòng cấu hình Secret/Variable tại [docs/SIGNPATH_POLICY.md](SIGNPATH_POLICY.md) (`SIGNPATH_ENABLED=true`, `SIGNPATH_API_TOKEN`, `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`) — mọi lần chạy `release-package.yml` sau đó sẽ tự động xuất bộ cài đã ký số!
 
 ---
 
 ## 2. Phát hành lên Windows Package Manager (`winget`)
 
-Sau khi chốt bản phát hành chính thức `v1.0.0` (đã qua kiểm thử phần cứng & Beta `M13`):
+Bộ **Multi-File Manifest v1.6.0 (4 tệp chuẩn `microsoft/winget-pkgs` gồm cả `en-US` và `vi-VN`)** đã được tạo sẵn và vượt kiểm định thật **`winget validate`** tại `packaging/winget/manifests/m/MotionControlStudio/MotionControlStudio/1.1.0-rc.1/`:
 
-1. Cập nhật `PackageVersion`, `InstallerUrl` và `InstallerSha256` trong [packaging/winget/MotionControlStudio.portable.yaml](../packaging/winget/MotionControlStudio.portable.yaml) (mã băm lấy từ `SHA256SUMS.txt`).
-2. Kiểm định cục bộ bằng công cụ chính thức của Microsoft:
+1. Kiểm tra nhanh (chạy khô, xác minh schema + HTTP 200 URL cài đặt):
    ```powershell
-   winget validate --manifest packaging\winget\MotionControlStudio.portable.yaml
+   powershell -ExecutionPolicy Bypass -File .\scripts\submit-winget-pr.ps1
    ```
-3. Mở Pull Request thêm tệp vào `manifests/m/MotionControlStudio/MotionControlStudio/<version>/` trên `https://github.com/microsoft/winget-pkgs` (hoặc dùng `wingetcreate submit`).
-4. Sau khi duyệt, người dùng chỉ cần gõ 1 dòng lệnh:
+2. Khi chốt bản chính thức muốn mở PR tự động lên `microsoft/winget-pkgs` bằng 1 lệnh duy nhất:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\submit-winget-pr.ps1 -Version 1.1.0-rc.1 -Submit
+   ```
+3. Sau khi Microsoft duyệt PR, người dùng cài bằng 1 dòng:
    ```powershell
    winget install MotionControlStudio.MotionControlStudio
    ```
 
 ---
 
-## 3. Xuất bản Tiện ích Mở rộng Trình duyệt (`browser-extension/`)
+## 3. Xuất bản Tiện ích Mở rộng Trình duyệt (`browser-extension/`) lên Edge Add-ons (0đ)
 
-Tiện ích `MotionControlStudio-browser-extension-v1.0.0.zip` (được tạo tự động bởi `scripts/package.ps1`, đã có đủ `manifest.json` MV3, Popup sao chép Extension ID và bộ icon `16 / 48 / 128 px`) sẵn sàng nộp lên:
+Toàn bộ gói MV3 song ngữ (`_locales/vi` + `_locales/en`), 3 ảnh đồ họa đúng chuẩn kích thước Partner Center (`300×300`, `440×280`, `1280×800`) và văn bản giải trình quyền/hướng dẫn reviewer đều đã chuẩn bị sẵn tại **[packaging/edge-store/EDGE_STORE_LISTING.md](../packaging/edge-store/EDGE_STORE_LISTING.md)**:
 
-- **Microsoft Edge Add-ons (Miễn phí 0$ phí đăng ký):** https://partner.microsoft.com/dashboard/microsoftedge
-- **Chrome Web Store:** https://chrome.google.com/webstore/devconsole
-
-Lưu ý minh bạch khi khai báo quyền trên Store:
-- `nativeMessaging`: Kết nối cục bộ với `MotionControlStudio.exe` qua Windows Named Pipe (0 mở cổng mạng, 0 gọi máy chủ ngoài).
-- `tabs`: Xác định tab đang phát âm thanh hoặc tab hiện hành để chuyển lệnh Play/Pause, Next/Prev, Slide và Cuộn mượt; không đọc/lưu URL hay lịch sử duyệt web.
+- Đăng nhập https://partner.microsoft.com/dashboard/microsoftedge/overview → **Create new extension**.
+- Tải lên `artifacts\edge-store-upload\MotionControlStudio-browser-extension-v1.0.1.zip` (hoặc tệp ZIP tương ứng từ Releases) + 3 ảnh trong `packaging\edge-store\`.
+- Copy-paste mô tả VI/EN, `Privacy Policy URL` (`PRIVACY.md`) và mục `Notes for certification` từ [EDGE_STORE_LISTING.md](../packaging/edge-store/EDGE_STORE_LISTING.md) rồi bấm **Publish**.
 
 ---
 

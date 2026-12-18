@@ -195,7 +195,7 @@ pause
     $HostZip = Join-Path $ZipOut "MotionControlStudio-win-x64-host-only.zip"
     $LiteZip = Join-Path $ZipOut "MotionControlStudio-win-x64-lite.zip"
     $StandaloneZip = Join-Path $ZipOut "MotionControlStudio-win-x64-standalone.zip"
-    $ExtZip = Join-Path $ZipOut "MotionControlStudio-browser-extension-v1.0.0.zip"
+    $ExtZip = Join-Path $ZipOut "MotionControlStudio-browser-extension-v1.0.1.zip"
     $InstallerExe = Join-Path $ZipOut "MotionControlStudio-Setup-win-x64.exe"
     $NativeLiteZip = Join-Path $ZipOut "MotionControlStudio-v2.0-native-win-x64-lite.zip"
     $NativeStandaloneZip = Join-Path $ZipOut "MotionControlStudio-v2.0-native-win-x64-standalone.zip"
@@ -273,7 +273,7 @@ pause
     $shaLines.Add("$($report.fullStandaloneZipSha256)  MotionControlStudio-win-x64-standalone.zip")
     $shaLines.Add("$($report.hostOnlyZipSha256)  MotionControlStudio-win-x64-host-only.zip")
     if ($null -ne $report.browserExtensionZipSha256) {
-        $shaLines.Add("$($report.browserExtensionZipSha256)  MotionControlStudio-browser-extension-v1.0.0.zip")
+        $shaLines.Add("$($report.browserExtensionZipSha256)  MotionControlStudio-browser-extension-v1.0.1.zip")
     }
     if ($null -ne $report.installerExeSha256) {
         $shaLines.Add("$($report.installerExeSha256)  MotionControlStudio-Setup-win-x64.exe")

@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Motion Control Studio — Cầu nối Tab Cục bộ"
+  },
+  "extDesc": {
+    "message": "Điều khiển tab video/bài giảng hoặc Google Slides bằng cử chỉ tay qua Native Messaging cục bộ (100% Offline, 0 gửi dữ liệu)."
+  }
+}

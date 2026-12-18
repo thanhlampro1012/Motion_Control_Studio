@@ -30,21 +30,22 @@ Theo quy tắc cộng tác 3 agent ngang quyền ([AGENTS.md](AGENTS.md)) và c�
 
 ---
 
-## 3. Phân phối rộng rãi & Ký số miễn phí 0đ (Tùy chọn sau khi có `v1.0.0`)
+## 3. Phân phối rộng rãi & Ký số miễn phí 0đ (Hồ sơ kỹ thuật đã chuẩn bị sẵn 100%)
 
-Mọi biểu mẫu/manifest cấu hình đã được chuẩn bị sẵn trong kho — chi tiết từng bước nằm tại [docs/DISTRIBUTION_GUIDE.md](docs/DISTRIBUTION_GUIDE.md):
+Mọi tệp chính sách, manifest chuẩn Microsoft, ảnh đồ họa gian hàng và script nộp PR đều đã sẵn sàng — bạn chỉ cần đăng nhập tài khoản của mình để bấm nộp:
 
-- [ ] **Ký số miễn phí qua SignPath Foundation (xóa cảnh báo Windows SmartScreen):**
-  - Đăng ký dự án mã nguồn mở MIT miễn phí tại `https://signpath.org/`.
-  - Sau khi được duyệt, chỉ cần gắn GitHub Action của SignPath vào `.github/workflows/release-package.yml` để bộ cài `.exe` có chữ ký số hợp lệ.
-- [ ] **Đưa lên kho cài đặt chính thức `winget` của Microsoft:**
-  - Chạy kiểm tra manifest sẵn có:
+- [ ] **Ký số miễn phí SignPath Foundation (xóa SmartScreen):**
+  - Đã chuẩn bị sẵn [PRIVACY.md](PRIVACY.md), [docs/SIGNPATH_POLICY.md](docs/SIGNPATH_POLICY.md) và bước ký số tự động (`signpath/github-action-submit-signing-request@v3`) trong `.github/workflows/release-package.yml`.
+  - Việc duy nhất của bạn: điền form đăng ký tại `https://about.signpath.io/product/open-source`, rồi nhập `SIGNPATH_API_TOKEN` + `SIGNPATH_ENABLED=true` vào GitHub Settings theo [docs/SIGNPATH_POLICY.md](docs/SIGNPATH_POLICY.md).
+- [ ] **Đưa lên `winget` (`microsoft/winget-pkgs`):**
+  - Đã tạo đủ bộ **4 tệp Multi-File Manifest v1.6.0 (`en-US` + `vi-VN`)** và kiểm định thật PASS bằng `winget validate`.
+  - Khi sẵn sàng gửi PR chính thức, chạy đúng 1 lệnh:
     ```powershell
-    winget validate --manifest packaging\winget\MotionControlStudio.portable.yaml
+    powershell -ExecutionPolicy Bypass -File .\scripts\submit-winget-pr.ps1 -Version 1.1.0-rc.1 -Submit
     ```
-  - Mở Pull Request nộp tệp manifest vào `microsoft/winget-pkgs` để mọi người có thể cài bằng `winget install MotionControlStudio`.
-- [ ] **Đưa tiện ích trình duyệt lên Microsoft Edge Add-ons (miễn phí 0đ):**
-  - Nộp tệp `MotionControlStudio-browser-extension-v1.0.0.zip` (đã đóng gói kèm icon `16/48/128 px` và Manifest V3 sạch) lên [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview). *(Lưu ý: Chrome Web Store thu phí đăng ký nhà phát triển 1 lần \$5; Edge Add-ons hoàn toàn miễn phí.)*
+- [ ] **Đưa tiện ích lên Microsoft Edge Add-ons Store (miễn phí 0đ):**
+  - Đã nâng cấp `browser-extension/` sang MV3 song ngữ (`_locales/vi` + `_locales/en`), đóng sẵn `artifacts\edge-store-upload\MotionControlStudio-browser-extension-v1.0.1.zip`, sinh sẵn 3 ảnh chuẩn (`300×300`, `440×280`, `1280×800`) và văn bản giải trình sẵn copy-paste tại [packaging/edge-store/EDGE_STORE_LISTING.md](packaging/edge-store/EDGE_STORE_LISTING.md).
+  - Việc duy nhất của bạn: đăng nhập https://partner.microsoft.com/dashboard/microsoftedge/overview, tải ZIP + 3 ảnh và copy-paste từ file trên.
 
 ---
 

@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Motion Control Studio — Local Tab Bridge"
+  },
+  "extDesc": {
+    "message": "Control active video tabs, lectures, and Google Slides hands-free via local Native Messaging (100% Offline, zero data collection)."
+  }
+}

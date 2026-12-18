@@ -1,0 +1,29 @@
+# Created for microsoft/winget-pkgs submission
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+
+PackageIdentifier: MotionControlStudio.MotionControlStudio
+PackageVersion: 1.1.0-rc.1
+PackageLocale: vi-VN
+Publisher: Motion Control Studio Contributors
+PublisherUrl: https://github.com/thanhlampro1012/Motion_Control_Studio
+PublisherSupportUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/issues
+PrivacyUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/blob/main/PRIVACY.md
+PackageName: Motion Control Studio
+PackageUrl: https://github.com/thanhlampro1012/Motion_Control_Studio
+License: MIT AND Apache-2.0
+LicenseUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/blob/main/LICENSE
+ShortDescription: Điều khiển Windows bằng cử chỉ tay qua webcam — 1 phím tắt tổng, 100% Offline, Native C++20 ONNX, 0 lưu hình ảnh.
+Description: >-
+  Motion Control Studio cho phép điều khiển thuyết trình (PowerPoint/WPS với Tia Laser & Đèn rọi Spotlight),
+  xem phim, nghe nhạc, cuộn trang và chuột 1-Euro chính xác bằng webcam có sẵn.
+  100% ngoại tuyến, không cần quyền Admin, không lưu khung hình, tự tạm nghỉ khi gõ bàn phím (0 keylogger),
+  chạy trên bộ máy siêu nhẹ Native C++20 + ONNX Runtime.
+Tags:
+- accessibility
+- gesture-control
+- offline
+- presentation
+- webcam
+ReleaseNotesUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/releases/tag/v1.1.0-rc.1
+ManifestType: locale
+ManifestVersion: 1.6.0

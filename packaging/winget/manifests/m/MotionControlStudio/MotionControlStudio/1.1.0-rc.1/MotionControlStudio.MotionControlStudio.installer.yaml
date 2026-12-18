@@ -1,0 +1,25 @@
+# Created for microsoft/winget-pkgs submission
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: MotionControlStudio.MotionControlStudio
+PackageVersion: 1.1.0-rc.1
+Platform:
+- Windows.Desktop
+MinimumOSVersion: 10.0.19041.0
+InstallerType: inno
+Scope: user
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+InstallerSwitches:
+  Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+  SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
+UpgradeBehavior: install
+ReleaseDate: 2026-12-18
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/releases/download/v1.1.0-rc.1/MotionControlStudio-v2.0-Native-Setup-win-x64.exe
+  InstallerSha256: 2DC7BC1DC879CC3F833C112B710DC80AD904935DA9642267980D7883AD0DE69A
+ManifestType: installer
+ManifestVersion: 1.6.0

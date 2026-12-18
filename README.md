@@ -105,7 +105,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\verify-release.ps1
 
 - **Kiểm thử tự động & Đóng gói sạch (`M0–M5` + `v2.0` Native CI):** `58/58 PASS` (Blueprint contracts + `36` Core/Safety tests + `4` Real Subprocess/Unicode Integration tests + `18` Python Worker tests + cổng `verify-release.ps1` + job CI biên dịch & kiểm chứng thật MSVC C++20 ONNX Runtime).
 - **Kiểm thử phần cứng thực tế & Beta (`M6`):** Phiên bản **`v1.1.0-rc.1`** (kèm bộ cài siêu nhẹ **`v2.0` Native C++20 ONNX**) là bản **Release Candidate / Pre-Release** sẵn sàng trải nghiệm thực tế và tiếp nhận đánh giá độc lập + kiểm thử webcam vật lý (`planning/ACCEPTANCE_CHECKLIST.md`, `planning/BETA_TEMPLATE.csv`, [OWNER_NEXT_STEPS_VI.md](OWNER_NEXT_STEPS_VI.md)) trước khi đóng dấu chính thức `v1.0.0`/`v1.1.0`.
-- **Quy trình cộng tác 3 agent ngang quyền & Tài liệu hợp đồng:** Xem [AGENTS.md](AGENTS.md), [GEMINI.md](GEMINI.md), [codex.md](codex.md), [CLAUDE.md](CLAUDE.md), [docs/10_AGENT_COLLABORATION.md](docs/10_AGENT_COLLABORATION.md), [docs/11_QUALITY_GATES.md](docs/11_QUALITY_GATES.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) và [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Quy trình cộng tác 3 agent ngang quyền & Chính sách công khai:** Xem [AGENTS.md](AGENTS.md), [PRIVACY.md](PRIVACY.md), [docs/SIGNPATH_POLICY.md](docs/SIGNPATH_POLICY.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) và [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Kiểm tra tính nhất quán bộ tài liệu đặc tả bằng `python tools/validate_blueprint.py`.
 
 ## Giấy phép

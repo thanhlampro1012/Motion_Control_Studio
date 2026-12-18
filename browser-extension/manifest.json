@@ -1,8 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Motion Control Studio — Cầu nối Tab Trình duyệt (100% Cục bộ)",
-  "version": "1.0.0",
-  "description": "Điều khiển chính xác tab video/bài giảng hoặc Google Slides đang phát qua Native Messaging cục bộ (0 kết nối mạng, 0 thu thập dữ liệu).",
+  "default_locale": "vi",
+  "name": "__MSG_extName__",
+  "short_name": "Motion Control",
+  "version": "1.0.1",
+  "description": "__MSG_extDesc__",
+  "homepage_url": "https://github.com/thanhlampro1012/Motion_Control_Studio",
+  "minimum_chrome_version": "110",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -13,7 +17,7 @@
     "tabs"
   ],
   "action": {
-    "default_title": "Motion Control Studio — Cầu nối Tab Cục bộ",
+    "default_title": "__MSG_extName__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

@@ -1,0 +1,34 @@
+# Created for microsoft/winget-pkgs submission
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: MotionControlStudio.MotionControlStudio
+PackageVersion: 1.1.0-rc.1
+PackageLocale: en-US
+Publisher: Motion Control Studio Contributors
+PublisherUrl: https://github.com/thanhlampro1012/Motion_Control_Studio
+PublisherSupportUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/issues
+PrivacyUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/blob/main/PRIVACY.md
+Author: Motion Control Studio Contributors
+PackageName: Motion Control Studio
+PackageUrl: https://github.com/thanhlampro1012/Motion_Control_Studio
+License: MIT AND Apache-2.0
+LicenseUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Motion Control Studio Contributors
+ShortDescription: Control Windows 11 hands-free via webcam — 1 master hotkey, 100% offline Native C++20 ONNX, zero frame storage.
+Description: >-
+  Motion Control Studio lets you control presentations (PowerPoint/WPS with Virtual Laser & Spotlight),
+  media playback, scrolling, volume, and precision 1-Euro cursor navigation using your built-in webcam.
+  100% offline, non-admin, zero cloud, zero frame storage, zero keyloggers (zero-hook Keyboard Auto-Pause),
+  and powered by an ultra-light Native C++20 + ONNX Runtime CPU engine.
+Moniker: motion-control-studio
+Tags:
+- accessibility
+- gesture-control
+- hands-free
+- offline
+- onnxruntime
+- presentation
+- webcam
+ReleaseNotesUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/releases/tag/v1.1.0-rc.1
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
