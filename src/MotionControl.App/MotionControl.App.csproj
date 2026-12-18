@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>MotionControl.App</RootNamespace>
+    <AssemblyName>MotionControlStudio</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\MotionControlStudio.ico</ApplicationIcon>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\MotionControlStudio.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MotionControl.Core\MotionControl.Core.csproj" />
+    <ProjectReference Include="..\MotionControl.Storage\MotionControl.Storage.csproj" />
+    <ProjectReference Include="..\MotionControl.WorkerHost\MotionControl.WorkerHost.csproj" />
+    <ProjectReference Include="..\MotionControl.Windows\MotionControl.Windows.csproj" />
+  </ItemGroup>
+</Project>

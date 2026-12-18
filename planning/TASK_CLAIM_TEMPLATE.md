@@ -1,0 +1,14 @@
+# Task / fix claim và handoff (mẫu)
+- Task/issue ID và milestone; loại FEATURE / REVIEW / FIX / TEST / INTEGRATION:
+- Agent thực hiện (Antigravity mặc định feature; Codex/Claude Code mặc định review/fix):
+- Role override của owner nếu có:
+- Reviewer độc lập (khác tác giả thay đổi):
+- Base SHA / candidate SHA / worktree / branch:
+- Dependencies DONE và evidence; file/module đang được claim bởi ai:
+- Phạm vi file được phép sửa / không được sửa; review-only hoặc quyền fix đã giao:
+- Acceptance IDs và gate scope (slice hoặc end-to-end):
+- Reproduction / regression / expected commands / môi trường:
+- Claim xác nhận bởi owner hoặc cơ chế điều phối duy nhất được owner cho phép:
+- Handoff PR / fix SHA / report / blocker / rollback:
+- Agent khác xác minh patch / integrated SHA / verdict:
+- Release claim khi merge/handoff/abandon được xác nhận; không giữ task vô hạn:

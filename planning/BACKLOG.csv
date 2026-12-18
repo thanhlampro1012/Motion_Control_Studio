@@ -1,0 +1,17 @@
+﻿task_id,milestone,priority,task,depends_on,acceptance_test_ids,deliverable,status,assignee,evidence
+M00,M0,P0,"Initialize native host and worker skeleton, tests, Windows CI",-,"SYS-01,SYS-02","OFF shell, no camera",IN REVIEW,Antigravity,artifacts/qa/clean_package_verification.json
+M01,M0,P0,"Pin Python/MediaPipe/OpenCV wheels, model hash and license",M00,M-15,Compatible lockfile and manifest,IN REVIEW,Antigravity,worker/models/manifest.json;THIRD_PARTY_NOTICES.md
+M02,M1,P0,"Camera/hand tracking worker, latest frame, JSONL + ping/pong freshness handshake",M01,"M-03,M-04","Real webcam landmarks, validated monotonic freshness; no images transmitted",IN REVIEW,Antigravity,worker/tests/test_worker_protocol_and_runtime.py
+M03,M1,P0,"One global hotkey and worker lifecycle, stop/kill watchdog",M02,"M-01,M-02,M-03,M-12",Single worker and camera release,IN REVIEW,Antigravity,tests/MotionControl.Core.Tests/StorageAndMasterLifecycleTests.cs
+M04,M1,P0,PyInstaller onedir spike and low-spec measurement,M03,"M-11,M-15","Actual download/RAM/FPS, clean PC",IN REVIEW,Antigravity,artifacts/qa/package_sizes.json;artifacts/qa/cpu_inference_benchmark.json
+M05,M2,P0,"Calibration, mirrored ROI, preferred hand, dry run",M04,"M-05,M-13",No OS dispatch during calibration,IN REVIEW,Antigravity,src/MotionControl.Core/Services/CalibrationSession.cs
+M06,M2,P0,"Gesture FSM, smoothing, neutral/clutch, synthetic replay",M05,"M-04,M-06,M-10",Sandbox false-positive gate,IN REVIEW,Antigravity,tests/MotionControl.Core.Tests/IpcFreshnessAndGestureFsmTests.cs
+M07,M3,P0,"Safe input dispatcher, click target + foreground guard, scroll/pointer, context guard",M06,"M-06,M-08,M-14,M-18","No stuck input, physical mouse override",IN REVIEW,Antigravity,src/MotionControl.Windows/Win32ActionDispatcher.cs
+M08,M3,P0,"Media and presentation actions, profile resolver/reset",M07,"M-07,M-08,M-10","Foreground rules, no tab assumption",IN REVIEW,Antigravity,src/MotionControl.Core/Services/ProfileResolver.cs
+M14,M3,P0,Regression IPC freshness and cursor target; opt-in browser global media with disjoint gestures,"M07,M08",M-18,"Safe dispatcher/profile, stale transport tests, browser ambiguity tests",IN REVIEW,Antigravity,tests/MotionControl.Core.Tests/IpcFreshnessAndGestureFsmTests.cs
+M09,M4,P0,"Profile editor, settings atomic/import, hotkey rebind",M14,"M-09,SYS-03","Typed allowlist, conflict UI",IN REVIEW,Antigravity,src/MotionControl.Storage/JsonSettingsStore.cs
+M10,M4,P0,"HUD, tray, onboarding, gesture guide, accessibility",M09,"M-13,SYS-04,SYS-10",One-toggle UX; no extra hotkeys,IN REVIEW,Antigravity,src/MotionControl.App/Views/MainWindow.xaml
+M15,M4,P0,"Gesture Coach sandbox, HUD feedback, approved profile onboarding","M09,M10,M14",M-17,"Dry-run coach, one-toggle after onboarding, no input in practice",IN REVIEW,Antigravity,src/MotionControl.App/Views/CalibrationCoachWindow.xaml
+M11,M5,P0,"50 toggles, soak, privacy, camera/error regression",M15,"M-01..M-15,SYS-01..SYS-10,M-17,M-18",All safety gates and perf measured,IN REVIEW,Antigravity,tests/MotionControl.Core.Tests/StorageAndMasterLifecycleTests.cs
+M12,M5,P0,"Package full Lite/Standalone with worker/model, clean PC",M11,"M-15,SYS-06,SYS-08","No user Python, offline install",IN REVIEW,Antigravity,artifacts/qa/package_sizes.json;artifacts/qa/clean_package_verification.json
+M13,M6,P0,"Beta, regression fixes, owner approval",M12,M-16,Owner-approved release candidate; one-toggle coach and actual gesture usability beta,NOT STARTED,,

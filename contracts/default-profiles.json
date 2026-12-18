@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "safe",
+      "name": "An toàn",
+      "enabled": true,
+      "processNames": [],
+      "actions": {}
+    },
+    {
+      "id": "desktop",
+      "name": "Desktop",
+      "enabled": false,
+      "processNames": [
+        "explorer.exe"
+      ],
+      "actions": {
+        "point": "MoveCursor",
+        "pinch": "LeftClick",
+        "twoFingerScroll": [
+          "ScrollUp",
+          "ScrollDown"
+        ]
+      }
+    },
+    {
+      "id": "browser",
+      "name": "Trình duyệt / PDF",
+      "enabled": false,
+      "processNames": [
+        "chrome.exe",
+        "msedge.exe",
+        "firefox.exe",
+        "acrord32.exe",
+        "acrobat.exe"
+      ],
+      "actions": {
+        "point": "MoveCursor",
+        "pinch": "LeftClick",
+        "twoFingerScroll": [
+          "ScrollUp",
+          "ScrollDown"
+        ]
+      },
+      "browserMediaEnabled": false
+    },
+    {
+      "id": "media",
+      "name": "Nhạc",
+      "enabled": false,
+      "processNames": [
+        "spotify.exe"
+      ],
+      "actions": {
+        "swipeLeft": "MediaPrevious",
+        "swipeRight": "MediaNext",
+        "victoryHold": "MediaPlayPause",
+        "thumbUp": "VolumeUp",
+        "thumbDown": "VolumeDown"
+      }
+    },
+    {
+      "id": "presentation",
+      "name": "Trình chiếu",
+      "enabled": false,
+      "processNames": [
+        "powerpnt.exe"
+      ],
+      "actions": {
+        "swipeLeft": "SlidePrevious",
+        "swipeRight": "SlideNext"
+      }
+    }
+  ]
+}

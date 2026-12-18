@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Motion Control Studio Bridge</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 12px 14px;
+      width: 280px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #141B22;
+      color: #F1F5F9;
+      font-size: 12.5px;
+    }
+    .header { font-weight: 600; font-size: 13.5px; margin-bottom: 6px; color: #6EE7B7; }
+    .status {
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: #1E293B;
+      border: 1px solid #334155;
+      margin-bottom: 8px;
+    }
+    .id-box {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      background: #0F172A;
+      padding: 6px;
+      border-radius: 4px;
+      word-break: break-all;
+      border: 1px solid #334155;
+      margin: 4px 0 8px 0;
+    }
+    button {
+      background: #247A79;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+    button.secondary { background: #334155; }
+    .note { color: #94A3B8; font-size: 11px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="header">Motion Control Studio · Cầu nối Tab</div>
+  <div id="statusBox" class="status">Đang kiểm tra kết nối Named Pipe...</div>
+  <div>Extension ID của bạn (dán vào tab Cài đặt):</div>
+  <div id="extIdBox" class="id-box">...</div>
+  <div>
+    <button id="copyBtn">Sao chép Extension ID</button>
+    <button id="reconnectBtn" class="secondary">Kết nối lại</button>
+  </div>
+  <div class="note">100% Cục bộ (Offline Named Pipe) · 0 mở cổng mạng · 0 thu thập URL.</div>
+  <script src="popup.js"></script>
+</body>
+</html>

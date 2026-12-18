@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
+PackageIdentifier: MotionControlStudio.MotionControlStudio
+PackageVersion: 0.1.0-alpha.1
+PackageLocale: vi-VN
+Publisher: Motion Control Studio Contributors
+PackageName: Motion Control Studio
+License: MIT AND Apache-2.0
+ShortDescription: Điều khiển Windows bằng cử chỉ tay qua webcam — 1 phím tắt tổng, 100% Offline, Miễn phí, 0 lưu hình ảnh.
+Tags:
+  - gesture-control
+  - webcam
+  - accessibility
+  - presentation
+  - mediapipe
+  - offline
+Installers:
+  - Architecture: x64
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: MotionControlStudio.exe
+        PortableCommandAlias: MotionControlStudio
+    InstallerUrl: https://example.invalid/releases/download/v0.1.0-alpha.1/MotionControlStudio-win-x64-standalone.zip
+    InstallerSha256: 7d60b8deec1743fedd7e12fd14f7138f8e3f840bbaa658cb396e4e628eb99f95
+ManifestType: singleton
+ManifestVersion: 1.6.0

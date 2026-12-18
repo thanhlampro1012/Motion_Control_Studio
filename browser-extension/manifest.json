@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Motion Control Studio — Cầu nối Tab Trình duyệt (100% Cục bộ)",
+  "version": "1.0.0",
+  "description": "Điều khiển chính xác tab video/bài giảng hoặc Google Slides đang phát qua Native Messaging cục bộ (0 kết nối mạng, 0 thu thập dữ liệu).",
+  "permissions": [
+    "nativeMessaging",
+    "tabs"
+  ],
+  "action": {
+    "default_title": "Motion Control Studio — Cầu nối Tab Cục bộ",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

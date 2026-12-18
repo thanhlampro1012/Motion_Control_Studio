@@ -1,0 +1,19 @@
+# Sau khi khởi tạo source
+.vs/
+**/bin/
+**/obj/
+**/__pycache__/
+.venv/
+**/.pytest_cache/
+**/dist/
+**/build/
+artifacts/
+_temp/
+*.user
+*.suo
+*.pfx
+*.key
+.env
+.env.*
+!.env.example
+*.log

@@ -1,0 +1,45 @@
+name: Windows Build & Contract CI
+
+on:
+  push:
+    branches: [ main, "feat/**", "fix/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12 x64
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+
+      - name: Setup .NET 10 LTS x64
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Validate static blueprint contracts
+        run: python tools/validate_blueprint.py
+
+      - name: Install locked Python worker dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install -r worker/requirements.lock
+          .\.venv\Scripts\python.exe -m pip check
+
+      - name: Restore (locked), Build & Run .NET Tests
+        shell: pwsh
+        run: |
+          ./scripts/build.ps1 -Configuration Release -Locked
+          dotnet test MotionControlStudio.sln -c Release --no-build --verbosity normal
+
+      - name: Run Python Worker Protocol & Runtime Tests
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m pytest worker/tests -v

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "motioncontrol.core": {
+        "type": "Project"
+      },
+      "motioncontrol.storage": {
+        "type": "Project",
+        "dependencies": {
+          "MotionControl.Core": "[0.1.0-alpha.1, )"
+        }
+      },
+      "motioncontrol.windows": {
+        "type": "Project",
+        "dependencies": {
+          "MotionControl.Core": "[0.1.0-alpha.1, )"
+        }
+      },
+      "motioncontrol.workerhost": {
+        "type": "Project",
+        "dependencies": {
+          "MotionControl.Core": "[0.1.0-alpha.1, )"
+        }
+      }
+    },
+    "net10.0-windows7.0/win-x64": {}
+  }
+}

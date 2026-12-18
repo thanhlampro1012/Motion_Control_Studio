@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "primaryDeveloper": "Antigravity",
+  "independentReviewers": [
+    "Codex",
+    "Claude Code"
+  ],
+  "equalTechnicalAuthority": true,
+  "reviewMode": "read_only_production_by_default",
+  "reviewerFixRequiresConfirmedClaim": true,
+  "separateWorktrees": true,
+  "independentReviewRequired": true,
+  "selfApprovalAllowed": false,
+  "primaryIntegrationCoordinator": "Antigravity",
+  "mergeAndReleaseAuthority": "Owner",
+  "roleOverrideRequiresOwner": true,
+  "milestonesRequireAtLeastOneIndependentReviewer": true,
+  "bothReviewersPreferredAt": [
+    "M1",
+    "M5",
+    "M6"
+  ],
+  "note": "Policy manifest only; not a runtime permission or lock system."
+}
