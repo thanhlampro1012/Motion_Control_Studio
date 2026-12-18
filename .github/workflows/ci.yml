@@ -35,11 +35,12 @@ jobs:
         run: |
           $csMatches = Select-String -Path src\**\*.cs -Pattern 'HttpClient|WebClient|TcpClient|UdpClient|System\.Net\.Sockets|WebRequest' -ErrorAction SilentlyContinue
           $pyMatches = Select-String -Path worker\*.py -Pattern 'import urllib|import requests|import socket|http\.client|aiohttp' -ErrorAction SilentlyContinue
-          if ($csMatches -or $pyMatches) {
+          $cppMatches = Select-String -Path native-worker\src\* -Pattern 'winhttp|wininet|winsock|ws2_32|curl/curl' -ErrorAction SilentlyContinue
+          if ($csMatches -or $pyMatches -or $cppMatches) {
             Write-Error "SYS-07 static violation: prohibited network client API detected in production code!"
             exit 1
           }
-          Write-Host "PASS SYS-07 static zero-network check."
+          Write-Host "PASS SYS-07 static zero-network check (C# + Python + C++20)."
 
       - name: Install locked Python worker dependencies
         shell: pwsh
@@ -57,3 +58,19 @@ jobs:
       - name: Run Python Worker Protocol & Model Tests
         shell: pwsh
         run: .\.venv\Scripts\python.exe -m pytest worker/tests -v
+
+  native-cpp20-onnx-worker:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python 3.12 x64 (for deterministic ONNX export from hand_landmarker.task)
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+
+      - name: Build & Verify Native C++20 + ONNX Runtime Worker (MSVC x64)
+        shell: pwsh
+        run: ./scripts/build-native-worker.ps1

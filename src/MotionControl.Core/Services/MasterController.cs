@@ -26,6 +26,8 @@ public sealed class MasterController : IAsyncDisposable
     private readonly IWorkerSessionFactory _workerFactory;
     private readonly IForegroundContext _foregroundContext;
     private readonly IActionDispatcher _dispatcher;
+    private readonly IPowerStatusProvider? _powerProvider;
+    private readonly ISoundFeedbackPort? _soundFeedback;
     private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
     private readonly object _stateGate = new();
     private readonly GestureFsm _fsm = new();
@@ -70,6 +72,8 @@ public sealed class MasterController : IAsyncDisposable
     private string _lastResolvedProfileId = "safe";
     private ScreenPoint? _lastInjectedCursorPoint;
     private uint? _lastObservedUserInputTick;
+    private bool _isBatterySaverActive;
+    private double _lastSoundTickHostMs = -1000.0;
 
     public event Action<MasterStatusSnapshot>? StatusChanged;
     public event Action<DryRunPreviewEvent>? DryRunFrameProcessed;
@@ -82,12 +86,16 @@ public sealed class MasterController : IAsyncDisposable
         IForegroundContext foregroundContext,
         IActionDispatcher dispatcher,
         AppSettings initialSettings,
-        ProfilesDocument initialProfiles)
+        ProfilesDocument initialProfiles,
+        IPowerStatusProvider? powerProvider = null,
+        ISoundFeedbackPort? soundFeedback = null)
     {
         _clock = clock;
         _workerFactory = workerFactory;
         _foregroundContext = foregroundContext;
         _dispatcher = dispatcher;
+        _powerProvider = powerProvider;
+        _soundFeedback = soundFeedback;
         _settings = initialSettings.Clone();
         _profiles = initialProfiles.Clone();
     }
@@ -118,7 +126,8 @@ public sealed class MasterController : IAsyncDisposable
                 LiveFps: Math.Round(_liveFps, 1),
                 LastIpcRttMs: _freshness.LastRttMs,
                 LastCaptureAgeMs: _lastCaptureAgeMs,
-                MeanLuma: _latestMeanLuma);
+                MeanLuma: _latestMeanLuma,
+                IsBatterySaverActive: _isBatterySaverActive);
         }
     }
 
@@ -363,8 +372,30 @@ public sealed class MasterController : IAsyncDisposable
 
             try
             {
+                var effectiveCam = new CameraSettings
+                {
+                    StableId = settingsSnapshot.Camera.StableId,
+                    Index = settingsSnapshot.Camera.Index,
+                    Width = settingsSnapshot.Camera.Width,
+                    Height = settingsSnapshot.Camera.Height,
+                    Fps = settingsSnapshot.Camera.Fps
+                };
+
+                var power = _powerProvider?.GetPowerStatus() ?? default;
+                var batterySaverActive = (settingsSnapshot.AutoBatterySaverEnabled ?? true) && power.IsOnBattery;
+                if (batterySaverActive)
+                {
+                    effectiveCam.Width = Math.Min(effectiveCam.Width, 480);
+                    effectiveCam.Height = Math.Min(effectiveCam.Height, 360);
+                    effectiveCam.Fps = Math.Min(effectiveCam.Fps, 12);
+                }
+                lock (_stateGate)
+                {
+                    _isBatterySaverActive = batterySaverActive;
+                }
+
                 await worker.StartProcessAsync(
-                        settingsSnapshot.Camera,
+                        effectiveCam,
                         settingsSnapshot.PreferredHand,
                         cts.Token,
                         twoHands: settingsSnapshot.EnableTwoHandGestures == true,
@@ -435,11 +466,18 @@ public sealed class MasterController : IAsyncDisposable
             else
             {
                 _dispatchEnabled = true;
+                var onMsg = _isBatterySaverActive
+                    ? "Đang bật (Camera ON · Tiết kiệm pin 12 FPS) — Đưa bàn tay xòe lên để bắt đầu"
+                    : "Đang bật (Camera ON) — Đưa bàn tay xòe lên để bắt đầu";
                 SetState(
                     MasterState.On,
                     TrackingSubstatus.NoHand,
                     ErrorCode.None,
-                    "Đang bật (Camera ON) — Đưa bàn tay xòe lên để bắt đầu");
+                    onMsg);
+                if (settingsSnapshot.SoundFeedbackEnabled == true)
+                {
+                    _soundFeedback?.PlayMasterOn();
+                }
             }
 
             _watchdogTask = Task.Run(() => WatchdogLoopAsync(gen, worker, cts.Token));
@@ -716,6 +754,14 @@ public sealed class MasterController : IAsyncDisposable
         if (decision.Action != ActionType.NoAction && !resolved.IsBlockedTarget && resolved.Profile.Id != "safe")
         {
             actionLabelVi = DispatchApprovedAction(generation, decision, settingsSnap, fg);
+            if (actionLabelVi is not null &&
+                settingsSnap.SoundFeedbackEnabled == true &&
+                decision.Action is not ActionType.MoveCursor and not ActionType.LaserPointer and not ActionType.SpotlightPointer &&
+                (hostNowMs - _lastSoundTickHostMs) >= 180.0)
+            {
+                _lastSoundTickHostMs = hostNowMs;
+                _soundFeedback?.PlayActionTick();
+            }
         }
 
         UpdateSubstatus(
@@ -908,7 +954,10 @@ public sealed class MasterController : IAsyncDisposable
 
     private async Task TearDownWorkerLockedAsync(MasterState finalState, ErrorCode err, string statusVi)
     {
+        var wasActiveOn = _state == MasterState.On;
+        var shouldPlayOffSound = wasActiveOn && finalState == MasterState.Off && _settings.SoundFeedbackEnabled == true;
         _dispatchEnabled = false;
+        _isBatterySaverActive = false;
         _dispatcher.ReleaseAllInjectedInputs();
         LaserOverlayUpdated?.Invoke(new LaserOverlayUpdate(false, new ScreenPoint(0, 0)));
         _fsm.Reset("teardown");
@@ -953,6 +1002,10 @@ public sealed class MasterController : IAsyncDisposable
 
         cts?.Dispose();
         SetState(finalState, TrackingSubstatus.None, err, statusVi);
+        if (shouldPlayOffSound)
+        {
+            _soundFeedback?.PlayMasterOff();
+        }
     }
 
     private void SetState(MasterState state, TrackingSubstatus sub, ErrorCode err, string textVi)

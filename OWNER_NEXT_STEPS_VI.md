@@ -1,14 +1,14 @@
 # Việc Còn Lại Của Chủ Dự Án (Owner Action Checklist)
 
-Toàn bộ phần mã nguồn, kiểm thử tự động (`55/55 PASS`), giao diện WPF Sáng/Tối, bộ cài Non-Admin `.exe` (Inno Setup 6 trên GitHub Actions), tài liệu hướng dẫn, `Keyboard Auto-Pause` (0 keylogger) và 4 thanh tinh chỉnh ngưỡng cử chỉ nâng cao (`ADR-005`) đã được hoàn thiện, đẩy lên GitHub và phát hành bản **`v1.0.0-rc.2`**.
+Toàn bộ phần mã nguồn `v1.1` + `v2.0 Native C++20 ONNX`, kiểm thử tự động (`58/58 PASS` + CI MSVC C++20 ONNX Runtime), âm thanh phản hồi Opt-in, tự tiết kiệm pin `12 FPS`, giao diện song ngữ 100% (`ResourceDictionary`), bộ cài Non-Admin siêu nhẹ `.exe` và tài liệu hướng dẫn đã được hoàn thiện và phát hành tại **`v1.1.0-rc.1`**.
 
-Dưới đây là **4 việc duy nhất cần bàn tay con người / tài khoản của bạn** (những việc AI không thể hoặc không được phép làm thay):
+Dưới đây là **3 việc duy nhất cần bàn tay con người / tài khoản của bạn** (những việc AI không thể hoặc không được phép làm thay):
 
 ---
 
 ## 1. Ưu tiên nhất (10 phút): Test trực tiếp trên Webcam thật của bạn
 
-- [ ] Tải **`MotionControlStudio-Setup-win-x64.exe`** (hoặc bản portable `MotionControlStudio-win-x64-standalone.zip`) từ trang [GitHub Releases (`v1.0.0-rc.2`)](https://github.com/thanhlampro1012/Motion_Control_Studio/releases) và đối chiếu mã `SHA-256` với `SHA256SUMS.txt`.
+- [ ] Tải **`MotionControlStudio-v2.0-Native-Setup-win-x64.exe`** (bản siêu nhẹ C++20 + ONNX Runtime, 0 Python) hoặc **`MotionControlStudio-Setup-win-x64.exe`** (bản chuẩn Python MediaPipe) từ trang [GitHub Releases (`v1.1.0-rc.1`)](https://github.com/thanhlampro1012/Motion_Control_Studio/releases) và đối chiếu mã `SHA-256` với `SHA256SUMS.txt`.
 - [ ] Cài đặt (không cần quyền Admin) và mở **Motion Control Studio**.
 - [ ] Chạy thử **30 giây Hiệu chỉnh & Sân Thử Nhanh 15 Giây** (Dry-run) để căn vùng tay thoải mái và bật thử 1 trong 3 nút *Bật nhanh theo nhu cầu* (Thuyết trình / Sofa / Đọc Web).
 - [ ] Nhấn phím tắt tổng **`Ctrl + Alt + M`** để BẬT và kiểm tra nhanh 4 điểm cốt lõi:
@@ -48,9 +48,7 @@ Mọi biểu mẫu/manifest cấu hình đã được chuẩn bị sẵn trong k
 
 ---
 
-## 4. Lộ trình `v2.0` tương lai (Tùy chọn — giảm gói từ `~137 MiB` xuống `~30 MiB`)
+## 4. Ghi chú biên dịch Native C++20 tại máy cá nhân (Đã tự động build sẵn trên GitHub Actions!)
 
-- Hiện tại máy phát triển chưa cài trình biên dịch C++ (`cl.exe` / `cmake`), nên bản `v1.0.0-rc.2` giữ kiến trúc Python CPU worker đã ổn định và vượt `55/55` bài test.
-- Khi nào bạn muốn phát triển **`v2.0` Native C++20 + ONNX Runtime Worker** (loại bỏ hoàn toàn Python runtime khỏi bộ cài để gói nén chỉ còn `~25–35 MiB` và khởi động camera `<150 ms`):
-  - [ ] Cài **Visual Studio 2022 Build Tools** (chọn workload *Desktop development with C++*) và **CMake**.
-  - [ ] Mở một phiên làm việc mới và giao việc theo đặc tả thiết kế đã lập sẵn tại [docs/adr/005_V1_1_TUNING_AUTOPAUSE_AND_V2_NATIVE_ROADMAP.md](docs/adr/005_V1_1_TUNING_AUTOPAUSE_AND_V2_NATIVE_ROADMAP.md) (giữ nguyên giao thức `stdio JSONL v1` nên 100% C# Core/UI không phải viết lại).
+- Bộ cài siêu nhẹ **`v2.0` Native C++20 + ONNX Runtime** đã được GitHub Actions `windows-latest` (MSVC 2022) tự động biên dịch, kiểm định `--self-check` / `--benchmark-dummy` / đường dẫn tiếng Việt có dấu và đính kèm sẵn trên Releases — bạn **không cần cài Visual Studio** để dùng ngay!
+- Chỉ khi nào bạn muốn tự biên dịch lại file C++ cục bộ trên máy cá nhân thì mới cần cài *Visual Studio 2022 Build Tools (Desktop development with C++)* + *CMake* rồi chạy `.\scripts\build-native-worker.ps1`.

@@ -98,3 +98,17 @@ public interface IGlobalHotkeyService : IDisposable
     bool TryRegister(HotkeyConfig hotkey, out string? errorMessageVi);
     void Unregister();
 }
+
+public readonly record struct PowerStatusSnapshot(bool IsOnBattery, byte? BatteryPercent, bool IsOsBatterySaver);
+
+public interface IPowerStatusProvider
+{
+    PowerStatusSnapshot GetPowerStatus();
+}
+
+public interface ISoundFeedbackPort
+{
+    void PlayMasterOn();
+    void PlayMasterOff();
+    void PlayActionTick();
+}

@@ -151,17 +151,20 @@ public partial class App : Application
         _currentProfiles = profilesLoad.Document;
 
         ThemeManager.ApplyTheme(Resources, _currentSettings.Theme);
+        ThemeManager.ApplyLanguage(Resources, _currentSettings.Language);
         SystemEvents.UserPreferenceChanged += OnSystemUserPreferenceChanged;
         SystemEvents.DisplaySettingsChanged += OnSystemDisplaySettingsChanged;
 
         var sysClock = new SystemMonotonicClock();
         _controller = new MasterController(
             sysClock,
-            new StdioWorkerSessionFactory(sysClock),
+            new StdioWorkerSessionFactory(sysClock, () => WorkerExecutableLocator.ResolveForEngine(_currentSettings.WorkerEngine)),
             new Win32ForegroundContext(),
             new Win32ActionDispatcher(),
             _currentSettings,
-            _currentProfiles);
+            _currentProfiles,
+            new Win32PowerStatusProvider(),
+            new Win32SoundFeedback());
 
         _controller.StatusChanged += OnControllerStatusChanged;
         _controller.LaserOverlayUpdated += OnLaserOverlayUpdated;
@@ -281,6 +284,7 @@ public partial class App : Application
         _controller.UpdateConfigurationWhenOff(_currentSettings, _currentProfiles);
 
         ThemeManager.ApplyTheme(Resources, _currentSettings.Theme);
+        ThemeManager.ApplyLanguage(Resources, _currentSettings.Language);
         var exePath = Environment.ProcessPath ?? string.Empty;
         WindowsDeviceAndStartupHelper.SetStartWithWindows(_currentSettings.StartWithWindows, exePath);
         EnsureBrowserBridgeState(_currentSettings.EnableBrowserExtensionBridge == true);

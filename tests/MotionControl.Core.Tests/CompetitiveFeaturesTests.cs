@@ -795,6 +795,169 @@ public sealed class CompetitiveFeaturesTests : IDisposable
         Assert.Equal(168.0, lastOverlay.SpotlightRadiusDip, precision: 1);
     }
 
+    [Fact]
+    public async Task SoundFeedback_StrictOptInDefaultOff_PlaysChimesAndRateLimitedTicksWhenEnabled()
+    {
+        var clock = new ControllableClock(30_000.0);
+        var wf = new ControllableWorkerFactory(clock);
+        var fg = new ControllableFg("chrome.exe");
+        var dispatcher = new ControllableDispatcher();
+        var sound = new RecordingSoundFeedback();
+        var profiles = new ProfilesDocument();
+        profiles.Profiles.First(p => p.Id == "browser").Enabled = true;
+
+        // Default SoundFeedbackEnabled is null (OFF) -> 0 audio calls!
+        var defaultSettings = new AppSettings { KeyboardAutoPauseEnabled = false };
+        await using var ctrlOff = new MasterController(clock, wf, fg, dispatcher, defaultSettings, profiles, soundFeedback: sound);
+        await ctrlOff.StartTrackingAsync();
+        await ctrlOff.StopAsync();
+        Assert.Equal(0, sound.OnCount);
+        Assert.Equal(0, sound.OffCount);
+        Assert.Equal(0, sound.TickCount);
+
+        // Opt-in enabled -> ON chime, rate-limited action tick, OFF chime!
+        var enabledSettings = new AppSettings { KeyboardAutoPauseEnabled = false, SoundFeedbackEnabled = true };
+        await using var ctrlOn = new MasterController(clock, wf, fg, dispatcher, enabledSettings, profiles, soundFeedback: sound);
+        await ctrlOn.StartTrackingAsync();
+        Assert.Equal(1, sound.OnCount);
+
+        long seq = 1;
+        void Emit(IReadOnlyList<LandmarkPoint3D> pts, double dt = 60.0)
+        {
+            clock.Advance(dt);
+            var t = clock.MonotonicMs();
+            var w = wf.LastWorker!;
+            w.EmitResult(new WorkerResultEvent(w.SessionId, seq++, t - 10.0, 10.0, "right", pts, 0.95, t));
+        }
+        var palm = SyntheticGestureLibrary.CreateNeutralOpenPalm();
+        for (var i = 0; i < 7; i++) Emit(palm, 60.0);
+        Emit(SyntheticGestureLibrary.CreateTwoFingers(0.50, 0.55), 60.0);
+        Emit(SyntheticGestureLibrary.CreateTwoFingers(0.50, 0.45), 220.0);
+        Assert.True(sound.TickCount >= 1);
+
+        await ctrlOn.StopAsync();
+        Assert.Equal(1, sound.OffCount);
+    }
+
+    [Fact]
+    public async Task AutoBatterySaver_DowngradesCaptureOnBattery_AndRespectsOptOut()
+    {
+        var clock = new ControllableClock(40_000.0);
+        var wf = new ControllableWorkerFactory(clock);
+        var fg = new ControllableFg("chrome.exe");
+        var dispatcher = new ControllableDispatcher();
+        var power = new ControllablePowerProvider { IsOnBattery = true, BatteryPercent = 65 };
+        var profiles = new ProfilesDocument();
+
+        // Enabled by default -> on battery downgrades 640x480@15 to 480x360@12
+        var s = new AppSettings { AutoBatterySaverEnabled = true };
+        s.Camera.Width = 640;
+        s.Camera.Height = 480;
+        s.Camera.Fps = 15;
+
+        await using var ctrl = new MasterController(clock, wf, fg, dispatcher, s, profiles, powerProvider: power);
+        await ctrl.StartTrackingAsync();
+        Assert.NotNull(wf.LastWorker?.LastCamera);
+        Assert.Equal(480, wf.LastWorker!.LastCamera!.Width);
+        Assert.Equal(360, wf.LastWorker.LastCamera.Height);
+        Assert.Equal(12, wf.LastWorker.LastCamera.Fps);
+        Assert.True(ctrl.GetSnapshot().IsBatterySaverActive);
+
+        // Plugged into AC -> keeps full 640x480@15
+        await ctrl.StopAsync();
+        power.IsOnBattery = false;
+        await ctrl.StartTrackingAsync();
+        Assert.Equal(640, wf.LastWorker!.LastCamera!.Width);
+        Assert.Equal(15, wf.LastWorker.LastCamera.Fps);
+        Assert.False(ctrl.GetSnapshot().IsBatterySaverActive);
+
+        // On battery with AutoBatterySaverEnabled = false -> keeps full 640x480@15
+        await ctrl.StopAsync();
+        power.IsOnBattery = true;
+        var optOut = s.Clone();
+        optOut.AutoBatterySaverEnabled = false;
+        ctrl.UpdateConfigurationWhenOff(optOut, profiles);
+        await ctrl.StartTrackingAsync();
+        Assert.Equal(640, wf.LastWorker!.LastCamera!.Width);
+        Assert.Equal(15, wf.LastWorker.LastCamera.Fps);
+        Assert.False(ctrl.GetSnapshot().IsBatterySaverActive);
+    }
+
+    [Fact]
+    public void WorkerEngineRouting_AndBilingualResourceDictionaryKeys_AreValidAndInParity()
+    {
+        // 1) SettingsValidator accepts auto/native/python and rejects unknown engines
+        Assert.True(SettingsValidator.ValidateSettings(new AppSettings { WorkerEngine = "auto" }).IsValid);
+        Assert.True(SettingsValidator.ValidateSettings(new AppSettings { WorkerEngine = "native" }).IsValid);
+        Assert.True(SettingsValidator.ValidateSettings(new AppSettings { WorkerEngine = "python" }).IsValid);
+        Assert.False(SettingsValidator.ValidateSettings(new AppSettings { WorkerEngine = "wasm-invalid" }).IsValid);
+
+        // 2) WorkerExecutableLocator prefers native worker in "auto" when binary + ONNX models exist
+        var fakeAppDir = Path.Combine(_tempDir, "dual-engine-test");
+        var nativeDir = Path.Combine(fakeAppDir, "native-worker");
+        var nativeModelsDir = Path.Combine(nativeDir, "models");
+        var pyDir = Path.Combine(fakeAppDir, "worker", "motion_worker");
+        Directory.CreateDirectory(nativeModelsDir);
+        Directory.CreateDirectory(pyDir);
+        File.WriteAllText(Path.Combine(nativeDir, "motion_worker_native.exe"), "stub");
+        File.WriteAllText(Path.Combine(nativeModelsDir, "hand_detector.onnx"), "stub");
+        File.WriteAllText(Path.Combine(nativeModelsDir, "hand_landmarks_detector.onnx"), "stub");
+        File.WriteAllText(Path.Combine(pyDir, "motion_worker.exe"), "stub");
+
+        var autoSpec = WorkerExecutableLocator.ResolveForEngine("auto", fakeAppDir);
+        Assert.Equal("native", autoSpec.EngineKind);
+        Assert.EndsWith("motion_worker_native.exe", autoSpec.ExecutablePath, StringComparison.OrdinalIgnoreCase);
+
+        var pySpec = WorkerExecutableLocator.ResolveForEngine("python", fakeAppDir);
+        Assert.Equal("python", pySpec.EngineKind);
+        Assert.EndsWith("motion_worker.exe", pySpec.ExecutablePath, StringComparison.OrdinalIgnoreCase);
+
+        // Remove native exe -> "auto" falls back cleanly to python, "native" throws clear error
+        File.Delete(Path.Combine(nativeDir, "motion_worker_native.exe"));
+        Assert.Equal("python", WorkerExecutableLocator.ResolveForEngine("auto", fakeAppDir).EngineKind);
+        Assert.Throws<FileNotFoundException>(() => WorkerExecutableLocator.ResolveForEngine("native", fakeAppDir));
+
+        // 3) Verify Strings.vi.xaml and Strings.en.xaml have 100% identical key parity!
+        var repoRoot = FindRepoRoot();
+        var viXml = System.Xml.Linq.XDocument.Load(Path.Combine(repoRoot, "src", "MotionControl.App", "Resources", "Strings.vi.xaml"));
+        var enXml = System.Xml.Linq.XDocument.Load(Path.Combine(repoRoot, "src", "MotionControl.App", "Resources", "Strings.en.xaml"));
+        var xKey = System.Xml.Linq.XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml");
+        var viKeys = viXml.Root!.Elements().Select(e => e.Attribute(xKey)!.Value).OrderBy(k => k).ToList();
+        var enKeys = enXml.Root!.Elements().Select(e => e.Attribute(xKey)!.Value).OrderBy(k => k).ToList();
+        Assert.True(viKeys.Count >= 70, $"Expected >=70 localized string keys, found {viKeys.Count}");
+        Assert.Equal(viKeys, enKeys);
+    }
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "MotionControlStudio.sln")))
+                return dir.FullName;
+            dir = dir.Parent;
+        }
+        throw new DirectoryNotFoundException("MotionControlStudio.sln not found");
+    }
+
+    private sealed class RecordingSoundFeedback : ISoundFeedbackPort
+    {
+        public int OnCount { get; private set; }
+        public int OffCount { get; private set; }
+        public int TickCount { get; private set; }
+        public void PlayMasterOn() => OnCount++;
+        public void PlayMasterOff() => OffCount++;
+        public void PlayActionTick() => TickCount++;
+    }
+
+    private sealed class ControllablePowerProvider : IPowerStatusProvider
+    {
+        public bool IsOnBattery { get; set; }
+        public byte? BatteryPercent { get; set; } = 80;
+        public bool IsOsBatterySaver { get; set; }
+        public PowerStatusSnapshot GetPowerStatus() => new(IsOnBattery, BatteryPercent, IsOsBatterySaver);
+    }
+
     private sealed class ControllableClock(double startMs) : IClock
     {
         private double _now = startMs;
@@ -818,6 +981,7 @@ public sealed class CompetitiveFeaturesTests : IDisposable
     private sealed class ControllableWorker(string sessionId, ControllableClock clock) : IWorkerSession
     {
         private bool _running;
+        public CameraSettings? LastCamera { get; private set; }
         public string SessionId => sessionId;
         public bool IsRunning => _running;
         public event Action<WorkerReadyEvent>? ReadyReceived;
@@ -831,7 +995,8 @@ public sealed class CompetitiveFeaturesTests : IDisposable
         public Task StartProcessAsync(CameraSettings camera, string preferredHand, CancellationToken cancellationToken, bool twoHands = false, bool lowLightBoost = true)
         {
             _running = true;
-            ReadyReceived?.Invoke(new WorkerReadyEvent(sessionId, 640, 480, 15, clock.MonotonicMs()));
+            LastCamera = camera;
+            ReadyReceived?.Invoke(new WorkerReadyEvent(sessionId, camera.Width, camera.Height, camera.Fps, clock.MonotonicMs()));
             return Task.CompletedTask;
         }
 

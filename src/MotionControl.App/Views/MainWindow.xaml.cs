@@ -154,16 +154,30 @@ public partial class MainWindow : Window
             RefreshMonitorList(s.Calibration.MonitorId);
 
             SelectComboByTag(QualityModeCombo, s.Quality);
+            SelectComboByTag(WorkerEngineCombo, s.WorkerEngine ?? "auto");
+            var nativeAvailable = WorkerExecutableLocator.IsNativeWorkerAvailable();
+            var isEn = UiLocalizer.IsEnglish(s);
+            WorkerEngineStatusHint.Text = nativeAvailable
+                ? UiLocalizer.Pick(isEn,
+                    "✓ Đã phát hiện bộ máy Native C++20 ONNX trên máy (sẵn sàng khởi động siêu nhẹ).",
+                    "✓ Native C++20 ONNX engine detected on disk (ready for ultra-light startup).")
+                : UiLocalizer.Pick(isEn,
+                    "ℹ Gói này dùng Python MediaPipe CPU chuẩn (chế độ Tự động sẽ chạy Python mượt mà).",
+                    "ℹ This bundle uses standard Python MediaPipe CPU (Auto mode runs Python seamlessly).");
+
             DevLeftHandRadio.IsChecked = string.Equals(s.PreferredHand, "left", StringComparison.OrdinalIgnoreCase);
             DevRightHandRadio.IsChecked = DevLeftHandRadio.IsChecked != true;
             DevMirrorCheck.IsChecked = s.Mirror;
             SensitivitySlider.Value = s.Calibration.Sensitivity;
-            SensitivityLabel.Text = $"Độ nhạy di chuyển chuột ({s.Calibration.Sensitivity:F2}×):";
+            SensitivityLabel.Text = UiLocalizer.Pick(isEn,
+                $"Độ nhạy di chuyển chuột ({s.Calibration.Sensitivity:F2}×):",
+                $"Cursor movement sensitivity ({s.Calibration.Sensitivity:F2}×):");
             OneEuroFilterCheck.IsChecked = s.UseOneEuroFilter ?? true;
             PinchAssistCheck.IsChecked = s.PrecisionPinchAssist ?? true;
             LowLightBoostCheck.IsChecked = s.EnableLowLightBoost ?? true;
             TwoHandGlobalCheck.IsChecked = s.EnableTwoHandGestures == true;
             KeyboardAutoPauseCheck.IsChecked = s.KeyboardAutoPauseEnabled ?? true;
+            AutoBatterySaverCheck.IsChecked = s.AutoBatterySaverEnabled ?? true;
             PinchThresholdSlider.Value = Math.Clamp(s.PinchThreshold ?? 0.20, 0.14, 0.28);
             SwipeThresholdSlider.Value = Math.Clamp(s.SwipeDistanceThreshold ?? 0.22, 0.16, 0.34);
             ScrollSpeedSlider.Value = Math.Clamp(s.ScrollSpeedMultiplier ?? 1.00, 0.50, 2.00);
@@ -176,6 +190,7 @@ public partial class MainWindow : Window
             SelectComboByTag(HudCornerCombo, s.Privacy.HudCorner);
             SelectComboByTag(HudScaleCombo, s.Privacy.HudScale ?? "normal");
             SelectComboByTag(UiTextScaleCombo, (s.UiTextScale ?? 1.0).ToString("F2", CultureInfo.InvariantCulture));
+            SoundFeedbackCheck.IsChecked = s.SoundFeedbackEnabled == true;
             ReducedMotionCheck.IsChecked = ThemeManager.IsReducedMotionEnabled(s);
             ShowActionFeedbackCheck.IsChecked = s.Privacy.ShowActionFeedback;
             ApplyLanguageSurface(s);
@@ -245,9 +260,12 @@ public partial class MainWindow : Window
                 var rtt = snap.LastIpcRttMs.HasValue ? $"{snap.LastIpcRttMs.Value:F1} ms" : "--";
                 var age = snap.LastCaptureAgeMs.HasValue ? $"{snap.LastCaptureAgeMs.Value:F0} ms" : "--";
                 var luma = snap.MeanLuma.HasValue ? $"{snap.MeanLuma.Value:F0}/255 ({snap.Lighting})" : "--";
+                var batTag = snap.IsBatterySaverActive
+                    ? UiLocalizer.Pick(en, " · Tiết kiệm Pin 12 FPS", " · Battery Saver 12 FPS")
+                    : string.Empty;
                 LiveTelemetryText.Text = UiLocalizer.Pick(en,
-                    $"Tín hiệu trực tiếp (RAM): {snap.LiveFps:F1} FPS · Trễ khung hình: {age} · Khứ hồi IPC: {rtt} · Độ sáng Luma: {luma}",
-                    $"Live Signal (RAM): {snap.LiveFps:F1} FPS · Capture Age: {age} · IPC RTT: {rtt} · Brightness Luma: {luma}");
+                    $"Tín hiệu trực tiếp (RAM): {snap.LiveFps:F1} FPS · Trễ khung hình: {age} · Khứ hồi IPC: {rtt} · Độ sáng Luma: {luma}{batTag}",
+                    $"Live Signal (RAM): {snap.LiveFps:F1} FPS · Capture Age: {age} · IPC RTT: {rtt} · Brightness Luma: {luma}{batTag}");
             }
             else
             {
@@ -836,14 +854,23 @@ public partial class MainWindow : Window
 
     private void UpdateTuningSliderLabels()
     {
+        var en = UiLocalizer.IsEnglish(_app.CurrentSettings);
         if (PinchThresholdLabel is not null)
-            PinchThresholdLabel.Text = $"Ngưỡng chụm ngón Click ({PinchThresholdSlider.Value:F2} — nhỏ hơn = khó click nhầm hơn):";
+            PinchThresholdLabel.Text = UiLocalizer.Pick(en,
+                $"Ngưỡng chụm ngón Click ({PinchThresholdSlider.Value:F2} — nhỏ hơn = khó click nhầm hơn):",
+                $"Pinch-to-Click threshold ({PinchThresholdSlider.Value:F2} — lower = fewer accidental clicks):");
         if (SwipeThresholdLabel is not null)
-            SwipeThresholdLabel.Text = $"Quãng đường Vuốt chuyển Slide/Nhạc ({SwipeThresholdSlider.Value:F2} — lớn hơn = chống vuốt nhầm):";
+            SwipeThresholdLabel.Text = UiLocalizer.Pick(en,
+                $"Quãng đường Vuốt chuyển Slide/Nhạc ({SwipeThresholdSlider.Value:F2} — lớn hơn = chống vuốt nhầm):",
+                $"Horizontal Swipe distance ({SwipeThresholdSlider.Value:F2} — higher = stricter swipe):");
         if (ScrollSpeedLabel is not null)
-            ScrollSpeedLabel.Text = $"Tốc độ cuộn trang 2 ngón ({ScrollSpeedSlider.Value:F2}×):";
+            ScrollSpeedLabel.Text = UiLocalizer.Pick(en,
+                $"Tốc độ cuộn trang 2 ngón ({ScrollSpeedSlider.Value:F2}×):",
+                $"Two-finger scroll speed ({ScrollSpeedSlider.Value:F2}×):");
         if (SpotlightRadiusLabel is not null)
-            SpotlightRadiusLabel.Text = $"Bán kính đèn rọi Spotlight thuyết trình ({Math.Round(SpotlightRadiusSlider.Value):F0} px):";
+            SpotlightRadiusLabel.Text = UiLocalizer.Pick(en,
+                $"Bán kính đèn rọi Spotlight thuyết trình ({Math.Round(SpotlightRadiusSlider.Value):F0} px):",
+                $"Presentation Spotlight cutout radius ({Math.Round(SpotlightRadiusSlider.Value):F0} px):");
     }
 
     private void ResetTuningDefaultsBtn_Click(object sender, RoutedEventArgs e)
@@ -871,6 +898,10 @@ public partial class MainWindow : Window
             updated.Quality = qTag;
             updated.Camera.Fps = qTag == "safe" ? 12 : 15;
         }
+        if (WorkerEngineCombo.SelectedItem is ComboBoxItem wei && wei.Tag is string weTag)
+        {
+            updated.WorkerEngine = weTag == "auto" ? null : weTag;
+        }
 
         updated.PreferredHand = DevLeftHandRadio.IsChecked == true ? "left" : "right";
         updated.Mirror = DevMirrorCheck.IsChecked == true;
@@ -880,6 +911,7 @@ public partial class MainWindow : Window
         updated.EnableLowLightBoost = LowLightBoostCheck.IsChecked == true;
         updated.EnableTwoHandGestures = TwoHandGlobalCheck.IsChecked == true ? true : null;
         updated.KeyboardAutoPauseEnabled = KeyboardAutoPauseCheck.IsChecked == true;
+        updated.AutoBatterySaverEnabled = AutoBatterySaverCheck.IsChecked == true;
 
         var pinch = Math.Round(PinchThresholdSlider.Value, 2);
         var swipe = Math.Round(SwipeThresholdSlider.Value, 2);
@@ -920,6 +952,7 @@ public partial class MainWindow : Window
             updated.UiTextScale = Math.Abs(parsedScale - 1.0) < 0.01 ? null : Math.Round(parsedScale, 2);
         }
 
+        updated.SoundFeedbackEnabled = SoundFeedbackCheck.IsChecked == true ? true : null;
         updated.ReducedMotion = ReducedMotionCheck.IsChecked == true;
         updated.Privacy.ShowActionFeedback = ShowActionFeedbackCheck.IsChecked == true;
         updated.Privacy.TrayLeftClickToggles = TrayLeftClickToggleCheck.IsChecked == true ? true : null;
@@ -1028,18 +1061,8 @@ public partial class MainWindow : Window
 
     private void ApplyLanguageSurface(AppSettings s)
     {
-        var en = UiLocalizer.IsEnglish(s);
-        HotkeyPrefixLabel.Text = UiLocalizer.Pick(en, "Phím bật/tắt toàn bộ:", "Master Global Hotkey:");
-        ShowRebindToggleBtn.Content = UiLocalizer.Pick(en, "Đổi phím tắt", "Change Hotkey");
-        OpenCoachWizardBtn.Content = UiLocalizer.Pick(en, "Hiệu chỉnh & Tập cử chỉ (Dry-run)", "Calibrate & Gesture Coach (Dry-run)");
-        PrivacyHeaderLabel.Text = UiLocalizer.Pick(en,
-            "Quyền riêng tư: Offline · 100% RAM · Không lưu khung hình",
-            "Privacy: 100% Offline · In-RAM Only · Zero Frame Storage");
-        TabProfiles.Header = UiLocalizer.Pick(en, "  Profiles & Ánh xạ  ", "  Profiles & Mapping  ");
-        TabArena.Header = UiLocalizer.Pick(en, "  Sân Thử Nhanh (15s)  ", "  15s Test Arena  ");
-        TabGuide.Header = UiLocalizer.Pick(en, "  Hướng dẫn cử chỉ  ", "  Gesture Guide  ");
-        TabDevice.Header = UiLocalizer.Pick(en, "  Thiết bị & Chất lượng  ", "  Device & Signal  ");
-        TabSettings.Header = UiLocalizer.Pick(en, "  Cài đặt & Dữ liệu  ", "  Settings & Data  ");
+        // Primary labels/tabs/buttons update automatically via Strings.vi.xaml / Strings.en.xaml DynamicResource!
+        UpdateTuningSliderLabels();
     }
 
     private void RefreshMonitorList(string? selectedMonitorId)

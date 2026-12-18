@@ -66,7 +66,8 @@ public sealed record MasterStatusSnapshot(
     double LiveFps = 0.0,
     double? LastIpcRttMs = null,
     double? LastCaptureAgeMs = null,
-    double? MeanLuma = null);
+    double? MeanLuma = null,
+    bool IsBatterySaverActive = false);
 
 public sealed record LaserOverlayUpdate(
     bool IsVisible,

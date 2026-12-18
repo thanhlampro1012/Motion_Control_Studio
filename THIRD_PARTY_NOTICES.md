@@ -34,3 +34,14 @@ Below are the third-party runtimes, libraries, and model weights bundled or refe
   - License: GPL-2.0-or-later with special Bootloader Exception permitting bundling and distributing proprietary or differently-licensed applications without applying GPL to the bundled application (`https://github.com/pyinstaller/pyinstaller/blob/develop/COPYING.txt`).
 - **xUnit.net & Microsoft.NET.Test.Sdk & pytest** (Development/CI test execution only; excluded from release packages)
   - Licenses: Apache License 2.0 / MIT License.
+- **tf2onnx** (Build-time TFLite→ONNX graph exporter only; never shipped in runtime packages)
+  - License: Apache License 2.0
+
+## 4. Ultra-Light Native C++20 Vision Worker (`v2.0` Engine, Zero Python)
+- **Microsoft ONNX Runtime (`onnxruntime-win-x64 1.32.0`)**
+  - Copyright (c) Microsoft Corporation
+  - Source: `https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0`
+  - License: MIT License (`https://github.com/microsoft/onnxruntime/blob/main/LICENSE`)
+- **Exported ONNX Hand Models (`hand_detector.onnx`, `hand_landmarks_detector.onnx`)**
+  - Deterministically converted during build from SHA-256-verified Google MediaPipe `hand_landmarker.task`
+  - License: Apache License 2.0 (verified at startup via Windows CNG `bcrypt.dll` SHA-256)

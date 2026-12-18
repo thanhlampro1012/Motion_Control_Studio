@@ -54,6 +54,28 @@ public static class ThemeManager
         }
     }
 
+    public static void ApplyLanguage(ResourceDictionary resources, string? languagePreference)
+    {
+        var isEn = string.Equals(languagePreference, "en", StringComparison.OrdinalIgnoreCase);
+        var uriStr = isEn
+            ? "pack://application:,,,/MotionControlStudio;component/Resources/Strings.en.xaml"
+            : "pack://application:,,,/MotionControlStudio;component/Resources/Strings.vi.xaml";
+        var targetUri = new Uri(uriStr, UriKind.Absolute);
+
+        for (var i = resources.MergedDictionaries.Count - 1; i >= 0; i--)
+        {
+            var src = resources.MergedDictionaries[i].Source?.OriginalString;
+            if (!string.IsNullOrEmpty(src) && src.Contains("/Resources/Strings.", StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.Equals(src, uriStr, StringComparison.OrdinalIgnoreCase))
+                    return;
+                resources.MergedDictionaries.RemoveAt(i);
+            }
+        }
+
+        resources.MergedDictionaries.Add(new ResourceDictionary { Source = targetUri });
+    }
+
     public static bool IsReducedMotionEnabled(MotionControl.Core.Contracts.AppSettings? settings) =>
         settings?.ReducedMotion ?? !SystemParameters.ClientAreaAnimation;
 

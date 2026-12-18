@@ -96,6 +96,18 @@ public sealed class AppSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? SpotlightRadiusDip { get; set; }
 
+    [JsonPropertyName("soundFeedbackEnabled")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? SoundFeedbackEnabled { get; set; }
+
+    [JsonPropertyName("autoBatterySaverEnabled")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? AutoBatterySaverEnabled { get; set; }
+
+    [JsonPropertyName("workerEngine")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WorkerEngine { get; set; }
+
     public AppSettings Clone()
     {
         var json = JsonSerializer.Serialize(this, SettingsJsonContext.DefaultOptions);

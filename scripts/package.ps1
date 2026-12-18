@@ -74,7 +74,7 @@ try {
             component = [ordered]@{
                 type = "application"
                 name = "MotionControlStudio"
-                version = "1.0.0-rc.2"
+                version = "1.1.0-rc.1"
                 description = "Local-first Windows 11 x64 webcam hand gesture & pointer utility (0 cloud, 0 network, 0 telemetry)"
             }
         }
@@ -109,6 +109,12 @@ try {
                 version = "1.0"
                 hashes = @([ordered]@{ alg = "SHA-256"; content = $modelHash })
                 licenses = @([ordered]@{ license = [ordered]@{ id = "Apache-2.0" } })
+            },
+            [ordered]@{
+                type = "library"
+                name = "Microsoft ONNX Runtime (win-x64 CPU, Native v2.0 worker)"
+                version = "1.32.0"
+                licenses = @([ordered]@{ license = [ordered]@{ id = "MIT" } })
             }
         )
     }
@@ -158,6 +164,22 @@ pause
         [System.IO.File]::WriteAllText((Join-Path $liteTarget "KIEM_TRA_RUNTIME_LITE.cmd"), $liteHelperCmd, (New-Object System.Text.UTF8Encoding($false)))
     }
 
+    # Stage ultra-light v2.0 Native C++20 ONNX bundles BEFORE Python worker is copied (0 Python, 0 OpenCV, 0 FFmpeg!)
+    $NativeWorkerSrc = Join-Path $PublishRoot "native-worker"
+    $NativeLiteDir = Join-Path $PublishRoot "native-lite"
+    $NativeStandaloneDir = Join-Path $PublishRoot "native-standalone"
+    $HasNativeWorker = Test-Path (Join-Path $NativeWorkerSrc "motion_worker_native.exe")
+    if (Test-Path $NativeLiteDir) { Remove-Item -Recurse -Force $NativeLiteDir }
+    if (Test-Path $NativeStandaloneDir) { Remove-Item -Recurse -Force $NativeStandaloneDir }
+    if ($HasNativeWorker) {
+        Write-Host "==> Staging Ultra-Light v2.0 Native C++20 + ONNX Runtime bundles (0 Python)..."
+        Copy-Item -Path $FullLiteDir -Destination $NativeLiteDir -Recurse -Force
+        Copy-Item -Path $StandaloneDir -Destination $NativeStandaloneDir -Recurse -Force
+        foreach ($natTarget in @($NativeLiteDir, $NativeStandaloneDir)) {
+            Copy-Item -Path $NativeWorkerSrc -Destination (Join-Path $natTarget "native-worker") -Recurse -Force
+        }
+    }
+
     if (Test-Path $PackagedWorkerDir) {
         foreach ($target in @($FullLiteDir, $StandaloneDir)) {
             $destWorkerParent = Join-Path $target "worker"
@@ -175,11 +197,18 @@ pause
     $StandaloneZip = Join-Path $ZipOut "MotionControlStudio-win-x64-standalone.zip"
     $ExtZip = Join-Path $ZipOut "MotionControlStudio-browser-extension-v1.0.0.zip"
     $InstallerExe = Join-Path $ZipOut "MotionControlStudio-Setup-win-x64.exe"
+    $NativeLiteZip = Join-Path $ZipOut "MotionControlStudio-v2.0-native-win-x64-lite.zip"
+    $NativeStandaloneZip = Join-Path $ZipOut "MotionControlStudio-v2.0-native-win-x64-standalone.zip"
+    $NativeInstallerExe = Join-Path $ZipOut "MotionControlStudio-v2.0-Native-Setup-win-x64.exe"
 
     Write-Host "==> Compressing release ZIP archives..."
     Compress-Archive -Path "$HostOnlyDir\*" -DestinationPath $HostZip -CompressionLevel Optimal
     Compress-Archive -Path "$FullLiteDir\*" -DestinationPath $LiteZip -CompressionLevel Optimal
     Compress-Archive -Path "$StandaloneDir\*" -DestinationPath $StandaloneZip -CompressionLevel Optimal
+    if ($HasNativeWorker) {
+        Compress-Archive -Path "$NativeLiteDir\*" -DestinationPath $NativeLiteZip -CompressionLevel Optimal
+        Compress-Archive -Path "$NativeStandaloneDir\*" -DestinationPath $NativeStandaloneZip -CompressionLevel Optimal
+    }
     if (Test-Path "browser-extension") {
         Compress-Archive -Path "browser-extension\*" -DestinationPath $ExtZip -CompressionLevel Optimal
     }
@@ -194,6 +223,11 @@ pause
         Write-Host "==> Building Non-Admin Per-User Inno Setup Installer via $isccPath..."
         & $isccPath "packaging\installer\MotionControlStudio.iss" "/O$ZipOut"
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        if ($HasNativeWorker -and (Test-Path "packaging\installer\MotionControlStudio-Native.iss")) {
+            Write-Host "==> Building Ultra-Light v2.0 Native C++20 Inno Setup Installer via $isccPath..."
+            & $isccPath "packaging\installer\MotionControlStudio-Native.iss" "/O$ZipOut"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
     }
 
     function Get-FolderBytes([string]$p) {
@@ -222,6 +256,12 @@ pause
         browserExtensionZipSha256 = if (Test-Path $ExtZip) { (Get-FileHash -Algorithm SHA256 $ExtZip).Hash.ToLowerInvariant() } else { $null }
         installerExeMiB = if (Test-Path $InstallerExe) { [math]::Round((Get-Item $InstallerExe).Length / 1MB, 2) } else { $null }
         installerExeSha256 = if (Test-Path $InstallerExe) { (Get-FileHash -Algorithm SHA256 $InstallerExe).Hash.ToLowerInvariant() } else { $null }
+        nativeLiteZipMiB = if (Test-Path $NativeLiteZip) { [math]::Round((Get-Item $NativeLiteZip).Length / 1MB, 2) } else { $null }
+        nativeLiteZipSha256 = if (Test-Path $NativeLiteZip) { (Get-FileHash -Algorithm SHA256 $NativeLiteZip).Hash.ToLowerInvariant() } else { $null }
+        nativeStandaloneZipMiB = if (Test-Path $NativeStandaloneZip) { [math]::Round((Get-Item $NativeStandaloneZip).Length / 1MB, 2) } else { $null }
+        nativeStandaloneZipSha256 = if (Test-Path $NativeStandaloneZip) { (Get-FileHash -Algorithm SHA256 $NativeStandaloneZip).Hash.ToLowerInvariant() } else { $null }
+        nativeInstallerExeMiB = if (Test-Path $NativeInstallerExe) { [math]::Round((Get-Item $NativeInstallerExe).Length / 1MB, 2) } else { $null }
+        nativeInstallerExeSha256 = if (Test-Path $NativeInstallerExe) { (Get-FileHash -Algorithm SHA256 $NativeInstallerExe).Hash.ToLowerInvariant() } else { $null }
     }
 
     $jsonReport = $report | ConvertTo-Json -Depth 4
@@ -237,6 +277,15 @@ pause
     }
     if ($null -ne $report.installerExeSha256) {
         $shaLines.Add("$($report.installerExeSha256)  MotionControlStudio-Setup-win-x64.exe")
+    }
+    if ($null -ne $report.nativeLiteZipSha256) {
+        $shaLines.Add("$($report.nativeLiteZipSha256)  MotionControlStudio-v2.0-native-win-x64-lite.zip")
+    }
+    if ($null -ne $report.nativeStandaloneZipSha256) {
+        $shaLines.Add("$($report.nativeStandaloneZipSha256)  MotionControlStudio-v2.0-native-win-x64-standalone.zip")
+    }
+    if ($null -ne $report.nativeInstallerExeSha256) {
+        $shaLines.Add("$($report.nativeInstallerExeSha256)  MotionControlStudio-v2.0-Native-Setup-win-x64.exe")
     }
     [System.IO.File]::WriteAllLines((Join-Path $ZipOut "SHA256SUMS.txt"), $shaLines, (New-Object System.Text.UTF8Encoding($false)))
 

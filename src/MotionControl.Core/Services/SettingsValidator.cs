@@ -20,6 +20,7 @@ public static partial class SettingsValidator
     private static readonly HashSet<string> AllowedThemes = new(StringComparer.Ordinal) { "system", "light", "dark" };
     private static readonly HashSet<string> AllowedLanguages = new(StringComparer.OrdinalIgnoreCase) { "vi", "en" };
     private static readonly HashSet<string> AllowedQualities = new(StringComparer.Ordinal) { "balanced", "safe" };
+    private static readonly HashSet<string> AllowedWorkerEngines = new(StringComparer.OrdinalIgnoreCase) { "auto", "native", "python" };
     private static readonly HashSet<string> AllowedHands = new(StringComparer.Ordinal) { "right", "left" };
     private static readonly HashSet<string> AllowedHudCorners = new(StringComparer.Ordinal)
     {
@@ -177,6 +178,11 @@ public static partial class SettingsValidator
         if (settings.SpotlightRadiusDip.HasValue && settings.SpotlightRadiusDip.Value is < 80 or > 200)
         {
             errors.Add("Bán kính Đèn rọi Spotlight phải nằm trong khoảng [80, 200] DIP.");
+        }
+
+        if (settings.WorkerEngine is not null && !AllowedWorkerEngines.Contains(settings.WorkerEngine))
+        {
+            errors.Add("Bộ máy nhận diện (workerEngine) chỉ chấp nhận 'auto', 'native' hoặc 'python'.");
         }
 
         if (settings.DefaultProfileId != "safe")

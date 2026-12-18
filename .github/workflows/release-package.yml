@@ -38,7 +38,11 @@ jobs:
             choco install innosetup --no-progress -y
           }
 
-      - name: Build, Test, Package Lite/Standalone ZIPs, Installer .exe & Run Pre-Release Gate
+      - name: Build & Verify Native C++20 + ONNX Runtime Worker (v2.0 Ultra-Light Engine)
+        shell: pwsh
+        run: ./scripts/build-native-worker.ps1
+
+      - name: Build, Test, Package v1.1 + v2.0 Native ZIPs, Installers & Run Pre-Release Gate
         shell: pwsh
         run: |
           ./scripts/build.ps1 -Configuration Release -Locked
@@ -47,6 +51,10 @@ jobs:
           ./scripts/verify-release.ps1
           if (-not (Test-Path "artifacts\publish\zips\MotionControlStudio-Setup-win-x64.exe")) {
             Write-Error "Expected Non-Admin Inno Setup installer .exe was not generated!"
+            exit 1
+          }
+          if (-not (Test-Path "artifacts\publish\zips\MotionControlStudio-v2.0-Native-Setup-win-x64.exe")) {
+            Write-Error "Expected Ultra-Light v2.0 Native Inno Setup installer .exe was not generated!"
             exit 1
           }
 

@@ -1,0 +1,116 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Master Header -->
+    <sys:String x:Key="Str_HotkeyPrefix">Master Global Hotkey:</sys:String>
+    <sys:String x:Key="Str_ChangeHotkey">Change Hotkey</sys:String>
+    <sys:String x:Key="Str_OpenCoach">Calibrate &amp; Gesture Coach (Dry-run)</sys:String>
+    <sys:String x:Key="Str_PrivacyHeader">Privacy: 100% Offline · In-RAM Only · Zero Frame Storage</sys:String>
+    <sys:String x:Key="Str_RecordHotkeyBtn">Press new shortcut chord directly...</sys:String>
+    <sys:String x:Key="Str_HotkeyCaptureHint">(Example: press Ctrl + Shift + G, or pick manually below)</sys:String>
+    <sys:String x:Key="Str_ModifiersLabel">Modifiers:</sys:String>
+    <sys:String x:Key="Str_MainKeyLabel">Key:</sys:String>
+    <sys:String x:Key="Str_ApplyHotkeyBtn">Apply Hotkey</sys:String>
+    <sys:String x:Key="Str_CloseBtn">Close</sys:String>
+    <sys:String x:Key="Str_DismissBtn">Hide</sys:String>
+
+    <!-- Main Tabs -->
+    <sys:String x:Key="Str_TabProfiles">  Profiles &amp; Mapping  </sys:String>
+    <sys:String x:Key="Str_TabArena">  15s Test Arena  </sys:String>
+    <sys:String x:Key="Str_TabGuide">  Gesture Guide  </sys:String>
+    <sys:String x:Key="Str_TabDevice">  Device &amp; Signal  </sys:String>
+    <sys:String x:Key="Str_TabSettings">  Settings &amp; Data  </sys:String>
+
+    <!-- Tab 2: 15s Arena -->
+    <sys:String x:Key="Str_ArenaHeading">15-Second Interactive Sandbox — Test Right Here Without Leaving The App</sys:String>
+    <sys:String x:Key="Str_ArenaIntro">Practice Click, Scroll, Slide Navigation, and Volume in a completely safe dry-run sandbox (zero mouse or keyboard input sent to Windows).</sys:String>
+    <sys:String x:Key="Str_ArenaStartBtn">Start Camera Test Here</sys:String>
+    <sys:String x:Key="Str_ArenaStopBtn">Stop Camera</sys:String>
+    <sys:String x:Key="Str_ArenaDemoBtn">Run 4-Card Auto Tour (No Camera Needed)</sys:String>
+
+    <!-- Tab 1: Profiles -->
+    <sys:String x:Key="Str_QuickScenarioLabel">1-Click Quick Scenarios:</sys:String>
+    <sys:String x:Key="Str_QuickPresenter">Presentation &amp; Virtual Laser</sys:String>
+    <sys:String x:Key="Str_QuickSofa">Sofa Video &amp; Media Remote</sys:String>
+    <sys:String x:Key="Str_QuickReader">Web, PDF, Ebook &amp; 1-Euro Mouse</sys:String>
+    <sys:String x:Key="Str_ProfilesListHeading">App Profiles</sys:String>
+    <sys:String x:Key="Str_PresetAddLabel">Add from 8 built-in presets:</sys:String>
+    <sys:String x:Key="Str_PresetApplyBtn">+ Load Selected Preset</sys:String>
+    <sys:String x:Key="Str_AddEmptyProfileBtn">+ Create Blank Profile</sys:String>
+    <sys:String x:Key="Str_DuplicateBtn">Duplicate</sys:String>
+    <sys:String x:Key="Str_DeleteProfileBtn">Delete</sys:String>
+    <sys:String x:Key="Str_ResetDefaultsBtn">Reset All</sys:String>
+    <sys:String x:Key="Str_ExportPackBtn">Share .mcsprofile</sys:String>
+    <sys:String x:Key="Str_ImportPackBtn">Import .mcsprofile</sys:String>
+    <sys:String x:Key="Str_ProfileNameLabel">Profile Name:</sys:String>
+    <sys:String x:Key="Str_ProfileEnabledCheck">Allow Gesture Control</sys:String>
+    <sys:String x:Key="Str_ProcessNamesLabel">Target applications (*.exe, or pick from currently running apps below):</sys:String>
+    <sys:String x:Key="Str_AddRunningAppBtn">+ Add Running App</sys:String>
+    <sys:String x:Key="Str_RescanAppsBtn">Rescan</sys:String>
+    <sys:String x:Key="Str_PointerModeLabel">Presentation 1-finger pointer:</sys:String>
+    <sys:String x:Key="Str_BindingsHeading">Gesture → Action Mapping (Strict Safe Allowlist, 1 primary action per gesture):</sys:String>
+    <sys:String x:Key="Str_UnsavedProfileHint">● Unsaved changes — click 'Save Profile Changes' or press Ctrl+S</sys:String>
+    <sys:String x:Key="Str_SaveProfileBtn">Save Profile Changes (Ctrl+S)</sys:String>
+    <sys:String x:Key="Str_ResetSingleProfileBtn">Reset This Profile</sys:String>
+
+    <!-- Tab 3: Guide -->
+    <sys:String x:Key="Str_GuideHeading">Natural Controls With One Master Global Hotkey</sys:String>
+    <sys:String x:Key="Str_GuideIntro">All discrete actions pass through a natural clutch: Open Palm (Neutral ≥0.3s) to arm → perform gesture → open palm again to re-arm. Close Fist (≥0.2s) to lock immediately.</sys:String>
+
+    <!-- Tab 4: Device & Performance -->
+    <sys:String x:Key="Str_DeviceHeading">Camera, Display &amp; Performance Configuration</sys:String>
+    <sys:String x:Key="Str_WebcamLabel">Webcam Device:</sys:String>
+    <sys:String x:Key="Str_RefreshBtn">Refresh</sys:String>
+    <sys:String x:Key="Str_QualityLabel">CPU Quality Mode:</sys:String>
+    <sys:String x:Key="Str_WorkerEngineLabel">Hand Tracking Worker Engine:</sys:String>
+    <sys:String x:Key="Str_PreferredHandLabel">Dominant Hand:</sys:String>
+    <sys:String x:Key="Str_RightHand">Right Hand</sys:String>
+    <sys:String x:Key="Str_LeftHand">Left Hand</sys:String>
+    <sys:String x:Key="Str_MirrorCheck">Mirror horizontally</sys:String>
+    <sys:String x:Key="Str_MonitorLabel">Cursor Boundary Display:</sys:String>
+    <sys:String x:Key="Str_OneEuroCheck">Adaptive 1-Euro cursor filter (zero tremor on small targets, zero lag on fast sweeps)</sys:String>
+    <sys:String x:Key="Str_PinchAssistCheck">Precision Pinch Assist (damp cursor drift while pinching to click)</sys:String>
+    <sys:String x:Key="Str_LowLightCheck">Auto low-light enhancement (in-RAM CLAHE boost, zero frame storage)</sys:String>
+    <sys:String x:Key="Str_TwoHandCheck">Enable two-hand tracking for Spatial Pinch-to-Zoom (Opt-in)</sys:String>
+    <sys:String x:Key="Str_KeyboardAutoPauseCheck">Auto-pause gestures for 1.5s when typing or moving physical mouse (0 keylogger, Win32 GetLastInputInfo)</sys:String>
+    <sys:String x:Key="Str_BatterySaverCheck">Auto battery saver: drop to 480×360 @ 12 FPS on laptop battery (Win32 GetSystemPowerStatus)</sys:String>
+    <sys:String x:Key="Str_AdvancedTuningHeader">Advanced Gesture Threshold Tuning (Optional Power-User Controls)</sys:String>
+    <sys:String x:Key="Str_AdvancedTuningIntro">Adjust only if your webcam distance or hand ergonomics differ from defaults. All bounds are strictly clamped for safety.</sys:String>
+    <sys:String x:Key="Str_ResetTuningBtn">Reset 4 Threshold Defaults</sys:String>
+    <sys:String x:Key="Str_SaveDeviceBtn">Save Device Settings</sys:String>
+    <sys:String x:Key="Str_SelfCheckBtn">Run Offline System Health Check</sys:String>
+
+    <!-- Tab 5: Settings & Data -->
+    <sys:String x:Key="Str_SettingsHeading">Appearance, HUD, Privacy &amp; Configuration Backup</sys:String>
+    <sys:String x:Key="Str_ThemeLabel">Color Theme:</sys:String>
+    <sys:String x:Key="Str_HudCornerLabel">Camera ON HUD Corner:</sys:String>
+    <sys:String x:Key="Str_UiTextScaleLabel">UI Text Scale (Accessibility):</sys:String>
+    <sys:String x:Key="Str_HudScaleLabel">On-Screen HUD Size:</sys:String>
+    <sys:String x:Key="Str_LanguageLabel">Language / Ngôn ngữ:</sys:String>
+    <sys:String x:Key="Str_SoundFeedbackCheck">Subtle audio feedback chimes on ON/OFF and discrete actions (Opt-in, default OFF, in-RAM WAV)</sys:String>
+    <sys:String x:Key="Str_ReducedMotionCheck">Reduce visual motion (eye-friendly, lower GPU overhead)</sys:String>
+    <sys:String x:Key="Str_ShowActionFeedbackCheck">Show triggered action name on the compact HUD</sys:String>
+    <sys:String x:Key="Str_TrayLeftClickCheck">Left-click System Tray icon to toggle ON/OFF (right-click always opens menu)</sys:String>
+    <sys:String x:Key="Str_IdleOffCheck">Auto turn OFF camera when no hand is seen after (minutes):</sys:String>
+    <sys:String x:Key="Str_ExcludeFullscreenCheck">Auto-block gestures over unapproved fullscreen apps / games</sys:String>
+    <sys:String x:Key="Str_StartWithWindowsCheck">Start minimized in System Tray with Windows (Camera always starts OFF)</sys:String>
+    <sys:String x:Key="Str_SaveGeneralBtn">Save General Settings</sys:String>
+    <sys:String x:Key="Str_BrowserBridgeHeading">Quick Shortcuts &amp; Local Browser Tab Bridge (Non-Admin · Zero Network Ports):</sys:String>
+    <sys:String x:Key="Str_CreateShortcutsBtn">Create Start Menu &amp; Desktop Shortcuts</sys:String>
+    <sys:String x:Key="Str_RemoveShortcutsBtn">Remove Shortcuts &amp; Registration</sys:String>
+    <sys:String x:Key="Str_BrowserBridgeCheck">Enable per-tab Browser Native Messaging Bridge (local Named Pipe only)</sys:String>
+    <sys:String x:Key="Str_RegisterExtBtn">1-Click Register Edge/Chrome</sys:String>
+    <sys:String x:Key="Str_BackupHeading">Backup / Restore Configuration (import only when OFF, max ≤256 KiB):</sys:String>
+    <sys:String x:Key="Str_ExportJsonBtn">Export JSON Config...</sys:String>
+    <sys:String x:Key="Str_ImportJsonBtn">Import JSON Config...</sys:String>
+    <sys:String x:Key="Str_ExportDiagBtn">Export Anonymized Diagnostics (.txt)...</sys:String>
+    <sys:String x:Key="Str_ExitAppBtn">Exit Application</sys:String>
+
+    <!-- Calibration & Coach Window -->
+    <sys:String x:Key="Str_CoachTitle">Initial Setup, Calibration &amp; Gesture Coach Sandbox (Dry-run)</sys:String>
+    <sys:String x:Key="Str_CoachHeader">One-Time Setup &amp; Gesture Coach Sandbox</sys:String>
+    <sys:String x:Key="Str_CoachSubtitle">Dry-run Practice Mode: Zero mouse or keyboard input sent to Windows. 100% in-RAM processing, zero webcam frames saved.</sys:String>
+    <sys:String x:Key="Str_CoachStep1">Step 1 · Select Camera &amp; Dominant Hand</sys:String>
+    <sys:String x:Key="Str_CoachStep2">Step 2 · Approve Target Applications (One-Time)</sys:String>
+    <sys:String x:Key="Str_CoachStep2Desc">Once saved, the single master hotkey automatically detects whichever approved app is in focus:</sys:String>
+</ResourceDictionary>

@@ -82,7 +82,7 @@
                     <!-- Row 2: One Global Hotkey + Quick Actions + Privacy Fact -->
                     <WrapPanel Grid.Row="1" Margin="0,10,0,0" VerticalAlignment="Center">
                         <TextBlock x:Name="HotkeyPrefixLabel"
-                                   Text="Phím bật/tắt toàn bộ:"
+                                   Text="{DynamicResource Str_HotkeyPrefix}"
                                    VerticalAlignment="Center"
                                    FontSize="13"
                                    Margin="0,0,6,4" />
@@ -98,19 +98,19 @@
                                        FontSize="12.5" />
                         </Border>
                         <Button x:Name="ShowRebindToggleBtn"
-                                Content="Đổi phím tắt"
+                                Content="{DynamicResource Str_ChangeHotkey}"
                                 MinHeight="30"
                                 Padding="10,3"
                                 Margin="0,0,12,4"
                                 Click="ShowRebindToggleBtn_Click" />
                         <Button x:Name="OpenCoachWizardBtn"
-                                Content="Hiệu chỉnh &amp; Tập cử chỉ (Dry-run)"
+                                Content="{DynamicResource Str_OpenCoach}"
                                 MinHeight="30"
                                 Padding="10,3"
                                 Margin="0,0,12,4"
                                 Click="OpenCoachWizardBtn_Click" />
                         <TextBlock x:Name="PrivacyHeaderLabel"
-                                   Text="Quyền riêng tư: Offline · 100% RAM · Không lưu khung hình"
+                                   Text="{DynamicResource Str_PrivacyHeader}"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    VerticalAlignment="Center"
                                    FontSize="12"
@@ -128,34 +128,34 @@
                         <StackPanel>
                             <WrapPanel VerticalAlignment="Center" Margin="0,0,0,6">
                                 <Button x:Name="RecordHotkeyChordBtn"
-                                        Content="Nhấn trực tiếp tổ hợp phím mới..."
+                                        Content="{DynamicResource Str_RecordHotkeyBtn}"
                                         MinHeight="30"
                                         Padding="10,3"
                                         Margin="0,0,10,4"
                                         Click="RecordHotkeyChordBtn_Click"
                                         AutomationProperties.Name="Bấm để ghi trực tiếp tổ hợp phím tắt tổng từ bàn phím" />
                                 <TextBlock x:Name="HotkeyCaptureHintText"
-                                           Text="(Ví dụ: nhấn Ctrl + Shift + G, hoặc chọn thủ công bên dưới)"
+                                           Text="{DynamicResource Str_HotkeyCaptureHint}"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            VerticalAlignment="Center"
                                            FontSize="12"
                                            Margin="0,0,0,4" />
                             </WrapPanel>
                             <WrapPanel VerticalAlignment="Center">
-                                <TextBlock Text="Phím bổ trợ:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="{DynamicResource Str_ModifiersLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <CheckBox x:Name="ModCtrlCheck" Content="Ctrl" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <CheckBox x:Name="ModAltCheck" Content="Alt" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <CheckBox x:Name="ModShiftCheck" Content="Shift" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <CheckBox x:Name="ModWinCheck" Content="Win" VerticalAlignment="Center" Margin="0,0,14,0" />
-                                <TextBlock Text="Phím chính:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="{DynamicResource Str_MainKeyLabel}" VerticalAlignment="Center" Margin="0,0,6,0" />
                                 <ComboBox x:Name="HotkeyKeyCombo" Width="76" MinHeight="28" Margin="0,0,10,0" />
-                                <Button Content="Áp dụng phím tắt"
+                                <Button Content="{DynamicResource Str_ApplyHotkeyBtn}"
                                         Style="{StaticResource PrimaryAccentButton}"
                                         MinHeight="30"
                                         Padding="10,3"
                                         Margin="0,0,6,0"
                                         Click="ApplyHotkeyRebind_Click" />
-                                <Button Content="Đóng"
+                                <Button Content="{DynamicResource Str_CloseBtn}"
                                         MinHeight="30"
                                         Padding="10,3"
                                         Click="CancelHotkeyRebind_Click" />
@@ -215,7 +215,7 @@
                         Padding="12">
 
                 <!-- TAB 1: PROFILES & TYPED ALLOWLIST MAPPING -->
-                <TabItem x:Name="TabProfiles" Header="  Profiles &amp; Ánh xạ  ">
+                <TabItem x:Name="TabProfiles" Header="{DynamicResource Str_TabProfiles}">
                     <StackPanel Margin="4">
                         <!-- 30-Second Quick Scenario Bar (Zero Jargon, Still One Master Hotkey!) -->
                         <Border Background="{DynamicResource BgSubtleBrush}"
@@ -225,22 +225,22 @@
                                 Padding="10,8"
                                 Margin="0,0,0,10">
                             <WrapPanel VerticalAlignment="Center">
-                                <TextBlock Text="Bật nhanh theo nhu cầu (1 chạm):"
+                                <TextBlock Text="{DynamicResource Str_QuickScenarioLabel}"
                                            FontWeight="SemiBold"
                                            FontSize="12.5"
                                            VerticalAlignment="Center"
                                            Margin="0,0,10,4" />
-                                <Button Content="Thuyết trình &amp; Tia Laser"
+                                <Button Content="{DynamicResource Str_QuickPresenter}"
                                         MinHeight="28"
                                         Padding="10,3"
                                         Margin="0,0,6,4"
                                         Click="QuickScenarioPresenter_Click" />
-                                <Button Content="Xem phim &amp; Nhạc từ xa (Sofa)"
+                                <Button Content="{DynamicResource Str_QuickSofa}"
                                         MinHeight="28"
                                         Padding="10,3"
                                         Margin="0,0,6,4"
                                         Click="QuickScenarioSofa_Click" />
-                                <Button Content="Đọc Web, PDF, Ebook &amp; Chuột 1-Euro"
+                                <Button Content="{DynamicResource Str_QuickReader}"
                                         MinHeight="28"
                                         Padding="10,3"
                                         Margin="0,0,6,4"
@@ -256,7 +256,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Danh sách Profile"
+                                <TextBlock Text="{DynamicResource Str_ProfilesListHeading}"
                                            FontWeight="SemiBold"
                                            FontSize="14"
                                            Margin="0,0,0,6" />
@@ -265,7 +265,7 @@
                                          SelectionChanged="ProfilesListBox_SelectionChanged"
                                          AutomationProperties.Name="Danh sách Profile theo ứng dụng" />
 
-                                <TextBlock Text="Thêm từ 8 mẫu phổ biến:"
+                                <TextBlock Text="{DynamicResource Str_PresetAddLabel}"
                                            FontSize="11.5"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            Margin="0,8,0,3" />
@@ -273,32 +273,32 @@
                                           MinHeight="28"
                                           Margin="0,0,0,5"
                                           ToolTip="Chọn nhanh từ 8 bộ cấu hình phổ biến (di chuột vào từng mục để xem chi tiết ứng dụng)." />
-                                <Button Content="+ Nạp mẫu đã chọn"
+                                <Button Content="{DynamicResource Str_PresetApplyBtn}"
                                         MinHeight="30"
                                         Click="ApplyPresetFromCatalog_Click" />
 
                                 <Button x:Name="AddCustomProfileBtn"
-                                        Content="+ Tạo Profile trống"
+                                        Content="{DynamicResource Str_AddEmptyProfileBtn}"
                                         MinHeight="30"
                                         Margin="0,5,0,0"
                                         Click="AddCustomProfileBtn_Click" />
 
                                 <WrapPanel Margin="0,5,0,0">
                                     <Button x:Name="DuplicateProfileBtn"
-                                            Content="Nhân bản"
+                                            Content="{DynamicResource Str_DuplicateBtn}"
                                             MinHeight="28"
                                             Padding="8,2"
                                             FontSize="12"
                                             Margin="0,0,5,4"
                                             Click="DuplicateProfileBtn_Click" />
                                     <Button x:Name="DeleteProfileBtn"
-                                            Content="Xóa Profile"
+                                            Content="{DynamicResource Str_DeleteProfileBtn}"
                                             MinHeight="28"
                                             Padding="8,2"
                                             FontSize="12"
                                             Margin="0,0,5,4"
                                             Click="DeleteProfileBtn_Click" />
-                                    <Button Content="Khôi phục gốc"
+                                    <Button Content="{DynamicResource Str_ResetDefaultsBtn}"
                                             MinHeight="28"
                                             Padding="8,2"
                                             FontSize="12"
@@ -307,13 +307,13 @@
                                 </WrapPanel>
 
                                 <WrapPanel Margin="0,2,0,0">
-                                    <Button Content="Chia sẻ .mcsprofile"
+                                    <Button Content="{DynamicResource Str_ExportPackBtn}"
                                             MinHeight="28"
                                             Padding="8,2"
                                             FontSize="12"
                                             Margin="0,0,5,4"
                                             Click="ExportSingleProfilePack_Click" />
-                                    <Button Content="Nhập .mcsprofile"
+                                    <Button Content="{DynamicResource Str_ImportPackBtn}"
                                             MinHeight="28"
                                             Padding="8,2"
                                             FontSize="12"
@@ -448,12 +448,12 @@
 
                                 <WrapPanel Margin="0,4,0,0">
                                     <Button x:Name="SaveProfileBtn"
-                                            Content="Lưu thay đổi Profile (Ctrl+S)"
+                                            Content="{DynamicResource Str_SaveProfileBtn}"
                                             Style="{StaticResource PrimaryAccentButton}"
                                             Click="SaveProfileBtn_Click"
                                             Margin="0,0,8,6" />
                                     <Button x:Name="ResetSingleProfileBtn"
-                                            Content="Khôi phục riêng Profile này"
+                                            Content="{DynamicResource Str_ResetSingleProfileBtn}"
                                             Click="ResetSingleProfileBtn_Click"
                                             Margin="0,0,8,6" />
                                     <Button Content="Tập thử trong Sandbox"
@@ -466,27 +466,27 @@
                 </TabItem>
 
                 <!-- TAB 2: INTERACTIVE 15-SECOND TEST ARENA (SAFE IN-APP PLAYGROUND) -->
-                <TabItem x:Name="TabArena" Header="  Sân Thử Nhanh (15s)  ">
+                <TabItem x:Name="TabArena" Header="{DynamicResource Str_TabArena}">
                     <StackPanel Margin="6">
-                        <TextBlock Text="Sân Thử Nhanh Ngay Tại Đây — Không Cần Mở Phần Mềm Khác"
+                        <TextBlock Text="{DynamicResource Str_ArenaHeading}"
                                    FontWeight="SemiBold"
                                    FontSize="15"
                                    Margin="0,0,0,4" />
-                        <TextBlock Text="Thử ngay cảm giác Click, Cuộn, Lật Slide và Âm lượng hoàn toàn trong hộp cát an toàn (không gửi bất kỳ lệnh nào ra ngoài Windows)."
+                        <TextBlock Text="{DynamicResource Str_ArenaIntro}"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    TextWrapping="Wrap"
                                    FontSize="12.5"
                                    Margin="0,0,0,10" />
 
                         <WrapPanel Margin="0,0,0,10" VerticalAlignment="Center">
-                            <Button Content="Bật Camera Thử Ngay Tại Đây"
+                            <Button Content="{DynamicResource Str_ArenaStartBtn}"
                                     Style="{StaticResource PrimaryAccentButton}"
                                     Click="ArenaStartCamera_Click"
                                     Margin="0,0,8,6" />
-                            <Button Content="Dừng Camera"
+                            <Button Content="{DynamicResource Str_ArenaStopBtn}"
                                     Click="ArenaStopCamera_Click"
                                     Margin="0,0,8,6" />
-                            <Button Content="Chạy Thử Tự Động 4 Ô (Không cần Camera)"
+                            <Button Content="{DynamicResource Str_ArenaDemoBtn}"
                                     Click="ArenaRunSyntheticTour_Click"
                                     Margin="0,0,12,6" />
                             <TextBlock x:Name="ArenaLiveHint"
@@ -649,13 +649,13 @@
                 </TabItem>
 
                 <!-- TAB 3: GESTURE GUIDE (VECTOR ICONS, 8 CORE GESTURES) -->
-                <TabItem x:Name="TabGuide" Header="  Hướng dẫn cử chỉ  ">
+                <TabItem x:Name="TabGuide" Header="{DynamicResource Str_TabGuide}">
                     <StackPanel Margin="6">
-                        <TextBlock Text="Quy tắc sử dụng tự nhiên với duy nhất 1 phím tắt tổng"
+                        <TextBlock Text="{DynamicResource Str_GuideHeading}"
                                    FontWeight="SemiBold"
                                    FontSize="15"
                                    Margin="0,0,0,4" />
-                        <TextBlock Text="Mọi cử chỉ rời rạc đều đi qua khóa tự nhiên: Xòe bàn tay (Neutral ≥0.3s) để mở khóa → Thực hiện cử chỉ → Xòe lại để nạp lần tiếp theo. Nắm tay (Fist) để khóa ngay."
+                        <TextBlock Text="{DynamicResource Str_GuideIntro}"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    TextWrapping="Wrap"
                                    FontSize="12.5"
@@ -704,30 +704,42 @@
                 </TabItem>
 
                 <!-- TAB 3: DEVICE & PERFORMANCE QUALITY -->
-                <TabItem x:Name="TabDevice" Header="  Thiết bị &amp; Chất lượng  ">
+                <TabItem x:Name="TabDevice" Header="{DynamicResource Str_TabDevice}">
                     <StackPanel Margin="8" MaxWidth="620" HorizontalAlignment="Left">
-                        <TextBlock Text="Cấu hình Camera, Màn hình &amp; Chế độ Máy yếu"
+                        <TextBlock Text="{DynamicResource Str_DeviceHeading}"
                                    FontWeight="SemiBold"
                                    FontSize="15"
                                    Margin="0,0,0,10" />
 
-                        <TextBlock Text="Thiết bị Webcam:" FontSize="12.5" />
+                        <TextBlock Text="{DynamicResource Str_WebcamLabel}" FontSize="12.5" />
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
                             <ComboBox x:Name="DeviceCameraCombo" Width="360" MinHeight="32" Margin="0,0,8,0" />
-                            <Button Content="Làm mới" Click="RefreshCamerasBtn_Click" />
+                            <Button Content="{DynamicResource Str_RefreshBtn}" Click="RefreshCamerasBtn_Click" />
                         </StackPanel>
 
-                        <TextBlock Text="Chế độ hiệu năng CPU:" FontSize="12.5" />
+                        <TextBlock Text="{DynamicResource Str_QualityLabel}" FontSize="12.5" />
                         <ComboBox x:Name="QualityModeCombo" Width="440" MinHeight="32" HorizontalAlignment="Left" Margin="0,4,0,10">
                             <ComboBoxItem Tag="balanced" Content="Cân bằng (640×480 @ 15 FPS — khuyên dùng cho laptop phổ thông)" />
                             <ComboBoxItem Tag="safe" Content="Tiết kiệm / Máy yếu Safe (480×360 @ 10–12 FPS — giữ đủ tính năng P0, giảm tải CPU)" />
                         </ComboBox>
 
+                        <TextBlock Text="{DynamicResource Str_WorkerEngineLabel}" FontSize="12.5" />
+                        <ComboBox x:Name="WorkerEngineCombo" Width="440" MinHeight="32" HorizontalAlignment="Left" Margin="0,4,0,3">
+                            <ComboBoxItem Tag="auto" Content="Tự động (Ưu tiên Native C++20 ONNX siêu nhẹ nếu có, dự phòng Python)" />
+                            <ComboBoxItem Tag="native" Content="Native C++20 + ONNX Runtime (v2.0 — 0 Python, mở cam nhanh)" />
+                            <ComboBoxItem Tag="python" Content="Python MediaPipe CPU (v1.x — Chuẩn ổn định)" />
+                        </ComboBox>
+                        <TextBlock x:Name="WorkerEngineStatusHint"
+                                   Text=""
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="11.5"
+                                   Margin="0,0,0,10" />
+
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
-                            <TextBlock Text="Tay điều khiển chính:" VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <RadioButton x:Name="DevRightHandRadio" Content="Tay phải" Margin="0,0,16,0" VerticalAlignment="Center" />
-                            <RadioButton x:Name="DevLeftHandRadio" Content="Tay trái" VerticalAlignment="Center" />
-                            <CheckBox x:Name="DevMirrorCheck" Content="Lật gương" Margin="24,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource Str_PreferredHandLabel}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <RadioButton x:Name="DevRightHandRadio" Content="{DynamicResource Str_RightHand}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <RadioButton x:Name="DevLeftHandRadio" Content="{DynamicResource Str_LeftHand}" VerticalAlignment="Center" />
+                            <CheckBox x:Name="DevMirrorCheck" Content="{DynamicResource Str_MirrorCheck}" Margin="24,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
 
                         <TextBlock x:Name="SensitivityLabel" Text="Độ nhạy di chuyển chuột (1.00×):" FontSize="12.5" />
@@ -741,32 +753,36 @@
                                 ValueChanged="SensitivitySlider_ValueChanged"
                                 Margin="0,4,0,12" />
 
-                        <TextBlock Text="Màn hình giới hạn con trỏ:" FontSize="12.5" />
+                        <TextBlock Text="{DynamicResource Str_MonitorLabel}" FontSize="12.5" />
                         <ComboBox x:Name="MonitorCombo" Width="440" MinHeight="32" HorizontalAlignment="Left" Margin="0,4,0,10" />
 
                         <CheckBox x:Name="OneEuroFilterCheck"
-                                  Content="Bộ lọc con trỏ thích ứng 1-Euro (đứng im không rung khi bấm nút nhỏ, 0 trễ khi lướt nhanh)"
+                                  Content="{DynamicResource Str_OneEuroCheck}"
                                   IsChecked="True"
                                   Margin="0,2,0,4" />
                         <CheckBox x:Name="PinchAssistCheck"
-                                  Content="Hỗ trợ hãm chống giật tâm khi chụm ngón click (Precision Pinch Assist)"
+                                  Content="{DynamicResource Str_PinchAssistCheck}"
                                   IsChecked="True"
                                   Margin="0,0,0,4" />
                         <CheckBox x:Name="LowLightBoostCheck"
-                                  Content="Tự động cân bằng sáng phòng tối (CLAHE trong RAM khi thiếu sáng, 0 lưu ảnh)"
+                                  Content="{DynamicResource Str_LowLightCheck}"
                                   IsChecked="True"
                                   Margin="0,0,0,4" />
                         <CheckBox x:Name="TwoHandGlobalCheck"
-                                  Content="Bật nhận diện 2 bàn tay cho cử chỉ Phóng to / Thu nhỏ (Opt-in)"
+                                  Content="{DynamicResource Str_TwoHandCheck}"
                                   IsChecked="False"
                                   Margin="0,0,0,4" />
                         <CheckBox x:Name="KeyboardAutoPauseCheck"
-                                  Content="Tự động tạm nghỉ cử chỉ 1.5s khi bạn gõ phím/dùng chuột thật (0 keylogger, dùng Win32 GetLastInputInfo)"
+                                  Content="{DynamicResource Str_KeyboardAutoPauseCheck}"
+                                  IsChecked="True"
+                                  Margin="0,0,0,4" />
+                        <CheckBox x:Name="AutoBatterySaverCheck"
+                                  Content="{DynamicResource Str_BatterySaverCheck}"
                                   IsChecked="True"
                                   Margin="0,0,0,10" />
 
                         <Expander x:Name="AdvancedTuningExpander"
-                                  Header="Tinh chỉnh nâng cao ngưỡng cử chỉ (Tùy chọn cho Power User)"
+                                  Header="{DynamicResource Str_AdvancedTuningHeader}"
                                   IsExpanded="False"
                                   Foreground="{DynamicResource TextPrimaryBrush}"
                                   Margin="0,0,0,10">
@@ -777,7 +793,7 @@
                                     Padding="12,10"
                                     Margin="0,6,0,0">
                                 <StackPanel>
-                                    <TextBlock Text="Chỉ chỉnh khi camera quá xa/gần hoặc bàn tay bạn cần độ nhạy khác mặc định. Mọi ngưỡng đều được giới hạn an toàn."
+                                    <TextBlock Text="{DynamicResource Str_AdvancedTuningIntro}"
                                                Foreground="{DynamicResource TextSecondaryBrush}"
                                                FontSize="11.5"
                                                TextWrapping="Wrap"
@@ -839,7 +855,7 @@
                                             ValueChanged="TuningSlider_ValueChanged"
                                             Margin="0,2,0,8" />
 
-                                    <Button Content="Khôi phục 4 ngưỡng chuẩn"
+                                    <Button Content="{DynamicResource Str_ResetTuningBtn}"
                                             HorizontalAlignment="Left"
                                             MinHeight="28"
                                             Padding="10,2"
@@ -862,11 +878,11 @@
                         </Border>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Button Content="Lưu cấu hình thiết bị"
+                            <Button Content="{DynamicResource Str_SaveDeviceBtn}"
                                     Style="{StaticResource PrimaryAccentButton}"
                                     Click="SaveDeviceSettingsBtn_Click"
                                     Margin="0,0,10,0" />
-                            <Button Content="Kiểm tra sức khỏe hệ thống (Offline)"
+                            <Button Content="{DynamicResource Str_SelfCheckBtn}"
                                     Click="RunSystemSelfCheckBtn_Click" />
                         </StackPanel>
 
@@ -885,9 +901,9 @@
                 </TabItem>
 
                 <!-- TAB 4: SETTINGS, ACCESSIBILITY, EXPORT/IMPORT -->
-                <TabItem x:Name="TabSettings" Header="  Cài đặt &amp; Dữ liệu  ">
+                <TabItem x:Name="TabSettings" Header="{DynamicResource Str_TabSettings}">
                     <StackPanel Margin="8" MaxWidth="640" HorizontalAlignment="Left">
-                        <TextBlock Text="Giao diện, HUD, Quyền riêng tư &amp; Sao lưu cấu hình"
+                        <TextBlock Text="{DynamicResource Str_SettingsHeading}"
                                    FontWeight="SemiBold"
                                    FontSize="15"
                                    Margin="0,0,0,10" />
@@ -907,7 +923,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Row="0" Grid.Column="0">
-                                <TextBlock Text="Giao diện màu:" FontSize="12.5" />
+                                <TextBlock Text="{DynamicResource Str_ThemeLabel}" FontSize="12.5" />
                                 <ComboBox x:Name="ThemeCombo" MinHeight="32" Margin="0,4,0,0">
                                     <ComboBoxItem Tag="system" Content="Theo Windows (System)" />
                                     <ComboBoxItem Tag="light" Content="Sáng (Light)" />
@@ -916,7 +932,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Row="0" Grid.Column="2">
-                                <TextBlock Text="Vị trí chỉ báo HUD Camera ON:" FontSize="12.5" />
+                                <TextBlock Text="{DynamicResource Str_HudCornerLabel}" FontSize="12.5" />
                                 <ComboBox x:Name="HudCornerCombo" MinHeight="32" Margin="0,4,0,0">
                                     <ComboBoxItem Tag="top-right" Content="Góc trên bên phải" />
                                     <ComboBoxItem Tag="top-left" Content="Góc trên bên trái" />
@@ -926,7 +942,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Row="2" Grid.Column="0">
-                                <TextBlock Text="Cỡ chữ giao diện (Khả tiếp cận):" FontSize="12.5" />
+                                <TextBlock Text="{DynamicResource Str_UiTextScaleLabel}" FontSize="12.5" />
                                 <ComboBox x:Name="UiTextScaleCombo" MinHeight="32" Margin="0,4,0,0">
                                     <ComboBoxItem Tag="1.00" Content="100% (Mặc định chuẩn)" />
                                     <ComboBoxItem Tag="1.15" Content="115% (Chữ vừa dễ đọc)" />
@@ -935,7 +951,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Row="2" Grid.Column="2">
-                                <TextBlock Text="Kích thước thanh HUD trên màn hình:" FontSize="12.5" />
+                                <TextBlock Text="{DynamicResource Str_HudScaleLabel}" FontSize="12.5" />
                                 <ComboBox x:Name="HudScaleCombo" MinHeight="32" Margin="0,4,0,0">
                                     <ComboBoxItem Tag="compact" Content="Nhỏ gọn (228×46 DIP)" />
                                     <ComboBoxItem Tag="normal" Content="Tiêu chuẩn (256×52 DIP)" />
@@ -944,7 +960,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Row="4" Grid.Column="0">
-                                <TextBlock Text="Ngôn ngữ / Language:" FontSize="12.5" />
+                                <TextBlock Text="{DynamicResource Str_LanguageLabel}" FontSize="12.5" />
                                 <ComboBox x:Name="LanguageCombo" MinHeight="32" Margin="0,4,0,0">
                                     <ComboBoxItem Tag="vi" Content="Tiếng Việt (Mặc định)" />
                                     <ComboBoxItem Tag="en" Content="English" />
@@ -952,21 +968,26 @@
                             </StackPanel>
                         </Grid>
 
+                        <CheckBox x:Name="SoundFeedbackCheck"
+                                  Content="{DynamicResource Str_SoundFeedbackCheck}"
+                                  IsChecked="False"
+                                  Margin="0,4" />
+
                         <CheckBox x:Name="ReducedMotionCheck"
-                                  Content="Giảm hiệu ứng chuyển động (thân thiện mắt, tiết kiệm GPU &amp; máy chiếu)"
+                                  Content="{DynamicResource Str_ReducedMotionCheck}"
                                   Margin="0,4" />
 
                         <CheckBox x:Name="ShowActionFeedbackCheck"
-                                  Content="Hiển thị tên hành động vừa kích hoạt trên thanh HUD nhỏ"
+                                  Content="{DynamicResource Str_ShowActionFeedbackCheck}"
                                   Margin="0,4" />
 
                         <CheckBox x:Name="TrayLeftClickToggleCheck"
-                                  Content="Nhấp chuột trái vào biểu tượng khay hệ thống (Tray) để Bật/Tắt nhanh (chuột phải vẫn mở menu)"
+                                  Content="{DynamicResource Str_TrayLeftClickCheck}"
                                   Margin="0,4" />
 
                         <StackPanel Orientation="Horizontal" Margin="0,4">
                             <CheckBox x:Name="IdleOffCheck"
-                                      Content="Tự động tắt Camera nếu không thấy tay sau (phút):"
+                                      Content="{DynamicResource Str_IdleOffCheck}"
                                       VerticalAlignment="Center" />
                             <TextBox x:Name="IdleOffMinutesBox"
                                      Width="54"
@@ -976,14 +997,14 @@
                         </StackPanel>
 
                         <CheckBox x:Name="ExcludeFullscreenCheck"
-                                  Content="Tự động khóa thao tác khi gặp ứng dụng/trò chơi toàn màn hình chưa cấp phép"
+                                  Content="{DynamicResource Str_ExcludeFullscreenCheck}"
                                   Margin="0,4" />
 
                         <CheckBox x:Name="StartWithWindowsCheck"
-                                  Content="Khởi động sẵn ở khay hệ thống cùng Windows (Camera luôn TẮT mặc định)"
+                                  Content="{DynamicResource Str_StartWithWindowsCheck}"
                                   Margin="0,4,0,12" />
 
-                        <Button Content="Lưu cài đặt chung"
+                        <Button Content="{DynamicResource Str_SaveGeneralBtn}"
                                 Style="{StaticResource PrimaryAccentButton}"
                                 HorizontalAlignment="Left"
                                 Click="SaveGeneralSettingsBtn_Click"
@@ -991,27 +1012,27 @@
 
                         <Separator Margin="0,0,0,10" />
 
-                        <TextBlock Text="Tiện ích Cài đặt Nhanh &amp; Cầu nối Tab Trình duyệt Cục bộ (Không cần quyền Admin · 0 mở cổng mạng):"
+                        <TextBlock Text="{DynamicResource Str_BrowserBridgeHeading}"
                                    FontWeight="SemiBold"
                                    FontSize="13"
                                    Margin="0,0,0,6" />
 
                         <WrapPanel Margin="0,0,0,8">
-                            <Button Content="Tạo lối tắt Start Menu &amp; Desktop"
+                            <Button Content="{DynamicResource Str_CreateShortcutsBtn}"
                                     Click="CreateShortcutsBtn_Click"
                                     Margin="0,0,8,6" />
-                            <Button Content="Gỡ sạch lối tắt &amp; đăng ký"
+                            <Button Content="{DynamicResource Str_RemoveShortcutsBtn}"
                                     Click="RemoveShortcutsBtn_Click"
                                     Margin="0,0,0,6" />
                         </WrapPanel>
 
                         <CheckBox x:Name="BrowserBridgeEnableCheck"
-                                  Content="Bật cầu nối điều khiển chính xác từng Tab Trình duyệt qua Native Messaging cục bộ"
+                                  Content="{DynamicResource Str_BrowserBridgeCheck}"
                                   Margin="0,0,0,6" />
                         <WrapPanel Margin="0,0,0,12" VerticalAlignment="Center">
                             <TextBlock Text="Extension ID (32 ký tự a–p):" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,4" />
                             <TextBox x:Name="BrowserExtIdBox" Width="250" MinHeight="28" Padding="6,2" Margin="0,0,8,4" />
-                            <Button Content="Đăng ký Edge/Chrome 1-chạm"
+                            <Button Content="{DynamicResource Str_RegisterExtBtn}"
                                     MinHeight="28"
                                     Padding="10,2"
                                     Margin="0,0,0,4"
@@ -1020,22 +1041,22 @@
 
                         <Separator Margin="0,0,0,10" />
 
-                        <TextBlock Text="Sao lưu / Khôi phục tệp cấu hình (chỉ nhập khi trạng thái đang OFF, giới hạn ≤256 KiB):"
+                        <TextBlock Text="{DynamicResource Str_BackupHeading}"
                                    FontWeight="SemiBold"
                                    FontSize="13"
                                    Margin="0,0,0,8" />
 
                         <WrapPanel>
-                            <Button Content="Xuất cấu hình JSON..."
+                            <Button Content="{DynamicResource Str_ExportJsonBtn}"
                                     Click="ExportConfigBtn_Click"
                                     Margin="0,0,8,8" />
-                            <Button Content="Nhập cấu hình JSON..."
+                            <Button Content="{DynamicResource Str_ImportJsonBtn}"
                                     Click="ImportConfigBtn_Click"
                                     Margin="0,0,8,8" />
-                            <Button Content="Xuất chẩn đoán ẩn danh (.txt Offline)..."
+                            <Button Content="{DynamicResource Str_ExportDiagBtn}"
                                     Click="ExportDiagnosticsBtn_Click"
                                     Margin="0,0,14,8" />
-                            <Button Content="Thoát hẳn ứng dụng"
+                            <Button Content="{DynamicResource Str_ExitAppBtn}"
                                     Click="ExitAppBtn_Click"
                                     Margin="0,0,0,8" />
                         </WrapPanel>

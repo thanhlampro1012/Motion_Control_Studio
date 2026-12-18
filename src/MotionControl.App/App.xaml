@@ -3,7 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <SolidColorBrush x:Key="BgPrimaryBrush" Color="#F6F8FA" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/MotionControlStudio;component/Resources/Strings.vi.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="BgPrimaryBrush" Color="#F6F8FA" />
         <SolidColorBrush x:Key="BgSurfaceBrush" Color="#FFFFFF" />
         <SolidColorBrush x:Key="BgSubtleBrush" Color="#EBF0F4" />
         <SolidColorBrush x:Key="BorderBrushToken" Color="#CBD5E1" />
@@ -236,5 +240,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
