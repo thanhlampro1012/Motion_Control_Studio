@@ -23,10 +23,10 @@
 
 | Tệp phát hành | Dung lượng | Mã băm `SHA-256` |
 |---|---|---|
-| **`MotionControlStudio-Setup-win-x64.exe`** *(Khuyên dùng — Bộ cài 1-chạm Non-Admin)* | *(đồng bộ sau CI clean-room)* | *(đồng bộ sau CI clean-room)* |
-| **`MotionControlStudio-win-x64-standalone.zip`** *(Bản Portable — giải nén chạy ngay)* | *(đồng bộ sau CI clean-room)* | *(đồng bộ sau CI clean-room)* |
-| **`MotionControlStudio-win-x64-lite.zip`** *(Cho máy đã cài sẵn `.NET 10 Desktop Runtime x64`)* | *(đồng bộ sau CI clean-room)* | *(đồng bộ sau CI clean-room)* |
-| **`MotionControlStudio-browser-extension-v1.0.0.zip`** *(Tiện ích cầu nối Tab Edge/Chrome)* | *(đồng bộ sau CI clean-room)* | *(đồng bộ sau CI clean-room)* |
+| **`MotionControlStudio-Setup-win-x64.exe`** *(Khuyên dùng — Bộ cài 1-chạm Non-Admin)* | `136.83 MiB` | `2a8b6cc3fbded4e262d50bf68b750135b95ca7c34b981ed2c25225021c2e8c24` |
+| **`MotionControlStudio-win-x64-standalone.zip`** *(Bản Portable — giải nén chạy ngay)* | `162.62 MiB` | `6a8b81984a7e25ab0bc579ee214f6cc5d564d9acc1ac9e06fa81c0c5bc80e182` |
+| **`MotionControlStudio-win-x64-lite.zip`** *(Cho máy đã cài sẵn `.NET 10 Desktop Runtime x64`)* | `100.53 MiB` | `c0dd162f8a332bae3400febb3e5c1f50cb639715a22f7cb7353d333453d7ec7f` |
+| **`MotionControlStudio-browser-extension-v1.0.0.zip`** *(Tiện ích cầu nối Tab Edge/Chrome)* | `20.2 KiB` | `69ad79f01f6eef628fff2a537e08a56689ffed21c0c3d60ddd80aec64fe6c558` |
 | **`SHA256SUMS.txt` & `SBOM.json`** | — | Danh sách checksum & bảng thành phần CycloneDX 1.5 |
 
 ---
