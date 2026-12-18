@@ -24,6 +24,6 @@ Installers:
       - RelativeFilePath: MotionControlStudio.exe
         PortableCommandAlias: MotionControlStudio
     InstallerUrl: https://github.com/thanhlampro1012/Motion_Control_Studio/releases/download/v1.1.0-rc.1/MotionControlStudio-v2.0-native-win-x64-standalone.zip
-    InstallerSha256: 6A8B81984A7E25AB0BC579EE214F6CC5D564D9ACC1AC9E06FA81C0C5BC80E182
+    InstallerSha256: 8B3D96B45A8AE2651E5EBEB2ABF1EBCAF0C8E1B11B3A46D4F47786B9581D06B9
 ManifestType: singleton
 ManifestVersion: 1.6.0

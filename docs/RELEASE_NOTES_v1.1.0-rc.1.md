@@ -25,13 +25,13 @@
 
 | Tệp phát hành | Động cơ nhận diện | Dung lượng | Mã băm `SHA-256` |
 |---|---|---|---|
-| **`MotionControlStudio-v2.0-Native-Setup-win-x64.exe`** *(Siêu nhẹ — Cài 1-chạm Non-Admin)* | Native C++20 + ONNX Runtime (0 Python) | *(đồng bộ sau CI)* | *(đồng bộ sau CI)* |
-| **`MotionControlStudio-v2.0-native-win-x64-standalone.zip`** *(Siêu nhẹ Portable)* | Native C++20 + ONNX Runtime (0 Python) | *(đồng bộ sau CI)* | *(đồng bộ sau CI)* |
-| **`MotionControlStudio-v2.0-native-win-x64-lite.zip`** *(Siêu nhẹ cho máy đã có .NET 10)* | Native C++20 + ONNX Runtime (0 Python) | *(đồng bộ sau CI)* | *(đồng bộ sau CI)* |
-| **`MotionControlStudio-Setup-win-x64.exe`** *(Bản chuẩn — Cài 1-chạm Non-Admin)* | Python 3.12 + MediaPipe CPU | *(đồng bộ sau CI)* | *(đồng bộ sau CI)* |
-| **`MotionControlStudio-win-x64-standalone.zip`** *(Bản chuẩn Portable)* | Python 3.12 + MediaPipe CPU | *(đồng bộ sau CI)* | *(đồng bộ sau CI)* |
-| **`MotionControlStudio-win-x64-lite.zip`** *(Bản chuẩn Lite)* | Python 3.12 + MediaPipe CPU | *(đồng bộ sau CI)* | *(đồng bộ sau CI)* |
-| **`MotionControlStudio-browser-extension-v1.0.0.zip`** *(Cầu nối Tab Edge/Chrome)* | Native Messaging Named Pipe | *(đồng bộ sau CI)* | *(đồng bộ sau CI)* |
+| **`MotionControlStudio-v2.0-Native-Setup-win-x64.exe`** *(Siêu nhẹ — Cài 1-chạm Non-Admin)* | Native C++20 + ONNX Runtime (0 Python) | `53.68 MiB` | `2dc7bc1dc879cc3f833c112b710dc80ad904935da9642267980d7883ad0de69a` |
+| **`MotionControlStudio-v2.0-native-win-x64-standalone.zip`** *(Siêu nhẹ Portable)* | Native C++20 + ONNX Runtime (0 Python) | `76.69 MiB` | `8b3d96b45a8ae2651e5ebeb2abf1ebcaf0c8e1b11b3a46d4f47786b9581d06b9` |
+| **`MotionControlStudio-v2.0-native-win-x64-lite.zip`** *(Siêu nhẹ cho máy đã có .NET 10)* | Native C++20 + ONNX Runtime (0 Python) | `14.60 MiB` | `9255ac4d0268bd9d41fd18b28b387c8634f25f08cc77c1693907456cfbc08c28` |
+| **`MotionControlStudio-Setup-win-x64.exe`** *(Bản chuẩn — Cài 1-chạm Non-Admin)* | Python 3.12 + MediaPipe CPU | `136.84 MiB` | `099247fe6efecaad13e4dfc287a587b265aedc4a97f0e23d7bfbec03bb47db00` |
+| **`MotionControlStudio-win-x64-standalone.zip`** *(Bản chuẩn Portable)* | Python 3.12 + MediaPipe CPU | `162.63 MiB` | `f884e402928569fdabdc90783d885769cdd93d2c3a96fabfbb9bd696c9fa399f` |
+| **`MotionControlStudio-win-x64-lite.zip`** *(Bản chuẩn Lite)* | Python 3.12 + MediaPipe CPU | `100.54 MiB` | `8b8f8273e2ae454aae71efee9df80b038fbc01f91e7f715acc372139eaa62b4e` |
+| **`MotionControlStudio-browser-extension-v1.0.0.zip`** *(Cầu nối Tab Edge/Chrome)* | Native Messaging Named Pipe | `20.2 KiB` | `5288bc891214534e4e5a2bb8161dced7d7b6de3fb43831e4` |
 | **`SHA256SUMS.txt` & `SBOM.json`** | — | — | Danh sách checksum & CycloneDX 1.5 |
 
 ---

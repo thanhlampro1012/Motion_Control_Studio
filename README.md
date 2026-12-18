@@ -54,10 +54,10 @@ Tải từ trang **Releases** chính thức của kho này:
 
 | Gói phát hành | Phù hợp với | Dung lượng tải ước tính | Yêu cầu thêm |
 |---|---|---|---|
-| **`MotionControlStudio-v2.0-Native-Setup-win-x64.exe`** *(Siêu nhẹ — Native C++20 ONNX, 0 Python)* | Bộ cài Windows **không cần quyền Admin**, mở camera nhanh, nhỏ gọn nhất | `~45–55 MiB` | **Không cần cài thêm gì** |
-| **`MotionControlStudio-v2.0-native-win-x64-lite.zip`** *(Siêu nhẹ Portable — Native C++20 ONNX)* | Máy đã có `.NET 10 Desktop Runtime x64` | `~18–25 MiB` | `.NET 10 Desktop Runtime x64` từ Microsoft |
-| **`MotionControlStudio-Setup-win-x64.exe`** *(Bản Chuẩn Python MediaPipe — Cài 1-chạm)* | Bộ cài Windows **không cần quyền Admin**, dự phòng chuẩn MediaPipe | `~137 MiB` | **Không cần cài thêm gì** |
-| **`MotionControlStudio-win-x64-standalone.zip`** *(Bản Portable Chuẩn)* | Giải nén chạy ngay trên mọi máy Windows 11 x64 | `~163 MiB` | **Không cần cài thêm gì** |
+| **`MotionControlStudio-v2.0-Native-Setup-win-x64.exe`** *(Siêu nhẹ — Native C++20 ONNX, 0 Python)* | Bộ cài Windows **không cần quyền Admin**, mở camera nhanh, nhỏ gọn nhất | `53.68 MiB` | **Không cần cài thêm gì** |
+| **`MotionControlStudio-v2.0-native-win-x64-lite.zip`** *(Siêu nhẹ Portable — Native C++20 ONNX)* | Máy đã có `.NET 10 Desktop Runtime x64` | `14.60 MiB` | `.NET 10 Desktop Runtime x64` từ Microsoft |
+| **`MotionControlStudio-Setup-win-x64.exe`** *(Bản Chuẩn Python MediaPipe — Cài 1-chạm)* | Bộ cài Windows **không cần quyền Admin**, dự phòng chuẩn MediaPipe | `136.84 MiB` | **Không cần cài thêm gì** |
+| **`MotionControlStudio-win-x64-standalone.zip`** *(Bản Portable Chuẩn)* | Giải nén chạy ngay trên mọi máy Windows 11 x64 | `162.63 MiB` | **Không cần cài thêm gì** |
 | **`MotionControlStudio-browser-extension-v1.0.0.zip`** | Tùy chọn điều khiển từng Tab YouTube / Google Slides (Edge/Chrome) | `< 30 KiB` | Bật Cầu nối Tab cục bộ (0 mở cổng mạng) |
 
 1. Kiểm tra mã băm `SHA-256` khớp với tệp `SHA256SUMS.txt` đi kèm bản phát hành.
