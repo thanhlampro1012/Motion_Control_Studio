@@ -140,3 +140,10 @@ if __name__ == "__main__":
     target = repo_root / "src" / "MotionControl.App" / "Assets" / "MotionControlStudio.ico"
     build_ico(target)
     print(f"Generated {target} ({target.stat().st_size} bytes)")
+
+    ext_icons_dir = repo_root / "browser-extension" / "icons"
+    ext_icons_dir.mkdir(parents=True, exist_ok=True)
+    for px in (16, 48, 128):
+        icon_file = ext_icons_dir / f"icon{px}.png"
+        icon_file.write_bytes(render_icon_frame(px))
+        print(f"Generated {icon_file} ({icon_file.stat().st_size} bytes)")

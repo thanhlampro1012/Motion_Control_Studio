@@ -31,21 +31,33 @@ jobs:
           .\.venv\Scripts\python.exe -m pip install -r worker/requirements.lock
           .\.venv\Scripts\python.exe -m pip check
 
-      - name: Build, Test, Package Lite/Standalone ZIPs & Run Pre-Release Gate
+      - name: Ensure Inno Setup 6 (ISCC) is available for Non-Admin .exe Installer
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") -and -not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Build, Test, Package Lite/Standalone ZIPs, Installer .exe & Run Pre-Release Gate
         shell: pwsh
         run: |
           ./scripts/build.ps1 -Configuration Release -Locked
           ./scripts/test.ps1 -Configuration Release
           ./scripts/package.ps1
           ./scripts/verify-release.ps1
+          if (-not (Test-Path "artifacts\publish\zips\MotionControlStudio-Setup-win-x64.exe")) {
+            Write-Error "Expected Non-Admin Inno Setup installer .exe was not generated!"
+            exit 1
+          }
 
-      - name: Upload verified release ZIPs, SBOM & SHA-256 sums (7-day retention)
+      - name: Upload verified release ZIPs, Installer .exe, Extension ZIP, SBOM & SHA-256 sums (7-day retention)
         uses: actions/upload-artifact@v5
         with:
           name: motion-control-studio-win-x64-release
           retention-days: 7
           path: |
             artifacts/publish/zips/*.zip
+            artifacts/publish/zips/*.exe
             artifacts/publish/zips/SHA256SUMS.txt
             artifacts/qa/SBOM.json
             artifacts/qa/pre_release_gate_report.json

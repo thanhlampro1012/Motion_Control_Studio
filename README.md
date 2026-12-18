@@ -11,6 +11,20 @@
 
 ---
 
+## Ảnh chụp giao diện thực tế (100% Native WPF · Sáng & Tối)
+
+| Quản lý Profiles & Bật nhanh 1-chạm (Chế độ Sáng) | Sân Thử Nhanh 15 Giây có Bia Ngắm Hồng Tâm (Chế độ Tối) |
+|---|---|
+| ![Profiles & Mapping Light Mode](docs/assets/ui-profiles-light.png) | ![15s Interactive Test Arena Dark Mode](docs/assets/ui-arena-dark.png) |
+
+<p align="center">
+  <img src="docs/assets/ui-coach-dark.png" alt="Gesture Coach Dry-run Skeleton Dark Mode" width="84%" />
+  <br />
+  <em>Phòng tập Gesture Coach (Dry-run 100% RAM — khung xương vector cục bộ, vùng tay chống mỏi & thanh tiến độ mở khóa Neutral 0–100%, không lưu khung hình)</em>
+</p>
+
+---
+
 ## Điểm nổi bật & Cam kết an toàn cốt lõi
 
 | Nguyên tắc | Cách Motion Control Studio thực thi |
@@ -40,12 +54,14 @@ Tải từ trang **Releases** chính thức của kho này:
 
 | Gói phát hành | Phù hợp với | Dung lượng tải ước tính | Yêu cầu thêm |
 |---|---|---|---|
-| **`MotionControlStudio-win-x64-standalone.zip`** *(Khuyên dùng)* | Mọi máy Windows 11 x64 — giải nén chạy ngay | `~157 MiB` | **Không cần cài thêm gì** (đã gồm `.NET 10`, worker & model) |
+| **`MotionControlStudio-Setup-win-x64.exe`** *(Khuyên dùng — Cài 1-chạm)* | Bộ cài Windows **không cần quyền Admin**, tự tạo lối tắt & mục gỡ sạch | `~145 MiB` | **Không cần cài thêm gì** |
+| **`MotionControlStudio-win-x64-standalone.zip`** *(Bản Portable)* | Giải nén chạy ngay trên mọi máy Windows 11 x64 | `~157 MiB` | **Không cần cài thêm gì** (đã gồm `.NET 10`, worker & model) |
 | **`MotionControlStudio-win-x64-lite.zip`** | Máy đã cài sẵn `.NET 10 Desktop Runtime x64` | `~97 MiB` | `.NET 10 Desktop Runtime x64` từ Microsoft |
+| **`MotionControlStudio-browser-extension-v1.0.0.zip`** | Tùy chọn điều khiển từng Tab YouTube / Google Slides (Edge/Chrome) | `< 30 KiB` | Bật Cầu nối Tab cục bộ (0 mở cổng mạng) |
 
 1. Kiểm tra mã băm `SHA-256` khớp với tệp `SHA256SUMS.txt` đi kèm bản phát hành.
-2. Giải nén vào bất kỳ thư mục nào (hỗ trợ đầy đủ đường dẫn tiếng Việt có dấu và khoảng trắng) và mở **`MotionControlStudio.exe`**.
-3. Xem hướng dẫn 1 trang tại [QUICKSTART_VI.md](QUICKSTART_VI.md), kịch bản trải nghiệm 10 phút tại [BETA_TEST_GUIDE_VI.md](BETA_TEST_GUIDE_VI.md) và giới hạn thiết kế minh bạch tại [KNOWN_ISSUES_VI.md](KNOWN_ISSUES_VI.md).
+2. Chạy bộ cài `.exe` hoặc giải nén bản ZIP vào bất kỳ thư mục nào (hỗ trợ đầy đủ đường dẫn tiếng Việt có dấu và khoảng trắng) và mở **`MotionControlStudio.exe`**.
+3. Xem hướng dẫn 1 trang tại [QUICKSTART_VI.md](QUICKSTART_VI.md), kịch bản trải nghiệm 10 phút tại [BETA_TEST_GUIDE_VI.md](BETA_TEST_GUIDE_VI.md), giới hạn thiết kế tại [KNOWN_ISSUES_VI.md](KNOWN_ISSUES_VI.md) và hướng dẫn phân phối SignPath/WinGet/Store tại [docs/DISTRIBUTION_GUIDE.md](docs/DISTRIBUTION_GUIDE.md).
 
 > **Lưu ý về Windows SmartScreen:** Các bản miễn phí chưa gắn chứng chỉ ký số thương mại EV có thể hiện bảng bảo vệ SmartScreen khi mở lần đầu. Chỉ tải từ trang Releases chính thức và đối chiếu `SHA256SUMS.txt` — tuyệt đối không cần tắt Windows Defender hay chạy quyền Admin.
 

@@ -173,11 +173,28 @@ pause
     $HostZip = Join-Path $ZipOut "MotionControlStudio-win-x64-host-only.zip"
     $LiteZip = Join-Path $ZipOut "MotionControlStudio-win-x64-lite.zip"
     $StandaloneZip = Join-Path $ZipOut "MotionControlStudio-win-x64-standalone.zip"
+    $ExtZip = Join-Path $ZipOut "MotionControlStudio-browser-extension-v1.0.0.zip"
+    $InstallerExe = Join-Path $ZipOut "MotionControlStudio-Setup-win-x64.exe"
 
     Write-Host "==> Compressing release ZIP archives..."
     Compress-Archive -Path "$HostOnlyDir\*" -DestinationPath $HostZip -CompressionLevel Optimal
     Compress-Archive -Path "$FullLiteDir\*" -DestinationPath $LiteZip -CompressionLevel Optimal
     Compress-Archive -Path "$StandaloneDir\*" -DestinationPath $StandaloneZip -CompressionLevel Optimal
+    if (Test-Path "browser-extension") {
+        Compress-Archive -Path "browser-extension\*" -DestinationPath $ExtZip -CompressionLevel Optimal
+    }
+
+    # Build Non-Admin Per-User Inno Setup Installer (.exe) automatically whenever ISCC.exe is installed
+    $isccCmd = Get-Command iscc -ErrorAction SilentlyContinue
+    $isccPath = if ($null -ne $isccCmd) { $isccCmd.Source } else {
+        @("C:\Program Files (x86)\Inno Setup 6\ISCC.exe", "C:\Program Files\Inno Setup 6\ISCC.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+    }
+    if (-not [string]::IsNullOrWhiteSpace($isccPath) -and (Test-Path "packaging\installer\MotionControlStudio.iss")) {
+        Write-Host "==> Building Non-Admin Per-User Inno Setup Installer via $isccPath..."
+        & $isccPath "packaging\installer\MotionControlStudio.iss" "/O$ZipOut"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
 
     function Get-FolderBytes([string]$p) {
         if (-not (Test-Path $p)) { return 0 }
@@ -202,17 +219,25 @@ pause
         fullStandaloneZipBytes = (Get-Item $StandaloneZip).Length
         fullStandaloneZipMiB = [math]::Round((Get-Item $StandaloneZip).Length / 1MB, 2)
         fullStandaloneZipSha256 = (Get-FileHash -Algorithm SHA256 $StandaloneZip).Hash.ToLowerInvariant()
+        browserExtensionZipSha256 = if (Test-Path $ExtZip) { (Get-FileHash -Algorithm SHA256 $ExtZip).Hash.ToLowerInvariant() } else { $null }
+        installerExeMiB = if (Test-Path $InstallerExe) { [math]::Round((Get-Item $InstallerExe).Length / 1MB, 2) } else { $null }
+        installerExeSha256 = if (Test-Path $InstallerExe) { (Get-FileHash -Algorithm SHA256 $InstallerExe).Hash.ToLowerInvariant() } else { $null }
     }
 
     $jsonReport = $report | ConvertTo-Json -Depth 4
     $reportPath = Join-Path $QaRoot "package_sizes.json"
     [System.IO.File]::WriteAllText($reportPath, $jsonReport, (New-Object System.Text.UTF8Encoding($false)))
 
-    $shaLines = @(
-        "$($report.fullLiteZipSha256)  MotionControlStudio-win-x64-lite.zip",
-        "$($report.fullStandaloneZipSha256)  MotionControlStudio-win-x64-standalone.zip",
-        "$($report.hostOnlyZipSha256)  MotionControlStudio-win-x64-host-only.zip"
-    )
+    $shaLines = [System.Collections.Generic.List[string]]::new()
+    $shaLines.Add("$($report.fullLiteZipSha256)  MotionControlStudio-win-x64-lite.zip")
+    $shaLines.Add("$($report.fullStandaloneZipSha256)  MotionControlStudio-win-x64-standalone.zip")
+    $shaLines.Add("$($report.hostOnlyZipSha256)  MotionControlStudio-win-x64-host-only.zip")
+    if ($null -ne $report.browserExtensionZipSha256) {
+        $shaLines.Add("$($report.browserExtensionZipSha256)  MotionControlStudio-browser-extension-v1.0.0.zip")
+    }
+    if ($null -ne $report.installerExeSha256) {
+        $shaLines.Add("$($report.installerExeSha256)  MotionControlStudio-Setup-win-x64.exe")
+    }
     [System.IO.File]::WriteAllLines((Join-Path $ZipOut "SHA256SUMS.txt"), $shaLines, (New-Object System.Text.UTF8Encoding($false)))
 
     Write-Host $jsonReport

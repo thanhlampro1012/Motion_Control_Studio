@@ -2,12 +2,12 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Thiết lập ban đầu, Hiệu chỉnh &amp; Phòng tập Gesture Coach (Dry-run)"
-        Width="820"
-        Height="610"
+        Width="880"
+        Height="670"
         MinWidth="760"
         MinHeight="520"
         WindowStartupLocation="CenterScreen"
-        Icon="pack://application:,,,/Assets/MotionControlStudio.ico"
+        Icon="pack://application:,,,/MotionControlStudio;component/Assets/MotionControlStudio.ico"
         Background="{DynamicResource BgPrimaryBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
         FontFamily="Segoe UI"
@@ -216,17 +216,22 @@
 
                     <!-- Right: 3-state feedback + interactive synthetic & live practice -->
                     <StackPanel Grid.Column="2">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="Chế độ tập thử:"
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Chế độ tập thử:"
                                        VerticalAlignment="Center"
                                        FontSize="12.5"
                                        FontWeight="SemiBold"
                                        Margin="0,0,8,0" />
                             <ComboBox x:Name="CoachProfileCombo"
-                                      Width="330"
+                                      Grid.Column="1"
                                       MinHeight="28"
                                       SelectionChanged="CoachProfileCombo_SelectionChanged" />
-                        </StackPanel>
+                        </Grid>
 
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
