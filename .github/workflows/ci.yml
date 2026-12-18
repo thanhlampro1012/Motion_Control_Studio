@@ -6,26 +6,40 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python 3.12 x64
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           architecture: "x64"
 
       - name: Setup .NET 10 LTS x64
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
 
       - name: Validate static blueprint contracts
         run: python tools/validate_blueprint.py
+
+      - name: Verify zero outbound network APIs in production source (SYS-07)
+        shell: pwsh
+        run: |
+          $csMatches = Select-String -Path src\**\*.cs -Pattern 'HttpClient|WebClient|TcpClient|UdpClient|System\.Net\.Sockets|WebRequest' -ErrorAction SilentlyContinue
+          $pyMatches = Select-String -Path worker\*.py -Pattern 'import urllib|import requests|import socket|http\.client|aiohttp' -ErrorAction SilentlyContinue
+          if ($csMatches -or $pyMatches) {
+            Write-Error "SYS-07 static violation: prohibited network client API detected in production code!"
+            exit 1
+          }
+          Write-Host "PASS SYS-07 static zero-network check."
 
       - name: Install locked Python worker dependencies
         shell: pwsh
@@ -40,6 +54,6 @@ jobs:
           ./scripts/build.ps1 -Configuration Release -Locked
           dotnet test MotionControlStudio.sln -c Release --no-build --verbosity normal
 
-      - name: Run Python Worker Protocol & Runtime Tests
+      - name: Run Python Worker Protocol & Model Tests
         shell: pwsh
         run: .\.venv\Scripts\python.exe -m pytest worker/tests -v

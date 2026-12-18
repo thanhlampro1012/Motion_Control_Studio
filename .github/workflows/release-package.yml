@@ -1,0 +1,51 @@
+name: Package & Verify Release Artifacts (Manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-and-verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python 3.12 x64
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+
+      - name: Setup .NET 10 LTS x64
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Install locked Python worker dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install -r worker/requirements.lock
+          .\.venv\Scripts\python.exe -m pip check
+
+      - name: Build, Test, Package Lite/Standalone ZIPs & Run Pre-Release Gate
+        shell: pwsh
+        run: |
+          ./scripts/build.ps1 -Configuration Release -Locked
+          ./scripts/test.ps1 -Configuration Release
+          ./scripts/package.ps1
+          ./scripts/verify-release.ps1
+
+      - name: Upload verified release ZIPs, SBOM & SHA-256 sums (7-day retention)
+        uses: actions/upload-artifact@v5
+        with:
+          name: motion-control-studio-win-x64-release
+          retention-days: 7
+          path: |
+            artifacts/publish/zips/*.zip
+            artifacts/publish/zips/SHA256SUMS.txt
+            artifacts/qa/SBOM.json
+            artifacts/qa/pre_release_gate_report.json

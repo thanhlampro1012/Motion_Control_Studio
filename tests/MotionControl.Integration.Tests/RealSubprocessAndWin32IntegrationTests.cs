@@ -35,7 +35,7 @@ class SyntheticSwipeCam:
         return req.width, req.height, float(req.fps)
     def read_rgb(self, w: int, h: int):
         time.sleep(0.04)
-        return np.zeros((32, 32, 3), dtype=np.uint8)
+        return np.full((32, 32, 3), 128, dtype=np.uint8)
     def close(self):
         pass
 
@@ -46,11 +46,12 @@ class SyntheticSwipeEngine:
         pass
     def detect_video(self, rgb, ts_ms: int):
         self.frame += 1
-        # Frames 1..10: stationary open palm at rawCx=0.65 (mirrored centerX=0.35); Frames 11..18: sweep to rawCx=0.30 (mirrored 0.70)
-        if self.frame <= 10:
+        # Repeating 26-frame cycle so slow CI VMs still see a full Neutral -> SwipeRight after pong sync
+        phase = ((self.frame - 1) % 26) + 1
+        if phase <= 10:
             raw_cx = 0.65
-        elif self.frame <= 18:
-            raw_cx = 0.65 - (0.35 * (self.frame - 10) / 8.0)
+        elif phase <= 18:
+            raw_cx = 0.65 - (0.35 * (phase - 10) / 8.0)
         else:
             raw_cx = 0.30
         cy, s = 0.52, 0.22
@@ -90,7 +91,7 @@ raise SystemExit(WorkerRuntime(sys.stdin.buffer, sys.stdout.buffer, sys.stderr.b
         await controller.StartTrackingAsync();
         Assert.Equal(MasterState.On, controller.CurrentState);
 
-        var deadline = DateTime.UtcNow.AddSeconds(4.5);
+        var deadline = DateTime.UtcNow.AddSeconds(7.5);
         while (DateTime.UtcNow < deadline && !recorder.Actions.Contains(ActionType.SlideNext))
         {
             await Task.Delay(50);

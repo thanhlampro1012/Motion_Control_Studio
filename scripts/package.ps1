@@ -74,7 +74,7 @@ try {
             component = [ordered]@{
                 type = "application"
                 name = "MotionControlStudio"
-                version = "1.0.0"
+                version = "1.0.0-rc.1"
                 description = "Local-first Windows 11 x64 webcam hand gesture & pointer utility (0 cloud, 0 network, 0 telemetry)"
             }
         }
@@ -120,7 +120,7 @@ try {
         Copy-Item -Path "THIRD_PARTY_NOTICES.md" -Destination (Join-Path $target "THIRD_PARTY_NOTICES.md") -Force
         Copy-Item -Path "README.md" -Destination (Join-Path $target "README.md") -Force
         Copy-Item -Path $sbomStagePath -Destination (Join-Path $target "SBOM.json") -Force
-        foreach ($docName in @("QUICKSTART_VI.md", "KNOWN_ISSUES_VI.md", "BETA_TEST_GUIDE_VI.md")) {
+        foreach ($docName in @("LICENSE", "SECURITY.md", "QUICKSTART_VI.md", "KNOWN_ISSUES_VI.md", "BETA_TEST_GUIDE_VI.md")) {
             if (Test-Path $docName) {
                 Copy-Item -Path $docName -Destination (Join-Path $target $docName) -Force
             }

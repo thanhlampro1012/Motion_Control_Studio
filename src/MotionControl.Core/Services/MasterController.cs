@@ -493,7 +493,8 @@ public sealed class MasterController : IAsyncDisposable
                 break;
             }
 
-            if (nowMs - lastPingMs >= PingIntervalMs)
+            var effectivePingIntervalMs = _freshness.IsSynced(nowMs) ? PingIntervalMs : 300.0;
+            if (nowMs - lastPingMs >= effectivePingIntervalMs)
             {
                 lastPingMs = nowMs;
                 var pid = Interlocked.Increment(ref _pingCounter);

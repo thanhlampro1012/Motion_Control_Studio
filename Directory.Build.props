@@ -8,7 +8,12 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <Authors>Motion Control Studio Contributors</Authors>
     <Product>Motion Control Studio</Product>
-    <Version>0.1.0-alpha.1</Version>
+    <Copyright>Copyright (c) 2026 Motion Control Studio Contributors</Copyright>
+    <Version>1.0.0-rc.1</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/thanhlampro1012/Motion_Control_Studio</RepositoryUrl>
     <NeutralLanguage>vi-VN</NeutralLanguage>
   </PropertyGroup>
 </Project>

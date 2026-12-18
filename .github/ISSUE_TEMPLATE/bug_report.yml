@@ -1,0 +1,43 @@
+name: Báo lỗi (Bug Report)
+description: Báo cáo lỗi hoạt động, nhận diện cử chỉ, camera hoặc giao diện
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã báo lỗi! **Lưu ý quyền riêng tư:** Tuyệt đối **không** đính kèm ảnh chụp webcam, mật khẩu hoặc đường dẫn thư mục chứa thông tin cá nhân. Bạn có thể dùng nút **Xuất chẩn đoán ẩn danh (.txt Offline)** trong tab *Cài đặt & Dữ liệu*.
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản gói đã tải
+      placeholder: "Ví dụ: v1.0.0-rc.1 (Standalone ZIP hoặc Lite ZIP)"
+    validations:
+      required: true
+  - type: input
+    id: os_hw
+    attributes:
+      label: Cấu hình máy & Webcam
+      placeholder: "Ví dụ: Windows 11 24H2 x64, RAM 8 GB, Webcam tích hợp laptop"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện lỗi
+      placeholder: |
+        1. Mở ứng dụng MotionControlStudio.exe
+        2. Chọn kịch bản / Profile...
+        3. Nhấn Ctrl + Alt + M và thực hiện cử chỉ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Kết quả mong đợi vs Thực tế xảy ra
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Nội dung tệp Chẩn đoán Ẩn danh (.txt Offline) — Tùy chọn
+      placeholder: "Dán nội dung tệp đã ẩn danh tại đây (không chứa tên người dùng hoặc ảnh)."

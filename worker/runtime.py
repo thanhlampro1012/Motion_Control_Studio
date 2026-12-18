@@ -25,16 +25,21 @@ from .protocol import (
 )
 
 
+_CLAHE_CACHE = None
+
+
 def enhance_low_light_rgb(rgb_image, mean_luma: float):
     """Apply lightweight CLAHE luminance normalization in RAM only when room lighting is dim (<52/255)."""
+    global _CLAHE_CACHE
     if mean_luma >= 52.0 or mean_luma < 3.0:
         return rgb_image
     try:
         import cv2
 
+        if _CLAHE_CACHE is None:
+            _CLAHE_CACHE = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
         ycrcb = cv2.cvtColor(rgb_image, cv2.COLOR_RGB2YCrCb)
-        clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
-        ycrcb[:, :, 0] = clahe.apply(ycrcb[:, :, 0])
+        ycrcb[:, :, 0] = _CLAHE_CACHE.apply(ycrcb[:, :, 0])
         return cv2.cvtColor(ycrcb, cv2.COLOR_YCrCb2RGB)
     except Exception:
         return rgb_image

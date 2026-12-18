@@ -1,46 +1,93 @@
-# Motion Control Studio — Điều Khiển Windows Bằng Cử Chỉ Tay Qua Webcam (100% Offline)
+# Motion Control Studio
 
-**Phiên bản:** `v1.0.0-rc.1` (Blueprint v3.0 + Full Native Implementation `M0–M5` & `ADR 001–004`) · **Nền tảng:** Windows 11 x64 · **Ngôn ngữ giao diện:** Tiếng Việt (Mặc định) / English.
+[![Windows Build & Contract CI](https://github.com/thanhlampro1012/Motion_Control_Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/thanhlampro1012/Motion_Control_Studio/actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D4)
+![Privacy](https://img.shields.io/badge/Privacy-100%25%20Offline%20%C2%B7%200%20Network-247A79)
+![License](https://img.shields.io/badge/License-MIT%20%2B%20Apache--2.0-green)
 
-## Sản phẩm
-Điều khiển Windows bằng tay qua webcam. **Chỉ một phím tắt toàn hệ thống (mặc định `Ctrl+Alt+M`, đổi được bằng cách nhấn trực tiếp)**: bật là toàn bộ cử chỉ đã cấu hình sẵn sàng; tắt là dừng tất cả nhận diện, nhả webcam, dừng worker. Không cần mở Windows Camera, không yêu cầu phím tắt riêng theo chức năng. Khi `OFF`, app chỉ ở khay hệ thống (`~45 MiB` RAM, `0%` CPU, `0` worker). Khi `ON`, ứng dụng tự chọn profile theo cửa sổ foreground, không thực thi một cử chỉ nhiều hành động cùng lúc. Tất cả xử lý local 100% trong RAM, không lưu hình/video, không mở cổng mạng (`SYS-07`), không API AI trả phí. Người dùng giữ chuột/bàn phím bình thường.
+**Điều khiển Windows bằng cử chỉ tay qua webcam có sẵn — 100% miễn phí, 100% ngoại tuyến (Offline), xử lý hoàn toàn trong RAM, không đăng nhập và không cần quyền Administrator.**
 
-## Kiến trúc & Tính năng nổi bật đã triển khai
-- **Native Host (`.NET 10 LTS` WPF, 0 NuGet bên thứ ba ở production):** `MotionControl.Core`, `MotionControl.Storage`, `MotionControl.WorkerHost`, `MotionControl.Windows`, `MotionControl.App` (`PerMonitorV2` DPI, `asInvoker` Non-Admin, biểu tượng đa độ phân giải `MotionControlStudio.ico`).
-- **On-Demand Vision Worker (`Python 3.12 x64` + MediaPipe Tasks CPU float16):** Giao thức stdio JSONL v1 (`≤16 KiB/dòng`), đồng bộ độ tươi `ping`/`pong` monotonic (`RTT ≤100 ms`, `upperAge ≤250 ms`), `latest-frame slot = 1`, tự cân sáng phòng tối `CLAHE` trong RAM (`luma < 52`), nạp mô hình qua `model_asset_buffer` UTF-16 kèm kiểm định `SHA-256` chống TOCTOU (chạy tốt trên thư mục tiếng Việt có dấu).
-- **Độ chính xác & An toàn (`Recognition ≠ Action`):** Bộ lọc con trỏ thích ứng `1-Euro`, hãm chống trượt tâm `Precision Pinch Assist`, khóa mở tự nhiên `Neutral ≥0.3s` / khóa nhanh `Fist ≥0.2s`, bảo vệ kép `Dual-Target Click Guard` (kiểm tra đồng thời `ForegroundWindow` và `WindowFromPoint`, tương thích vỏ Desktop `Progman`/`WorkerW` Windows 11), `Click chuột trái`, `Click chuột phải`, `Nhấp đúp`, `Kéo-thả an toàn 8 giây`, `Cuộn 2 ngón`, `Zoom 2 bàn tay` opt-in, `Tia Laser đỏ` & `Đèn rọi Spotlight` thuyết trình xuyên chuột, vòng sóng phản hồi Click (`Click Ripple`) và chỉnh âm lượng Core Audio `±3%`.
-- **Dễ dùng trong 15–30 giây:** 3 nút *Bật nhanh theo nhu cầu* (Thuyết trình, Sofa Xem phim/Nhạc, Đọc Web/PDF/Ebook), 8 Preset có sẵn, quét nhanh `.exe` đang chạy, **Sân Thử Nhanh 15 Giây** có bia ngắm hồng tâm & thanh tiến độ giữ `0–100%`, phòng tập `Gesture Coach` Dry-run, học tư thế riêng `Few-Shot`, cầu nối trình duyệt `browser-extension/` (Manifest V3 qua Named Pipe cục bộ, 0 cổng mạng), song ngữ Việt/Anh, phóng chữ `100–125%`, HUD đa màn hình 3 kích thước và xuất báo cáo chẩn đoán ẩn danh offline (`.txt`).
+> *Control Windows 11 x64 hands-free using your built-in webcam — one master global hotkey (`Ctrl + Alt + M`), 100% offline CPU inference, zero frame storage, zero network sockets, zero telemetry.*
 
-## Lệnh Build, Kiểm thử & Đóng gói nhanh (Dành cho nhà phát triển)
+---
+
+## Điểm nổi bật & Cam kết an toàn cốt lõi
+
+| Nguyên tắc | Cách Motion Control Studio thực thi |
+|---|---|
+| **Một phím tắt tổng duy nhất** | Mặc định **`Ctrl + Alt + M`** (đổi trực tiếp bằng nhấn phím). Nhấn để **BẬT** mọi cử chỉ theo đúng ứng dụng đang mở; nhấn lại để **TẮT NGAY LẬP TỨC** (`<100 ms`), dừng worker và nhả sạch webcam. |
+| **100% Offline & Riêng tư (`SYS-07`)** | Không gọi mạng, không cloud, không tài khoản, không lưu ảnh/video hay tiêu đề cửa sổ xuống ổ đĩa. Kiểm tra tĩnh CI xác nhận `0` thư viện mạng trong mã production và `0` socket TCP khi chạy. |
+| **Cực nhẹ khi nghỉ (`OFF`)** | Ở trạng thái tắt, ứng dụng nằm gọn tại khay hệ thống (`~45 MiB` Private RAM, `0%` CPU, `0` tiến trình worker chạy nền). |
+| **Khóa an toàn chống bấm nhầm** | Luôn đi qua **Xòe tay mở khóa (`Neutral ≥0.3s`)** / **Nắm tay khóa nhanh (`Fist ≥0.2s`)**, bảo vệ kép **`Dual-Target Click Guard`** (kiểm tra đồng thời cửa sổ nền trước & cửa sổ dưới con trỏ), tự động nhường quyền ngay khi bạn chạm chuột vật lý và tự khóa trên cửa sổ Admin (UAC), màn hình khóa hoặc game toàn màn hình chưa cấp phép. |
+
+---
+
+## Tính năng sẵn dùng ngay trong 30 giây
+
+- **3 Nút Bật Nhanh Theo Nhu Cầu & 8 Preset Phổ Biến:**
+  - **Thuyết trình & Giảng dạy** (PowerPoint / WPS / LibreOffice Impress / PDF): vuốt trái/phải chuyển slide, chiếu **Tia Laser đỏ** hoặc **Đèn rọi Spotlight** xuyên chuột không lộ thanh công cụ.
+  - **Xem phim & Nghe nhạc từ xa trên Sofa** (VLC / PotPlayer / Windows Media Player / Spotify / Trình duyệt): Phát/Tạm dừng, Qua bài, Tăng/Giảm âm lượng Core Audio `±3%`.
+  - **Đọc Web, PDF, Ebook & Chuột `1-Euro`** (Chrome / Edge / Firefox / Acrobat / Kindle): cuộn 2 ngón mượt, bộ lọc con trỏ thích ứng `1-Euro` đứng im không rung, `Precision Pinch Assist` chống trượt tâm khi Click, hỗ trợ **Click chuột phải**, **Nhấp đúp**, **Kéo-thả an toàn 8 giây** và **Phóng to/Thu nhỏ 2 bàn tay** (opt-in).
+- **Sân Thử Nhanh 15 Giây & Phòng Tập `Gesture Coach` (Dry-run):** Thử ngay bia ngắm hồng tâm, lật slide mini, cuộn trang và chỉnh nhạc kèm thanh tiến độ giữ `0–100%` hoàn toàn trong hộp cát (0 gửi lệnh OS).
+- **Thân thiện mọi môi trường & Khả tiếp cận:** Tự cân sáng phòng tối `CLAHE` trong RAM, vùng tay thấp chống mỏi vai, học tư thế cá nhân `Few-Shot`, chạy mượt cả trên thư mục tiếng Việt có dấu (nạp mô hình qua `model_asset_buffer` UTF-16 + kiểm định `SHA-256`), song ngữ **Tiếng Việt / English**, Dark/Light/System, phóng chữ `100%–125%`, HUD đa màn hình 3 cỡ, và xuất báo cáo chẩn đoán ẩn danh offline (`.txt`).
+- **Tiện ích mở rộng trình duyệt cục bộ tùy chọn (`browser-extension/`):** Điều khiển chính xác tab video hoặc Google Slides qua **Native Messaging Named Pipe cục bộ** (0 mở cổng mạng, có Popup sao chép nhanh Extension ID).
+
+---
+
+## Tải về & Sử dụng (Windows 11 x64)
+
+Tải từ trang **Releases** chính thức của kho này:
+
+| Gói phát hành | Phù hợp với | Dung lượng tải ước tính | Yêu cầu thêm |
+|---|---|---|---|
+| **`MotionControlStudio-win-x64-standalone.zip`** *(Khuyên dùng)* | Mọi máy Windows 11 x64 — giải nén chạy ngay | `~157 MiB` | **Không cần cài thêm gì** (đã gồm `.NET 10`, worker & model) |
+| **`MotionControlStudio-win-x64-lite.zip`** | Máy đã cài sẵn `.NET 10 Desktop Runtime x64` | `~97 MiB` | `.NET 10 Desktop Runtime x64` từ Microsoft |
+
+1. Kiểm tra mã băm `SHA-256` khớp với tệp `SHA256SUMS.txt` đi kèm bản phát hành.
+2. Giải nén vào bất kỳ thư mục nào (hỗ trợ đầy đủ đường dẫn tiếng Việt có dấu và khoảng trắng) và mở **`MotionControlStudio.exe`**.
+3. Xem hướng dẫn 1 trang tại [QUICKSTART_VI.md](QUICKSTART_VI.md), kịch bản trải nghiệm 10 phút tại [BETA_TEST_GUIDE_VI.md](BETA_TEST_GUIDE_VI.md) và giới hạn thiết kế minh bạch tại [KNOWN_ISSUES_VI.md](KNOWN_ISSUES_VI.md).
+
+> **Lưu ý về Windows SmartScreen:** Các bản miễn phí chưa gắn chứng chỉ ký số thương mại EV có thể hiện bảng bảo vệ SmartScreen khi mở lần đầu. Chỉ tải từ trang Releases chính thức và đối chiếu `SHA256SUMS.txt` — tuyệt đối không cần tắt Windows Defender hay chạy quyền Admin.
+
+---
+
+## Kiến trúc kỹ thuật
+
+- **Host & UI (`.NET 10 LTS` WPF, 0 NuGet bên thứ ba ở production):** `MotionControl.Core`, `MotionControl.Storage`, `MotionControl.WorkerHost`, `MotionControl.Windows`, `MotionControl.App`.
+- **On-Demand Vision Worker (`Python 3.12 x64` PyInstaller `--onedir`):** MediaPipe Tasks CPU (`hand_landmarker.task` float16, Apache-2.0) + OpenCV (đã loại bỏ `39.26 MiB` FFmpeg thừa), giao tiếp `stdio JSONL v1` (`≤16 KiB/dòng`) có đồng bộ `ping`/`pong` monotonic (`RTT ≤100 ms`, `upperAge ≤250 ms`), `latest-frame slot = 1` và Windows Job Object tự diệt cây tiến trình khi thoát.
+
+---
+
+## Build, Kiểm thử & Đóng gói từ mã nguồn (Dành cho nhà phát triển)
+
+Yêu cầu: Windows 11 x64, `.NET 10 SDK` ([global.json](global.json)), `Python 3.12 x64`.
+
 ```powershell
-# 1. Build Release với lockfile cố định (0 warnings, 0 errors)
+# 1. Cài đặt môi trường Python khóa phiên bản cho worker
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r worker\requirements.lock
+
+# 2. Build Release với lockfile cố định (0 warnings, 0 errors)
 powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Configuration Release -Locked
 
-# 2. Chạy toàn bộ 53/53 bài kiểm thử tự động (Blueprint + .NET Unit/Integration + Python MediaPipe CPU)
+# 3. Chạy toàn bộ 53/53 bài kiểm thử tự động (Blueprint + .NET Unit/Integration + Python MediaPipe CPU)
 powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1 -Configuration Release
 
-# 3. Đóng gói bản Lite (~96.5 MiB) & Standalone (~156.6 MiB) kèm SBOM.json + SHA256SUMS.txt
+# 4. Đóng gói Lite/Standalone ZIP kèm SBOM.json, LICENSE, SECURITY.md & SHA256SUMS.txt
 powershell -ExecutionPolicy Bypass -File .\scripts\package.ps1
 
-# 4. Chạy cổng kiểm chứng sạch trên thư mục tiếng Việt có dấu & PATH tối giản
+# 5. Chạy cổng kiểm chứng sạch (thư mục tiếng Việt có dấu, PATH tối giản, 0 TCP sockets)
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-release.ps1
 ```
-Xem thêm hướng dẫn dùng ngay cho người dùng cuối tại [QUICKSTART_VI.md](QUICKSTART_VI.md), giới hạn thiết kế tại [KNOWN_ISSUES_VI.md](KNOWN_ISSUES_VI.md) và kịch bản thử nghiệm 10 phút tại [BETA_TEST_GUIDE_VI.md](BETA_TEST_GUIDE_VI.md).
 
-## Bắt đầu — Antigravity trước, reviewer sau
-1. Giải nén folder riêng cho mỗi dự án. Mở Antigravity ở root, đọc `GEMINI.md` + `AGENTS.md`; chạy `python tools/validate_blueprint.py` (chỉ dùng cho phát triển). Chọn prompt A trong `prompts/START_HERE.md`; Antigravity khởi tạo M0 nếu chưa có repo, không khởi tạo lại nếu đang triển khai.
-2. Khi có candidate commit, Antigravity bàn giao SHA, test/evidence, scope và report. Mở Codex/Claude Code ở worktree riêng cùng SHA; dùng prompt B/C. Không cùng chỉnh một working tree.
-3. Review độc lập, báo cáo lỗi và ý tưởng theo `planning/REVIEW_REPORT_TEMPLATE.md`. Nếu cần sửa, claim fix rõ ràng, branch riêng, regression test và handoff; Antigravity điều phối tích hợp, agent khác xác minh patch.
-4. Owner kiểm thử Windows thật theo docs/06, duyệt gate/merge. Dùng prompt D/E cho vòng sửa và retest. Chỉ tiếp tục milestone sau khi đạt gate. Không công bố app nếu mới kiểm tra tài liệu.
+---
 
-## Tài liệu
-`docs/01_PRODUCT.md` yêu cầu P0/P1; `02_UX.md` giao diện + one hotkey; `03_ARCHITECTURE.md` host/worker/gesture FSM; `04_ROADMAP.md` milestone; `05_PERFORMANCE.md` budgets; `06_QA.md` tests; `07_RELEASE.md` packaging; `08_CONTRACTS.md` JSONL + gesture/action tables; `09_REFERENCES.md` nguồn; `contracts/` sample settings/profiles; `planning/` backlog, QA checklist, benchmark template, report, ADR; `prompts/` hướng dẫn agent. Không coi JSON mẫu là schema code đã validate.
+## Trạng thái phát hành & Quy trình kiểm soát chất lượng (`M0–M6`)
 
-## MVP done
-Hand recognition, 1 hotkey global, mouse/click/scroll, media/volume, presentation/browser profiles, tùy chỉnh mapping trong allowlist, calibration, privacy ON/OFF, error handling, disconnect/release camera, non-admin install, đo latency/false triggers/CPU. Face/body tracking, game mapping nâng cao và custom model là P1; không mô tả là P0 hoàn thành. Không cam kết hỗ trợ mọi game/browser/tab hay mọi webcam. Không coi nhận diện camera là thay thế bàn phím hoàn toàn.
+- **Kiểm thử tự động & Đóng gói sạch (`M0–M5`):** `53/53 PASS` (Blueprint contracts + `31` Core/Safety tests + `4` Real Subprocess/Unicode Integration tests + `18` Python Worker/MediaPipe CPU tests + cổng `verify-release.ps1`).
+- **Kiểm thử phần cứng thực tế & Beta (`M6`):** Phiên bản **`v1.0.0-rc.1`** là bản **Release Candidate / Pre-Release** sẵn sàng trải nghiệm thực tế và tiếp nhận đánh giá độc lập + kiểm thử webcam vật lý (`planning/ACCEPTANCE_CHECKLIST.md`, `planning/BETA_TEMPLATE.csv`) trước khi đóng dấu chính thức `v1.0.0`.
+- **Quy trình cộng tác 3 agent ngang quyền & Tài liệu hợp đồng:** Xem [AGENTS.md](AGENTS.md), [GEMINI.md](GEMINI.md), [codex.md](codex.md), [CLAUDE.md](CLAUDE.md), [docs/10_AGENT_COLLABORATION.md](docs/10_AGENT_COLLABORATION.md), [docs/11_QUALITY_GATES.md](docs/11_QUALITY_GATES.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) và [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Kiểm tra tính nhất quán bộ tài liệu đặc tả bằng `python tools/validate_blueprint.py`.
 
-## Bản 3.0 — đọc trước khi giao task
-- Antigravity viết code chính và điều phối tích hợp; Codex và Claude Code kiểm thử độc lập, đề xuất và sửa lỗi có claim. Cả ba ngang quyền chuyên môn, owner duyệt scope/merge/phát hành. Đọc `AGENTS.md`, `GEMINI.md`, `codex.md`, `CLAUDE.md`, `docs/10_AGENT_COLLABORATION.md`, `planning/AGENT_ROLES.json`. Phạm vi tính năng, công nghệ và ngân sách hiệu năng từ v2 được giữ nguyên.
-- Bổ sung MVP: **Gesture Coach + context-aware media**. Gesture Coach dry-run từng cử chỉ, feedback Ready/Armed/Blocked và overlay nhỏ có ngữ cảnh. Profile browser có media bằng cử chỉ không trùng scroll khi người dùng bật tùy chọn một lần; media global session được ghi rõ, không đoán tab/video. Một hotkey tổng vẫn đủ.
-- `docs/11_QUALITY_GATES.md`: gate reproducible, hardware, package, beta; `docs/12_MVP_REFINEMENT.md`: chi tiết kỹ thuật mới. `planning/TRACEABILITY.csv` nối yêu cầu/task/test; `planning/BLUEPRINT_AUDIT.md` là kết quả rà soát tài liệu, không phải app test.
-- Kiểm tra consistency: `python tools/validate_blueprint.py` (developer Python 3.10+, không phải runtime app); sau đó bắt đầu M0. Không có source code ứng dụng, benchmark hoặc EXE đã build. Các số hiệu năng là target; test Windows thật mới xác nhận. Nếu có lỗi trong lúc triển khai, tạo task fix/ADR và cập nhật đồng bộ tài liệu thay vì cố giữ thiết kế không phù hợp.
+## Giấy phép
+Mã nguồn Motion Control Studio được phát hành theo giấy phép **MIT** ([LICENSE](LICENSE)). Các thư viện mã nguồn mở và trọng số mô hình MediaPipe (`Apache-2.0`) được liệt kê đầy đủ tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) và `SBOM.json`.

@@ -46,7 +46,7 @@ try {
     if ($pdbCount -ne 0) { throw "Found $pdbCount .pdb files inside release archive!" }
     if ($ffmpegCount -ne 0) { throw "Found $ffmpegCount prohibited FFmpeg DLLs inside release archive!" }
 
-    foreach ($reqDoc in @("QUICKSTART_VI.md", "KNOWN_ISSUES_VI.md", "BETA_TEST_GUIDE_VI.md", "THIRD_PARTY_NOTICES.md", "SBOM.json")) {
+    foreach ($reqDoc in @("LICENSE", "SECURITY.md", "QUICKSTART_VI.md", "KNOWN_ISSUES_VI.md", "BETA_TEST_GUIDE_VI.md", "THIRD_PARTY_NOTICES.md", "SBOM.json")) {
         if (-not (Test-Path (Join-Path $TempVerifyRoot $reqDoc))) {
             throw "Missing required release document: $reqDoc"
         }

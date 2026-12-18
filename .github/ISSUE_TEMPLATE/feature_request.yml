@@ -1,0 +1,21 @@
+name: Đề xuất tính năng / Preset mới (Feature Request)
+description: Đề xuất cải tiến độ dễ dùng hoặc thêm mẫu Profile cho ứng dụng phổ biến
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Motion Control Studio giữ nguyên tắc **1 phím tắt tổng duy nhất**, **100% Offline**, **Non-Admin** và **không bỏ qua anti-cheat**.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Nhu cầu sử dụng thực tế của bạn là gì?
+      placeholder: "Ví dụ: Khi đang đọc nhạc phổ / tài liệu trên ứng dụng X, tôi muốn..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Giải pháp hoặc Preset bạn đề xuất
+    validations:
+      required: true

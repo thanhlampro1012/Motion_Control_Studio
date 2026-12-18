@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (`v0.1.0-alpha.1` — Candidate Implementation Ready for Independent Review & Hardware QA)
+## v1.0.0-rc.1 — 2026-12-18 (Pre-Release Candidate — Ready for Independent Review & Hardware/Beta QA)
 - Khởi tạo solution `.NET 10 LTS` 5 tầng (`MotionControl.Core`, `MotionControl.Storage`, `MotionControl.WorkerHost`, `MotionControl.Windows`, `MotionControl.App`) không phụ thuộc NuGet bên thứ ba ở production host, ghim `global.json` (`10.0.405`) và `packages.lock.json` (`win-x64`).
 - Triển khai Python 3.12 CPU worker (`mediapipe==1.4.0`, `hand_landmarker.task` float16 Apache-2.0 kèm kiểm định SHA-256 trong `worker/models/manifest.json`), `latest-frame slot = 1`, adaptive FPS hysteresis, parent-death watchdog và giao thức stdio JSONL v1 (`≤16 KiB/dòng`) kèm `ping`/`pong` monotonic freshness.
 - Triển khai `GestureFsm` tất định chuẩn hóa theo `palm span`, khóa an toàn `Neutral ≥300 ms` / `Fist ≥200 ms`, `Dual-Target Click Guard` (kiểm tra đồng thời `ForegroundWindow` và `WindowFromPoint`), nhường chuột vật lý `≥500 ms`, điều chỉnh âm lượng qua Core Audio `±3%` và tùy chọn media trình duyệt rời rạc (`palmHoldMedia`).
