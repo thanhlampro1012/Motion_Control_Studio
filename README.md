@@ -54,7 +54,7 @@ Tải từ trang **Releases** chính thức của kho này:
 
 | Gói phát hành | Phù hợp với | Dung lượng tải ước tính | Yêu cầu thêm |
 |---|---|---|---|
-| **`MotionControlStudio-Setup-win-x64.exe`** *(Khuyên dùng — Cài 1-chạm)* | Bộ cài Windows **không cần quyền Admin**, tự tạo lối tắt & mục gỡ sạch | `~145 MiB` | **Không cần cài thêm gì** |
+| **`MotionControlStudio-Setup-win-x64.exe`** *(Khuyên dùng — Cài 1-chạm)* | Bộ cài Windows **không cần quyền Admin**, tự tạo lối tắt & mục gỡ sạch | `~137 MiB` | **Không cần cài thêm gì** |
 | **`MotionControlStudio-win-x64-standalone.zip`** *(Bản Portable)* | Giải nén chạy ngay trên mọi máy Windows 11 x64 | `~157 MiB` | **Không cần cài thêm gì** (đã gồm `.NET 10`, worker & model) |
 | **`MotionControlStudio-win-x64-lite.zip`** | Máy đã cài sẵn `.NET 10 Desktop Runtime x64` | `~97 MiB` | `.NET 10 Desktop Runtime x64` từ Microsoft |
 | **`MotionControlStudio-browser-extension-v1.0.0.zip`** | Tùy chọn điều khiển từng Tab YouTube / Google Slides (Edge/Chrome) | `< 30 KiB` | Bật Cầu nối Tab cục bộ (0 mở cổng mạng) |
