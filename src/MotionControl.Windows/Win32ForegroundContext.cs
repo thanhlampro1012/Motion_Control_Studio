@@ -56,6 +56,12 @@ public sealed class Win32ForegroundContext : IForegroundContext
             : new ScreenPoint(0, 0);
     }
 
+    public uint? GetLastUserInputTickMs()
+    {
+        var lii = new NativeWin32.LASTINPUTINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<NativeWin32.LASTINPUTINFO>() };
+        return NativeWin32.GetLastInputInfo(ref lii) ? lii.dwTime : null;
+    }
+
     public bool IsWindowUnderCursorMatchingForeground(ForegroundSnapshot expectedForeground, ScreenPoint cursorPoint)
     {
         if (expectedForeground.WindowHandle == 0 || expectedForeground.ProcessId <= 0 ||

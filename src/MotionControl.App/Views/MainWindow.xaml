@@ -269,7 +269,10 @@
                                            FontSize="11.5"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            Margin="0,8,0,3" />
-                                <ComboBox x:Name="PresetCatalogCombo" MinHeight="28" Margin="0,0,0,5" />
+                                <ComboBox x:Name="PresetCatalogCombo"
+                                          MinHeight="28"
+                                          Margin="0,0,0,5"
+                                          ToolTip="Chọn nhanh từ 8 bộ cấu hình phổ biến (di chuột vào từng mục để xem chi tiết ứng dụng)." />
                                 <Button Content="+ Nạp mẫu đã chọn"
                                         MinHeight="30"
                                         Click="ApplyPresetFromCatalog_Click" />
@@ -399,7 +402,11 @@
                                                VerticalAlignment="Center"
                                                FontSize="12.5"
                                                Margin="0,0,8,0" />
-                                    <ComboBox x:Name="PresentationPointerModeCombo" Width="260" MinHeight="28" SelectionChanged="OnProfileEditorFieldChanged">
+                                    <ComboBox x:Name="PresentationPointerModeCombo"
+                                              Width="305"
+                                              MinHeight="28"
+                                              ToolTip="Chọn hiệu ứng con trỏ khi trỏ 1 ngón trong PowerPoint/WPS (Tia Laser đỏ hoặc Đèn rọi Spotlight)."
+                                              SelectionChanged="OnProfileEditorFieldChanged">
                                         <ComboBoxItem Tag="none" Content="Không bật" />
                                         <ComboBoxItem Tag="laser" Content="Chấm Tia Laser đỏ (Xuyên chuột)" />
                                         <ComboBoxItem Tag="spotlight" Content="Đèn rọi Spotlight sân khấu (Làm nổi biểu đồ)" />
@@ -752,7 +759,94 @@
                         <CheckBox x:Name="TwoHandGlobalCheck"
                                   Content="Bật nhận diện 2 bàn tay cho cử chỉ Phóng to / Thu nhỏ (Opt-in)"
                                   IsChecked="False"
+                                  Margin="0,0,0,4" />
+                        <CheckBox x:Name="KeyboardAutoPauseCheck"
+                                  Content="Tự động tạm nghỉ cử chỉ 1.5s khi bạn gõ phím/dùng chuột thật (0 keylogger, dùng Win32 GetLastInputInfo)"
+                                  IsChecked="True"
                                   Margin="0,0,0,10" />
+
+                        <Expander x:Name="AdvancedTuningExpander"
+                                  Header="Tinh chỉnh nâng cao ngưỡng cử chỉ (Tùy chọn cho Power User)"
+                                  IsExpanded="False"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  Margin="0,0,0,10">
+                            <Border Background="{DynamicResource BgSubtleBrush}"
+                                    BorderBrush="{DynamicResource BorderBrushToken}"
+                                    BorderThickness="1"
+                                    CornerRadius="5"
+                                    Padding="12,10"
+                                    Margin="0,6,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Chỉ chỉnh khi camera quá xa/gần hoặc bàn tay bạn cần độ nhạy khác mặc định. Mọi ngưỡng đều được giới hạn an toàn."
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               FontSize="11.5"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,8" />
+
+                                    <TextBlock x:Name="PinchThresholdLabel"
+                                               Text="Ngưỡng chụm ngón Click (0.20 — nhỏ hơn = khó click nhầm hơn):"
+                                               FontSize="12" />
+                                    <Slider x:Name="PinchThresholdSlider"
+                                            Minimum="0.14"
+                                            Maximum="0.28"
+                                            TickFrequency="0.01"
+                                            IsSnapToTickEnabled="True"
+                                            Value="0.20"
+                                            Width="360"
+                                            HorizontalAlignment="Left"
+                                            ValueChanged="TuningSlider_ValueChanged"
+                                            Margin="0,2,0,8" />
+
+                                    <TextBlock x:Name="SwipeThresholdLabel"
+                                               Text="Quãng đường Vuốt chuyển Slide/Nhạc (0.22 — lớn hơn = chống vuốt nhầm):"
+                                               FontSize="12" />
+                                    <Slider x:Name="SwipeThresholdSlider"
+                                            Minimum="0.16"
+                                            Maximum="0.34"
+                                            TickFrequency="0.01"
+                                            IsSnapToTickEnabled="True"
+                                            Value="0.22"
+                                            Width="360"
+                                            HorizontalAlignment="Left"
+                                            ValueChanged="TuningSlider_ValueChanged"
+                                            Margin="0,2,0,8" />
+
+                                    <TextBlock x:Name="ScrollSpeedLabel"
+                                               Text="Tốc độ cuộn trang 2 ngón (1.00×):"
+                                               FontSize="12" />
+                                    <Slider x:Name="ScrollSpeedSlider"
+                                            Minimum="0.50"
+                                            Maximum="2.00"
+                                            TickFrequency="0.10"
+                                            IsSnapToTickEnabled="True"
+                                            Value="1.00"
+                                            Width="360"
+                                            HorizontalAlignment="Left"
+                                            ValueChanged="TuningSlider_ValueChanged"
+                                            Margin="0,2,0,8" />
+
+                                    <TextBlock x:Name="SpotlightRadiusLabel"
+                                               Text="Bán kính đèn rọi Spotlight thuyết trình (118 px):"
+                                               FontSize="12" />
+                                    <Slider x:Name="SpotlightRadiusSlider"
+                                            Minimum="80"
+                                            Maximum="200"
+                                            TickFrequency="4"
+                                            IsSnapToTickEnabled="True"
+                                            Value="118"
+                                            Width="360"
+                                            HorizontalAlignment="Left"
+                                            ValueChanged="TuningSlider_ValueChanged"
+                                            Margin="0,2,0,8" />
+
+                                    <Button Content="Khôi phục 4 ngưỡng chuẩn"
+                                            HorizontalAlignment="Left"
+                                            MinHeight="28"
+                                            Padding="10,2"
+                                            Click="ResetTuningDefaultsBtn_Click" />
+                                </StackPanel>
+                            </Border>
+                        </Expander>
 
                         <Border Background="{DynamicResource BgSubtleBrush}"
                                 BorderBrush="{DynamicResource BorderBrushToken}"

@@ -69,6 +69,7 @@ public sealed class MasterController : IAsyncDisposable
     private nint _lastForegroundHwnd;
     private string _lastResolvedProfileId = "safe";
     private ScreenPoint? _lastInjectedCursorPoint;
+    private uint? _lastObservedUserInputTick;
 
     public event Action<MasterStatusSnapshot>? StatusChanged;
     public event Action<DryRunPreviewEvent>? DryRunFrameProcessed;
@@ -655,6 +656,32 @@ public sealed class MasterController : IAsyncDisposable
             LaserOverlayUpdated?.Invoke(new LaserOverlayUpdate(false, new ScreenPoint(0, 0)));
         }
 
+        if (settingsSnap.KeyboardAutoPauseEnabled ?? true)
+        {
+            var currentInputTick = _foregroundContext.GetLastUserInputTickMs();
+            if (currentInputTick.HasValue)
+            {
+                if (_lastObservedUserInputTick.HasValue && currentInputTick.Value != _lastObservedUserInputTick.Value)
+                {
+                    var selfTick = _dispatcher.LastSelfInjectedTickMs;
+                    var isSelfEcho = selfTick.HasValue &&
+                        (unchecked(currentInputTick.Value - selfTick.Value) <= 90u ||
+                         unchecked(selfTick.Value - currentInputTick.Value) <= 90u);
+                    // Ignore echoes from our own SendInput calls (±90ms); pause on genuine physical typing/input!
+                    if (!isSelfEcho)
+                    {
+                        _lastInjectedCursorPoint = null;
+                        _dispatcher.ReleaseAllInjectedInputs();
+                        _fsm.NotifyPhysicalInputOverride(
+                            hostNowMs,
+                            GestureFsm.KeyboardAutoPauseMs,
+                            "Tạm nghỉ nhường bàn phím/chuột (1.5s); xòe tay để dùng lại.");
+                    }
+                }
+                _lastObservedUserInputTick = currentInputTick.Value;
+            }
+        }
+
         if (_lastInjectedCursorPoint.HasValue)
         {
             var actualCursor = _foregroundContext.GetPhysicalCursorPosition();
@@ -747,7 +774,8 @@ public sealed class MasterController : IAsyncDisposable
                 px = Math.Clamp(px, rect.Left, Math.Max(rect.Left, rect.Right - 1));
                 py = Math.Clamp(py, rect.Top, Math.Max(rect.Top, rect.Bottom - 1));
                 var isSpot = decision.Action == ActionType.SpotlightPointer;
-                LaserOverlayUpdated?.Invoke(new LaserOverlayUpdate(true, new ScreenPoint(px, py), IsSpotlightMode: isSpot));
+                var spotRadius = Math.Clamp(settings.SpotlightRadiusDip ?? 118, 80, 200);
+                LaserOverlayUpdated?.Invoke(new LaserOverlayUpdate(true, new ScreenPoint(px, py), IsSpotlightMode: isSpot, SpotlightRadiusDip: spotRadius));
                 return null;
             }
 
@@ -804,10 +832,16 @@ public sealed class MasterController : IAsyncDisposable
             }
 
             case ActionType.ScrollUp:
-                return _dispatchEnabled && _dispatcher.TryScroll(+120, approvedFg) ? "Cuộn lên" : null;
+            {
+                var step = (int)Math.Round(120.0 * Math.Clamp(settings.ScrollSpeedMultiplier ?? 1.0, 0.5, 2.0));
+                return _dispatchEnabled && _dispatcher.TryScroll(+step, approvedFg) ? "Cuộn lên" : null;
+            }
 
             case ActionType.ScrollDown:
-                return _dispatchEnabled && _dispatcher.TryScroll(-120, approvedFg) ? "Cuộn xuống" : null;
+            {
+                var step = (int)Math.Round(120.0 * Math.Clamp(settings.ScrollSpeedMultiplier ?? 1.0, 0.5, 2.0));
+                return _dispatchEnabled && _dispatcher.TryScroll(-step, approvedFg) ? "Cuộn xuống" : null;
+            }
 
             case ActionType.VolumeUp:
                 return _dispatchEnabled && _dispatcher.TryAdjustVolume(+3) ? "Âm lượng +3%" : null;
@@ -941,6 +975,7 @@ public sealed class MasterController : IAsyncDisposable
                 _liveFps = 0.0;
                 _lastCaptureAgeMs = null;
                 _lastResultReceiptMs = -1.0;
+                _lastObservedUserInputTick = null;
                 if (state is MasterState.Off or MasterState.Error)
                 {
                     _dryRunTransientSettings = null;

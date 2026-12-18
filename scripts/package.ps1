@@ -74,7 +74,7 @@ try {
             component = [ordered]@{
                 type = "application"
                 name = "MotionControlStudio"
-                version = "1.0.0-rc.1"
+                version = "1.0.0-rc.2"
                 description = "Local-first Windows 11 x64 webcam hand gesture & pointer utility (0 cloud, 0 network, 0 telemetry)"
             }
         }

@@ -14,7 +14,7 @@ namespace MotionControl.App.Views;
 /// </summary>
 public partial class LaserPointerOverlayWindow : Window
 {
-    private const double SpotlightRadiusDip = 118.0;
+    private const double DefaultSpotlightRadiusDip = 118.0;
     private readonly DispatcherTimer _rippleHideTimer;
 
     public LaserPointerOverlayWindow()
@@ -114,11 +114,18 @@ public partial class LaserPointerOverlayWindow : Window
         var localX = dipX - vLeft;
         var localY = dipY - vTop;
 
+        var radius = Math.Clamp(
+            update.SpotlightRadiusDip > 0 ? update.SpotlightRadiusDip : DefaultSpotlightRadiusDip,
+            80.0,
+            200.0);
+
         var screenRect = new RectangleGeometry(new Rect(0, 0, vWidth, vHeight));
-        var hole = new EllipseGeometry(new Point(localX, localY), SpotlightRadiusDip, SpotlightRadiusDip);
+        var hole = new EllipseGeometry(new Point(localX, localY), radius, radius);
         SpotlightVeilPath.Data = new CombinedGeometry(GeometryCombineMode.Exclude, screenRect, hole);
 
-        Canvas.SetLeft(SpotlightRim, localX - SpotlightRadiusDip);
-        Canvas.SetTop(SpotlightRim, localY - SpotlightRadiusDip);
+        SpotlightRim.Width = radius * 2.0;
+        SpotlightRim.Height = radius * 2.0;
+        Canvas.SetLeft(SpotlightRim, localX - radius);
+        Canvas.SetTop(SpotlightRim, localY - radius);
     }
 }

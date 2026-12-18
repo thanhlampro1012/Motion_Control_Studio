@@ -76,6 +76,26 @@ public sealed class AppSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ReducedMotion { get; set; }
 
+    [JsonPropertyName("keyboardAutoPauseEnabled")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? KeyboardAutoPauseEnabled { get; set; }
+
+    [JsonPropertyName("pinchThreshold")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? PinchThreshold { get; set; }
+
+    [JsonPropertyName("swipeDistanceThreshold")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? SwipeDistanceThreshold { get; set; }
+
+    [JsonPropertyName("scrollSpeedMultiplier")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? ScrollSpeedMultiplier { get; set; }
+
+    [JsonPropertyName("spotlightRadiusDip")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? SpotlightRadiusDip { get; set; }
+
     public AppSettings Clone()
     {
         var json = JsonSerializer.Serialize(this, SettingsJsonContext.DefaultOptions);

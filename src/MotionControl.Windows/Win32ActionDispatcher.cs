@@ -15,6 +15,22 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
     private readonly HashSet<ushort> _injectedHeldKeys = [];
     private bool _injectedLeftButtonDown;
     private bool _injectedRightButtonDown;
+    private uint? _lastSelfInjectedTickMs;
+
+    public uint? LastSelfInjectedTickMs
+    {
+        get { lock (_gate) { return _lastSelfInjectedTickMs; } }
+    }
+
+    private uint SendInputTracked(uint count, NativeWin32.INPUT[] inputs)
+    {
+        var sent = NativeWin32.SendInput(count, inputs, InputSize);
+        if (sent > 0)
+        {
+            _lastSelfInjectedTickMs = NativeWin32.GetTickCount();
+        }
+        return sent;
+    }
 
     public bool TryMoveCursor(ScreenPoint target)
     {
@@ -37,7 +53,10 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
             dwFlags = NativeWin32.MOUSEEVENTF_MOVE | NativeWin32.MOUSEEVENTF_ABSOLUTE | NativeWin32.MOUSEEVENTF_VIRTUALDESK
         };
 
-        return NativeWin32.SendInput(1, inputs, InputSize) == 1;
+        lock (_gate)
+        {
+            return SendInputTracked(1, inputs) == 1;
+        }
     }
 
     public bool TryLeftClick(ForegroundSnapshot approvedForeground, ScreenPoint expectedCursor)
@@ -55,7 +74,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
         lock (_gate)
         {
             _injectedLeftButtonDown = true;
-            var sent = NativeWin32.SendInput(2, inputs, InputSize);
+            var sent = SendInputTracked(2, inputs);
             if (sent == 2)
             {
                 _injectedLeftButtonDown = false;
@@ -68,7 +87,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
                 var release = new NativeWin32.INPUT[1];
                 release[0].type = NativeWin32.INPUT_MOUSE;
                 release[0].U.mi = new NativeWin32.MOUSEINPUT { dwFlags = NativeWin32.MOUSEEVENTF_LEFTUP };
-                _ = NativeWin32.SendInput(1, release, InputSize);
+                _ = SendInputTracked(1, release);
             }
             _injectedLeftButtonDown = false;
             return false;
@@ -89,7 +108,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
         lock (_gate)
         {
             _injectedRightButtonDown = true;
-            var sent = NativeWin32.SendInput(2, inputs, InputSize);
+            var sent = SendInputTracked(2, inputs);
             if (sent == 2)
             {
                 _injectedRightButtonDown = false;
@@ -101,7 +120,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
                 var release = new NativeWin32.INPUT[1];
                 release[0].type = NativeWin32.INPUT_MOUSE;
                 release[0].U.mi = new NativeWin32.MOUSEINPUT { dwFlags = NativeWin32.MOUSEEVENTF_RIGHTUP };
-                _ = NativeWin32.SendInput(1, release, InputSize);
+                _ = SendInputTracked(1, release);
             }
             _injectedRightButtonDown = false;
             return false;
@@ -128,7 +147,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
             var down = new NativeWin32.INPUT[1];
             down[0].type = NativeWin32.INPUT_MOUSE;
             down[0].U.mi = new NativeWin32.MOUSEINPUT { dwFlags = NativeWin32.MOUSEEVENTF_LEFTDOWN };
-            if (NativeWin32.SendInput(1, down, InputSize) == 1)
+            if (SendInputTracked(1, down) == 1)
             {
                 _injectedLeftButtonDown = true;
                 return true;
@@ -147,7 +166,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
             var up = new NativeWin32.INPUT[1];
             up[0].type = NativeWin32.INPUT_MOUSE;
             up[0].U.mi = new NativeWin32.MOUSEINPUT { dwFlags = NativeWin32.MOUSEEVENTF_LEFTUP };
-            var ok = NativeWin32.SendInput(1, up, InputSize) == 1;
+            var ok = SendInputTracked(1, up) == 1;
             _injectedLeftButtonDown = false;
             return ok;
         }
@@ -167,7 +186,10 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
             dwFlags = NativeWin32.MOUSEEVENTF_WHEEL
         };
 
-        return NativeWin32.SendInput(1, inputs, InputSize) == 1;
+        lock (_gate)
+        {
+            return SendInputTracked(1, inputs) == 1;
+        }
     }
 
     public bool TryZoom(int zoomStepsDelta, ForegroundSnapshot approvedForeground)
@@ -190,7 +212,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
         lock (_gate)
         {
             _injectedHeldKeys.Add(NativeWin32.VK_CONTROL);
-            var sent = NativeWin32.SendInput(3, inputs, InputSize);
+            var sent = SendInputTracked(3, inputs);
             if (sent == 3)
             {
                 _injectedHeldKeys.Remove(NativeWin32.VK_CONTROL);
@@ -200,7 +222,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
             var up = new NativeWin32.INPUT[1];
             up[0].type = NativeWin32.INPUT_KEYBOARD;
             up[0].U.ki = new NativeWin32.KEYBDINPUT { wVk = NativeWin32.VK_CONTROL, dwFlags = NativeWin32.KEYEVENTF_KEYUP };
-            _ = NativeWin32.SendInput(1, up, InputSize);
+            _ = SendInputTracked(1, up);
             _injectedHeldKeys.Remove(NativeWin32.VK_CONTROL);
             return false;
         }
@@ -296,7 +318,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
         lock (_gate)
         {
             _injectedHeldKeys.Add(vk);
-            var sent = NativeWin32.SendInput(2, inputs, InputSize);
+            var sent = SendInputTracked(2, inputs);
             if (sent == 2)
             {
                 _injectedHeldKeys.Remove(vk);
@@ -312,7 +334,7 @@ public sealed class Win32ActionDispatcher : IActionDispatcher
                     wVk = vk,
                     dwFlags = NativeWin32.KEYEVENTF_EXTENDEDKEY | NativeWin32.KEYEVENTF_KEYUP
                 };
-                _ = NativeWin32.SendInput(1, release, InputSize);
+                _ = SendInputTracked(1, release);
             }
 
             _injectedHeldKeys.Remove(vk);

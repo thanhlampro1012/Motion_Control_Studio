@@ -156,6 +156,29 @@ public static partial class SettingsValidator
             errors.Add("Tỷ lệ cỡ chữ giao diện phải nằm trong khoảng [0.90, 1.35].");
         }
 
+        if (settings.PinchThreshold.HasValue &&
+            (!double.IsFinite(settings.PinchThreshold.Value) || settings.PinchThreshold.Value is < 0.14 or > 0.28))
+        {
+            errors.Add("Ngưỡng chụm Pinch phải nằm trong khoảng [0.14, 0.28].");
+        }
+
+        if (settings.SwipeDistanceThreshold.HasValue &&
+            (!double.IsFinite(settings.SwipeDistanceThreshold.Value) || settings.SwipeDistanceThreshold.Value is < 0.16 or > 0.34))
+        {
+            errors.Add("Ngưỡng quãng đường vuốt (Swipe) phải nằm trong khoảng [0.16, 0.34].");
+        }
+
+        if (settings.ScrollSpeedMultiplier.HasValue &&
+            (!double.IsFinite(settings.ScrollSpeedMultiplier.Value) || settings.ScrollSpeedMultiplier.Value is < 0.50 or > 2.00))
+        {
+            errors.Add("Hệ số tốc độ cuộn phải nằm trong khoảng [0.50, 2.00].");
+        }
+
+        if (settings.SpotlightRadiusDip.HasValue && settings.SpotlightRadiusDip.Value is < 80 or > 200)
+        {
+            errors.Add("Bán kính Đèn rọi Spotlight phải nằm trong khoảng [80, 200] DIP.");
+        }
+
         if (settings.DefaultProfileId != "safe")
         {
             errors.Add("Profile mặc định cho ứng dụng lạ bắt buộc phải là 'safe'.");

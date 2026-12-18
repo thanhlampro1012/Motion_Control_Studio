@@ -32,7 +32,7 @@
 | **Một phím tắt tổng duy nhất** | Mặc định **`Ctrl + Alt + M`** (đổi trực tiếp bằng nhấn phím). Nhấn để **BẬT** mọi cử chỉ theo đúng ứng dụng đang mở; nhấn lại để **TẮT NGAY LẬP TỨC** (`<100 ms`), dừng worker và nhả sạch webcam. |
 | **100% Offline & Riêng tư (`SYS-07`)** | Không gọi mạng, không cloud, không tài khoản, không lưu ảnh/video hay tiêu đề cửa sổ xuống ổ đĩa. Kiểm tra tĩnh CI xác nhận `0` thư viện mạng trong mã production và `0` socket TCP khi chạy. |
 | **Cực nhẹ khi nghỉ (`OFF`)** | Ở trạng thái tắt, ứng dụng nằm gọn tại khay hệ thống (`~45 MiB` Private RAM, `0%` CPU, `0` tiến trình worker chạy nền). |
-| **Khóa an toàn chống bấm nhầm** | Luôn đi qua **Xòe tay mở khóa (`Neutral ≥0.3s`)** / **Nắm tay khóa nhanh (`Fist ≥0.2s`)**, bảo vệ kép **`Dual-Target Click Guard`** (kiểm tra đồng thời cửa sổ nền trước & cửa sổ dưới con trỏ), tự động nhường quyền ngay khi bạn chạm chuột vật lý và tự khóa trên cửa sổ Admin (UAC), màn hình khóa hoặc game toàn màn hình chưa cấp phép. |
+| **Khóa an toàn chống bấm nhầm** | Luôn đi qua **Xòe tay mở khóa (`Neutral ≥0.3s`)** / **Nắm tay khóa nhanh (`Fist ≥0.2s`)**, bảo vệ kép **`Dual-Target Click Guard`** (kiểm tra đồng thời cửa sổ nền trước & cửa sổ dưới con trỏ), **`Keyboard Auto-Pause`** tự tạm nghỉ `1.5s` khi bạn gõ phím/chạm chuột thật (0 keylogger, dùng `Win32 GetLastInputInfo`) và tự khóa trên cửa sổ Admin (UAC), màn hình khóa hoặc game toàn màn hình chưa cấp phép. |
 
 ---
 
@@ -43,7 +43,7 @@
   - **Xem phim & Nghe nhạc từ xa trên Sofa** (VLC / PotPlayer / Windows Media Player / Spotify / Trình duyệt): Phát/Tạm dừng, Qua bài, Tăng/Giảm âm lượng Core Audio `±3%`.
   - **Đọc Web, PDF, Ebook & Chuột `1-Euro`** (Chrome / Edge / Firefox / Acrobat / Kindle): cuộn 2 ngón mượt, bộ lọc con trỏ thích ứng `1-Euro` đứng im không rung, `Precision Pinch Assist` chống trượt tâm khi Click, hỗ trợ **Click chuột phải**, **Nhấp đúp**, **Kéo-thả an toàn 8 giây** và **Phóng to/Thu nhỏ 2 bàn tay** (opt-in).
 - **Sân Thử Nhanh 15 Giây & Phòng Tập `Gesture Coach` (Dry-run):** Thử ngay bia ngắm hồng tâm, lật slide mini, cuộn trang và chỉnh nhạc kèm thanh tiến độ giữ `0–100%` hoàn toàn trong hộp cát (0 gửi lệnh OS).
-- **Thân thiện mọi môi trường & Khả tiếp cận:** Tự cân sáng phòng tối `CLAHE` trong RAM, vùng tay thấp chống mỏi vai, học tư thế cá nhân `Few-Shot`, chạy mượt cả trên thư mục tiếng Việt có dấu (nạp mô hình qua `model_asset_buffer` UTF-16 + kiểm định `SHA-256`), song ngữ **Tiếng Việt / English**, Dark/Light/System, phóng chữ `100%–125%`, HUD đa màn hình 3 cỡ, và xuất báo cáo chẩn đoán ẩn danh offline (`.txt`).
+- **Thân thiện mọi môi trường, Tinh chỉnh nâng cao & Khả tiếp cận:** Tự cân sáng phòng tối `CLAHE` trong RAM, vùng tay thấp chống mỏi vai, học tư thế cá nhân `Few-Shot`, 4 thanh trượt tùy chọn tinh chỉnh sâu (*Ngưỡng chụm Click*, *Quãng đường Vuốt*, *Tốc độ cuộn 2 ngón*, *Bán kính Spotlight*), chạy mượt cả trên thư mục tiếng Việt có dấu (nạp mô hình qua `model_asset_buffer` UTF-16 + kiểm định `SHA-256`), song ngữ **Tiếng Việt / English**, Dark/Light/System, phóng chữ `100%–125%`, HUD đa màn hình 3 cỡ, và xuất báo cáo chẩn đoán ẩn danh offline (`.txt`).
 - **Tiện ích mở rộng trình duyệt cục bộ tùy chọn (`browser-extension/`):** Điều khiển chính xác tab video hoặc Google Slides qua **Native Messaging Named Pipe cục bộ** (0 mở cổng mạng, có Popup sao chép nhanh Extension ID).
 
 ---
@@ -61,7 +61,7 @@ Tải từ trang **Releases** chính thức của kho này:
 
 1. Kiểm tra mã băm `SHA-256` khớp với tệp `SHA256SUMS.txt` đi kèm bản phát hành.
 2. Chạy bộ cài `.exe` hoặc giải nén bản ZIP vào bất kỳ thư mục nào (hỗ trợ đầy đủ đường dẫn tiếng Việt có dấu và khoảng trắng) và mở **`MotionControlStudio.exe`**.
-3. Xem hướng dẫn 1 trang tại [QUICKSTART_VI.md](QUICKSTART_VI.md), kịch bản trải nghiệm 10 phút tại [BETA_TEST_GUIDE_VI.md](BETA_TEST_GUIDE_VI.md), giới hạn thiết kế tại [KNOWN_ISSUES_VI.md](KNOWN_ISSUES_VI.md) và hướng dẫn phân phối SignPath/WinGet/Store tại [docs/DISTRIBUTION_GUIDE.md](docs/DISTRIBUTION_GUIDE.md).
+3. Xem hướng dẫn 1 trang tại [QUICKSTART_VI.md](QUICKSTART_VI.md), kịch bản trải nghiệm 10 phút tại [BETA_TEST_GUIDE_VI.md](BETA_TEST_GUIDE_VI.md), giới hạn thiết kế tại [KNOWN_ISSUES_VI.md](KNOWN_ISSUES_VI.md), hướng dẫn phân phối SignPath/WinGet/Store tại [docs/DISTRIBUTION_GUIDE.md](docs/DISTRIBUTION_GUIDE.md) và checklist việc tiếp theo của chủ dự án tại [OWNER_NEXT_STEPS_VI.md](OWNER_NEXT_STEPS_VI.md).
 
 > **Lưu ý về Windows SmartScreen:** Các bản miễn phí chưa gắn chứng chỉ ký số thương mại EV có thể hiện bảng bảo vệ SmartScreen khi mở lần đầu. Chỉ tải từ trang Releases chính thức và đối chiếu `SHA256SUMS.txt` — tuyệt đối không cần tắt Windows Defender hay chạy quyền Admin.
 
@@ -86,7 +86,7 @@ py -3.12 -m venv .venv
 # 2. Build Release với lockfile cố định (0 warnings, 0 errors)
 powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Configuration Release -Locked
 
-# 3. Chạy toàn bộ 53/53 bài kiểm thử tự động (Blueprint + .NET Unit/Integration + Python MediaPipe CPU)
+# 3. Chạy toàn bộ 55/55 bài kiểm thử tự động (Blueprint + .NET Unit/Integration + Python MediaPipe CPU)
 powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1 -Configuration Release
 
 # 4. Đóng gói Lite/Standalone ZIP kèm SBOM.json, LICENSE, SECURITY.md & SHA256SUMS.txt
@@ -100,8 +100,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\verify-release.ps1
 
 ## Trạng thái phát hành & Quy trình kiểm soát chất lượng (`M0–M6`)
 
-- **Kiểm thử tự động & Đóng gói sạch (`M0–M5`):** `53/53 PASS` (Blueprint contracts + `31` Core/Safety tests + `4` Real Subprocess/Unicode Integration tests + `18` Python Worker/MediaPipe CPU tests + cổng `verify-release.ps1`).
-- **Kiểm thử phần cứng thực tế & Beta (`M6`):** Phiên bản **`v1.0.0-rc.1`** là bản **Release Candidate / Pre-Release** sẵn sàng trải nghiệm thực tế và tiếp nhận đánh giá độc lập + kiểm thử webcam vật lý (`planning/ACCEPTANCE_CHECKLIST.md`, `planning/BETA_TEMPLATE.csv`) trước khi đóng dấu chính thức `v1.0.0`.
+- **Kiểm thử tự động & Đóng gói sạch (`M0–M5`):** `55/55 PASS` (Blueprint contracts + `33` Core/Safety tests + `4` Real Subprocess/Unicode Integration tests + `18` Python Worker/MediaPipe CPU tests + cổng `verify-release.ps1`).
+- **Kiểm thử phần cứng thực tế & Beta (`M6`):** Phiên bản **`v1.0.0-rc.2`** là bản **Release Candidate / Pre-Release** sẵn sàng trải nghiệm thực tế và tiếp nhận đánh giá độc lập + kiểm thử webcam vật lý (`planning/ACCEPTANCE_CHECKLIST.md`, `planning/BETA_TEMPLATE.csv`, [OWNER_NEXT_STEPS_VI.md](OWNER_NEXT_STEPS_VI.md)) trước khi đóng dấu chính thức `v1.0.0`.
 - **Quy trình cộng tác 3 agent ngang quyền & Tài liệu hợp đồng:** Xem [AGENTS.md](AGENTS.md), [GEMINI.md](GEMINI.md), [codex.md](codex.md), [CLAUDE.md](CLAUDE.md), [docs/10_AGENT_COLLABORATION.md](docs/10_AGENT_COLLABORATION.md), [docs/11_QUALITY_GATES.md](docs/11_QUALITY_GATES.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) và [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Kiểm tra tính nhất quán bộ tài liệu đặc tả bằng `python tools/validate_blueprint.py`.
 

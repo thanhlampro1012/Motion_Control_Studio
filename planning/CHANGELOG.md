@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.0-rc.2 — 2026-12-18 (Power-User Tuning, Zero-Hook Keyboard Auto-Pause & Final CI Polish)
+- Triển khai **`Keyboard Auto-Pause`** không hook (`ADR-005`): dùng `Win32 GetLastInputInfo()` kết hợp bộ lọc dội ngược `±90 ms` từ `Win32ActionDispatcher.LastSelfInjectedTickMs` (0 `SetWindowsHookEx`, 0 keylogger), tự động tạm nghỉ cử chỉ `1.5s` và nhả sạch mọi input đang giữ ngay khi người dùng gõ bàn phím/chạm chuột vật lý (bật mặc định, tắt được ở Tab *Thiết bị & Chất lượng*).
+- Bổ sung **4 thanh trượt tinh chỉnh nâng cao ngưỡng cử chỉ** trong hộp thu gọn `Expander` (Tab *Thiết bị & Chất lượng*, tương thích ngược `schemaVersion: 1` với `SettingsValidator` kiểm tra biên chặt): `PinchThreshold` (`0.14..0.28`), `SwipeDistanceThreshold` (`0.16..0.34`), `ScrollSpeedMultiplier` (`0.50..2.00×`) và `SpotlightRadiusDip` (`80..200 px` nối trực tiếp vào `LaserPointerOverlayWindow`) kèm nút *Khôi phục 4 ngưỡng chuẩn*.
+- Hoàn thiện UI/CI cuối cùng: rút gọn nhãn `PresetCatalogCombo` + thêm `ToolTip` chi tiết và nới rộng `PresentationPointerModeCombo` chống cắt chữ ở `1366×768`; nâng `.github/workflows/release-package.yml` lên `actions/upload-artifact@v6` (Node.js 24 native, 0 cảnh báo deprecation); lập [OWNER_NEXT_STEPS_VI.md](../OWNER_NEXT_STEPS_VI.md) và đặc tả lộ trình `v2.0` Native C++20/ONNX worker trong [docs/adr/005_V1_1_TUNING_AUTOPAUSE_AND_V2_NATIVE_ROADMAP.md](../docs/adr/005_V1_1_TUNING_AUTOPAUSE_AND_V2_NATIVE_ROADMAP.md).
+- Tăng lên **`55/55` bài kiểm thử tự động PASS** (`33/33` Core tests gồm `Keyboard Auto-Pause` + 4 ngưỡng tinh chỉnh, `4/4` Integration, `18/18` Python Worker).
+
 ## v1.0.0-rc.1 — 2026-12-18 (Pre-Release Candidate — Ready for Independent Review & Hardware/Beta QA)
 - Khởi tạo solution `.NET 10 LTS` 5 tầng (`MotionControl.Core`, `MotionControl.Storage`, `MotionControl.WorkerHost`, `MotionControl.Windows`, `MotionControl.App`) không phụ thuộc NuGet bên thứ ba ở production host, ghim `global.json` (`10.0.405`) và `packages.lock.json` (`win-x64`).
 - Triển khai Python 3.12 CPU worker (`mediapipe==1.4.0`, `hand_landmarker.task` float16 Apache-2.0 kèm kiểm định SHA-256 trong `worker/models/manifest.json`), `latest-frame slot = 1`, adaptive FPS hysteresis, parent-death watchdog và giao thức stdio JSONL v1 (`≤16 KiB/dòng`) kèm `ping`/`pong` monotonic freshness.

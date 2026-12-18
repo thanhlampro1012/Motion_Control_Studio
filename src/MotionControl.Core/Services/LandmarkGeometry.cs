@@ -40,7 +40,8 @@ public static class LandmarkGeometry
         string? detectedHandedness,
         string preferredHand,
         out HandFeatures features,
-        out string? qualityRejectReasonVi)
+        out string? qualityRejectReasonVi,
+        double pinchThreshold = 0.20)
     {
         features = default!;
 
@@ -111,6 +112,7 @@ public static class LandmarkGeometry
         var thumbFolded = thumbToIndexMcp < 0.34 || thumbToMiddleMcp < 0.38;
 
         var pinchRatio = Dist(xs[4], ys[4], xs[8], ys[8]) / palmSpan;
+        var clampedPinch = Math.Clamp(pinchThreshold, 0.14, 0.28);
         var wristToIndexPip = Dist(xs[0], ys[0], xs[6], ys[6]);
         var wristToIndexTip = Dist(xs[0], ys[0], xs[8], ys[8]);
         var indexCurledIntoPalm = indexFold && wristToIndexTip <= wristToIndexPip + (0.04 * palmSpan);
@@ -131,11 +133,11 @@ public static class LandmarkGeometry
                 pose = DetectedPose.InvalidOrAmbiguous;
             }
         }
-        else if (!indexCurledIntoPalm && middleFold && ringFold && pinkyFold && pinchRatio < 0.20)
+        else if (!indexCurledIntoPalm && middleFold && ringFold && pinkyFold && pinchRatio < clampedPinch)
         {
             pose = DetectedPose.Pinch;
         }
-        else if (indexExt && middleFold && ringFold && pinkyFold && pinchRatio >= 0.22)
+        else if (indexExt && middleFold && ringFold && pinkyFold && pinchRatio >= clampedPinch + 0.02)
         {
             pose = DetectedPose.Point;
         }

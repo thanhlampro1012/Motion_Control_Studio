@@ -73,4 +73,5 @@ public sealed record LaserOverlayUpdate(
     ScreenPoint Position,
     bool IsSpotlightMode = false,
     double RemainingDragRatio = 0.0,
-    bool IsClickRipple = false);
+    bool IsClickRipple = false,
+    double SpotlightRadiusDip = 118.0);

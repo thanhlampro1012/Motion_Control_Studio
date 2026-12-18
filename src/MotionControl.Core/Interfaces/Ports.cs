@@ -43,10 +43,14 @@ public interface IForegroundContext
     ScreenRect GetMonitorWorkArea(string? monitorId);
     ScreenPoint GetPhysicalCursorPosition();
     bool IsWindowUnderCursorMatchingForeground(ForegroundSnapshot expectedForeground, ScreenPoint cursorPoint);
+    /// <summary>Zero-hook OS last user input tick (Win32 GetLastInputInfo); never reads key codes.</summary>
+    uint? GetLastUserInputTickMs() => null;
 }
 
 public interface IActionDispatcher
 {
+    /// <summary>OS tick recorded right after this dispatcher injected input, used to ignore self-echoes in Keyboard Auto-Pause.</summary>
+    uint? LastSelfInjectedTickMs => null;
     bool TryMoveCursor(ScreenPoint target);
     bool TryLeftClick(ForegroundSnapshot approvedForeground, ScreenPoint expectedCursor);
     bool TryRightClick(ForegroundSnapshot approvedForeground, ScreenPoint expectedCursor) => false;

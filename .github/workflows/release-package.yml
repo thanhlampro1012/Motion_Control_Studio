@@ -51,7 +51,7 @@ jobs:
           }
 
       - name: Upload verified release ZIPs, Installer .exe, Extension ZIP, SBOM & SHA-256 sums (7-day retention)
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: motion-control-studio-win-x64-release
           retention-days: 7

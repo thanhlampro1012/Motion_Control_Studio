@@ -104,7 +104,17 @@ public partial class MainWindow : Window
         HotkeyKeyCombo.ItemsSource = keys;
 
         var presets = BuiltInProfileCatalog.GetAllPresets();
-        PresetCatalogCombo.ItemsSource = presets.Select(p => new ComboBoxItem { Tag = p.Id, Content = p.NameVi }).ToList();
+        PresetCatalogCombo.ItemsSource = presets.Select(p =>
+        {
+            var parenIdx = p.NameVi.IndexOf('(');
+            var shortName = parenIdx > 0 ? p.NameVi[..parenIdx].Trim() : p.NameVi;
+            return new ComboBoxItem
+            {
+                Tag = p.Id,
+                Content = shortName,
+                ToolTip = $"{p.NameVi}\n{p.SummaryVi}"
+            };
+        }).ToList();
         PresetCatalogCombo.SelectedIndex = 0;
         PopulateRunningAppsCombo();
 
@@ -153,6 +163,12 @@ public partial class MainWindow : Window
             PinchAssistCheck.IsChecked = s.PrecisionPinchAssist ?? true;
             LowLightBoostCheck.IsChecked = s.EnableLowLightBoost ?? true;
             TwoHandGlobalCheck.IsChecked = s.EnableTwoHandGestures == true;
+            KeyboardAutoPauseCheck.IsChecked = s.KeyboardAutoPauseEnabled ?? true;
+            PinchThresholdSlider.Value = Math.Clamp(s.PinchThreshold ?? 0.20, 0.14, 0.28);
+            SwipeThresholdSlider.Value = Math.Clamp(s.SwipeDistanceThreshold ?? 0.22, 0.16, 0.34);
+            ScrollSpeedSlider.Value = Math.Clamp(s.ScrollSpeedMultiplier ?? 1.00, 0.50, 2.00);
+            SpotlightRadiusSlider.Value = Math.Clamp(s.SpotlightRadiusDip ?? 118.0, 80.0, 200.0);
+            UpdateTuningSliderLabels();
             BrowserBridgeEnableCheck.IsChecked = s.EnableBrowserExtensionBridge == true;
 
             SelectComboByTag(ThemeCombo, s.Theme);
@@ -813,6 +829,33 @@ public partial class MainWindow : Window
         }
     }
 
+    private void TuningSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        UpdateTuningSliderLabels();
+    }
+
+    private void UpdateTuningSliderLabels()
+    {
+        if (PinchThresholdLabel is not null)
+            PinchThresholdLabel.Text = $"Ngưỡng chụm ngón Click ({PinchThresholdSlider.Value:F2} — nhỏ hơn = khó click nhầm hơn):";
+        if (SwipeThresholdLabel is not null)
+            SwipeThresholdLabel.Text = $"Quãng đường Vuốt chuyển Slide/Nhạc ({SwipeThresholdSlider.Value:F2} — lớn hơn = chống vuốt nhầm):";
+        if (ScrollSpeedLabel is not null)
+            ScrollSpeedLabel.Text = $"Tốc độ cuộn trang 2 ngón ({ScrollSpeedSlider.Value:F2}×):";
+        if (SpotlightRadiusLabel is not null)
+            SpotlightRadiusLabel.Text = $"Bán kính đèn rọi Spotlight thuyết trình ({Math.Round(SpotlightRadiusSlider.Value):F0} px):";
+    }
+
+    private void ResetTuningDefaultsBtn_Click(object sender, RoutedEventArgs e)
+    {
+        PinchThresholdSlider.Value = 0.20;
+        SwipeThresholdSlider.Value = 0.22;
+        ScrollSpeedSlider.Value = 1.00;
+        SpotlightRadiusSlider.Value = 118.0;
+        UpdateTuningSliderLabels();
+        ShowBanner("Đã khôi phục 4 ngưỡng cử chỉ về mặc định. Nhấn 'Lưu cấu hình thiết bị' để áp dụng.");
+    }
+
     private async void SaveDeviceSettingsBtn_Click(object sender, RoutedEventArgs e)
     {
         var updated = _app.CurrentSettings.Clone();
@@ -836,6 +879,16 @@ public partial class MainWindow : Window
         updated.PrecisionPinchAssist = PinchAssistCheck.IsChecked == true;
         updated.EnableLowLightBoost = LowLightBoostCheck.IsChecked == true;
         updated.EnableTwoHandGestures = TwoHandGlobalCheck.IsChecked == true ? true : null;
+        updated.KeyboardAutoPauseEnabled = KeyboardAutoPauseCheck.IsChecked == true;
+
+        var pinch = Math.Round(PinchThresholdSlider.Value, 2);
+        var swipe = Math.Round(SwipeThresholdSlider.Value, 2);
+        var scroll = Math.Round(ScrollSpeedSlider.Value, 2);
+        var spotlight = (int)Math.Round(SpotlightRadiusSlider.Value);
+        updated.PinchThreshold = Math.Abs(pinch - 0.20) < 0.001 ? null : pinch;
+        updated.SwipeDistanceThreshold = Math.Abs(swipe - 0.22) < 0.001 ? null : swipe;
+        updated.ScrollSpeedMultiplier = Math.Abs(scroll - 1.00) < 0.001 ? null : scroll;
+        updated.SpotlightRadiusDip = spotlight == 118 ? null : spotlight;
 
         if (MonitorCombo.SelectedIndex <= 0)
         {

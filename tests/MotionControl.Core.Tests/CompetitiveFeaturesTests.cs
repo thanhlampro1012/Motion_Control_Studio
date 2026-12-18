@@ -605,6 +605,275 @@ public sealed class CompetitiveFeaturesTests : IDisposable
         await relayTask;
     }
 
+    [Fact]
+    public async Task KeyboardAutoPause_PausesOnExternalPhysicalInput_IgnoresSelfEcho_AndRespectsDisableFlag()
+    {
+        var clock = new ControllableClock(10_000.0);
+        var workerFactory = new ControllableWorkerFactory(clock);
+        var fg = new ControllableFg("chrome.exe") { CurrentInputTick = 5000u };
+        var dispatcher = new ControllableDispatcher();
+        var settings = new AppSettings { KeyboardAutoPauseEnabled = true };
+        var profiles = new ProfilesDocument();
+        profiles.Profiles.First(p => p.Id == "browser").Enabled = true;
+
+        await using var ctrl = new MasterController(
+            clock,
+            workerFactory,
+            fg,
+            dispatcher,
+            settings,
+            profiles);
+
+        await ctrl.StartTrackingAsync();
+
+        long seq = 1;
+        void SendFrame(IReadOnlyList<LandmarkPoint3D> pts, double advanceMs = 60.0)
+        {
+            clock.Advance(advanceMs);
+            var t = clock.MonotonicMs();
+            var w = workerFactory.LastWorker!;
+            w.EmitResult(new WorkerResultEvent(w.SessionId, seq++, t - 10.0, 10.0, "right", pts, 0.95, t));
+        }
+
+        // Prime neutral open palm
+        var neutral = SyntheticGestureLibrary.CreateNeutralOpenPalm();
+        for (var i = 0; i < 7; i++) SendFrame(neutral, 60.0);
+
+        // 1) Self-injected SendInput echo within ±90ms MUST NOT trigger pause
+        dispatcher.LastSelfInjectedTickMs = 5200u;
+        fg.CurrentInputTick = 5240u; // 40ms after self-inject -> echo!
+        var scroll1 = SyntheticGestureLibrary.CreateTwoFingers(0.50, 0.55);
+        var scroll2 = SyntheticGestureLibrary.CreateTwoFingers(0.50, 0.45);
+        SendFrame(scroll1, 60.0);
+        SendFrame(scroll2, 220.0);
+        Assert.NotEmpty(dispatcher.ScrollDeltas);
+        var scrollsBeforePhysicalKey = dispatcher.ScrollDeltas.Count;
+
+        // 2) Genuine external physical keyboard tap (>90ms away from self-inject) MUST trigger 1.5s pause & release inputs
+        var releaseCountBefore = dispatcher.ReleaseCalls;
+        fg.CurrentInputTick = 6500u; // 1300ms away -> physical user typing!
+        SendFrame(scroll1, 60.0);
+        Assert.True(dispatcher.ReleaseCalls > releaseCountBefore);
+        SendFrame(scroll2, 220.0);
+        Assert.Equal(scrollsBeforePhysicalKey, dispatcher.ScrollDeltas.Count);
+
+        // 3) Also verify when LastSelfInjectedTickMs is null (no prior injection), physical typing STILL pauses
+        dispatcher.LastSelfInjectedTickMs = null;
+        fg.CurrentInputTick = 9000u;
+        var releaseBeforeNullSelf = dispatcher.ReleaseCalls;
+        SendFrame(neutral, 60.0);
+        Assert.True(dispatcher.ReleaseCalls > releaseBeforeNullSelf);
+
+        // 4) Disabling KeyboardAutoPauseEnabled allows gestures uninterrupted even when external tick changes
+        var disabledSettings = settings.Clone();
+        disabledSettings.KeyboardAutoPauseEnabled = false;
+        await ctrl.StopAsync();
+        ctrl.UpdateConfigurationWhenOff(disabledSettings, profiles);
+        await ctrl.StartTrackingAsync();
+        seq = 1;
+        clock.Advance(1700.0);
+        for (var i = 0; i < 7; i++) SendFrame(neutral, 60.0);
+
+        fg.CurrentInputTick = 12_500u;
+        SendFrame(scroll1, 60.0);
+        SendFrame(scroll2, 240.0);
+        Assert.True(dispatcher.ScrollDeltas.Count > scrollsBeforePhysicalKey);
+    }
+
+    [Fact]
+    public async Task AdvancedGestureTuning_ValidatesBounds_AndAppliesPinchSwipeScrollSpotlightThresholds()
+    {
+        // 1) Strict bounds validation
+        var valid = new AppSettings
+        {
+            PinchThreshold = 0.16,
+            SwipeDistanceThreshold = 0.30,
+            ScrollSpeedMultiplier = 1.50,
+            SpotlightRadiusDip = 160
+        };
+        Assert.True(SettingsValidator.ValidateSettings(valid).IsValid);
+
+        var badPinch = valid.Clone();
+        badPinch.PinchThreshold = 0.05;
+        Assert.False(SettingsValidator.ValidateSettings(badPinch).IsValid);
+
+        var badSwipe = valid.Clone();
+        badSwipe.SwipeDistanceThreshold = 0.50;
+        Assert.False(SettingsValidator.ValidateSettings(badSwipe).IsValid);
+
+        var badScroll = valid.Clone();
+        badScroll.ScrollSpeedMultiplier = 3.5;
+        Assert.False(SettingsValidator.ValidateSettings(badScroll).IsValid);
+
+        var badSpotlight = valid.Clone();
+        badSpotlight.SpotlightRadiusDip = 30;
+        Assert.False(SettingsValidator.ValidateSettings(badSpotlight).IsValid);
+
+        // 2) PinchThreshold affects geometry classification cleanly
+        var pointPts = SyntheticGestureLibrary.CreatePoint(0.50, 0.45).ToArray();
+        // Set thumb tip ~0.23 * palmSpan away from index tip: pinched under loose 0.27, NOT pinched under tight 0.16
+        Assert.True(LandmarkGeometry.TryExtractFeatures(pointPts, mirrorX: true, "right", "right", out var baseFeat, out _));
+        var dist = baseFeat.PalmSpan * 0.23;
+        pointPts[4] = new LandmarkPoint3D(pointPts[8].X + dist, pointPts[8].Y, pointPts[8].Z);
+        Assert.True(LandmarkGeometry.TryExtractFeatures(pointPts, mirrorX: true, "right", "right", out var tightFeat, out _, pinchThreshold: 0.16));
+        Assert.True(LandmarkGeometry.TryExtractFeatures(pointPts, mirrorX: true, "right", "right", out var looseFeat, out _, pinchThreshold: 0.27));
+        Assert.NotEqual(DetectedPose.Pinch, tightFeat.Pose);
+        Assert.Equal(DetectedPose.Pinch, looseFeat.Pose);
+
+        // 3) Custom SwipeDistanceThreshold requires wider travel when set higher (0.32 vs 0.18)
+        var presDoc = new ProfilesDocument();
+        BuiltInProfileCatalog.UpsertPreset(presDoc, "presentation", enableImmediately: true);
+        var pres = presDoc.Profiles.First(p => p.Id == "presentation");
+
+        bool RunSwipeTravel(double swipeThreshold, double travelDx)
+        {
+            var fsm = new GestureFsm();
+            var s = new AppSettings { SwipeDistanceThreshold = swipeThreshold };
+            var n = SyntheticGestureLibrary.CreateNeutralOpenPalm(0.45, 0.55);
+            for (double t = 0; t <= 350; t += 50) fsm.Step(n, "right", t, s, pres);
+            for (var step = 1; step <= 4; step++)
+            {
+                var x = 0.45 + travelDx * (step / 4.0);
+                var d = fsm.Step(SyntheticGestureLibrary.CreateNeutralOpenPalm(x, 0.55), "right", 350 + step * 55, s, pres);
+                if (d.Action is ActionType.SlideNext or ActionType.SlidePrevious)
+                    return true;
+            }
+            return false;
+        }
+        Assert.True(RunSwipeTravel(swipeThreshold: 0.18, travelDx: 0.16));
+        Assert.False(RunSwipeTravel(swipeThreshold: 0.32, travelDx: 0.16));
+
+        // 4) ScrollSpeedMultiplier scales wheel delta & SpotlightRadiusDip flows into LaserOverlayUpdate
+        var clock = new ControllableClock(20_000.0);
+        var workerFactory = new ControllableWorkerFactory(clock);
+        var fg = new ControllableFg("chrome.exe");
+        var dispatcher = new ControllableDispatcher();
+        var tuneSettings = new AppSettings
+        {
+            KeyboardAutoPauseEnabled = false,
+            ScrollSpeedMultiplier = 2.0,
+            SpotlightRadiusDip = 168
+        };
+        var tuneProfiles = new ProfilesDocument();
+        tuneProfiles.Profiles.First(p => p.Id == "browser").Enabled = true;
+        BuiltInProfileCatalog.UpsertPreset(tuneProfiles, "presentation", enableImmediately: true);
+        tuneProfiles.Profiles.First(p => p.Id == "presentation").PresentationPointerMode = "spotlight";
+
+        LaserOverlayUpdate? lastOverlay = null;
+        await using var ctrl = new MasterController(
+            clock,
+            workerFactory,
+            fg,
+            dispatcher,
+            tuneSettings,
+            tuneProfiles);
+        ctrl.LaserOverlayUpdated += u => { if (u.IsVisible) lastOverlay = u; };
+
+        await ctrl.StartTrackingAsync();
+        long seq = 1;
+        void Emit(IReadOnlyList<LandmarkPoint3D> pts, double dt = 60.0)
+        {
+            clock.Advance(dt);
+            var t = clock.MonotonicMs();
+            var w = workerFactory.LastWorker!;
+            w.EmitResult(new WorkerResultEvent(w.SessionId, seq++, t - 10.0, 10.0, "right", pts, 0.95, t));
+        }
+
+        var palm = SyntheticGestureLibrary.CreateNeutralOpenPalm();
+        for (var i = 0; i < 7; i++) Emit(palm, 60.0);
+        Emit(SyntheticGestureLibrary.CreateTwoFingers(0.50, 0.55), 60.0);
+        Emit(SyntheticGestureLibrary.CreateTwoFingers(0.50, 0.45), 220.0);
+        Assert.Contains(dispatcher.ScrollDeltas, d => Math.Abs(d) == 240);
+
+        // Switch foreground to PowerPoint -> spotlight overlay must carry custom radius 168.0
+        fg.ProcessName = "powerpnt.exe";
+        fg.WindowHandle = 999;
+        for (var i = 0; i < 7; i++) Emit(palm, 60.0);
+        for (var i = 0; i < 4; i++) Emit(SyntheticGestureLibrary.CreatePoint(0.55, 0.45), 60.0);
+        Assert.NotNull(lastOverlay);
+        Assert.True(lastOverlay!.IsSpotlightMode);
+        Assert.Equal(168.0, lastOverlay.SpotlightRadiusDip, precision: 1);
+    }
+
+    private sealed class ControllableClock(double startMs) : IClock
+    {
+        private double _now = startMs;
+        public double MonotonicMs() => _now;
+        public DateTimeOffset UtcNow => DateTimeOffset.UtcNow;
+        public void Advance(double ms) => _now += ms;
+        public Task DelayAsync(TimeSpan delay, CancellationToken cancellationToken = default) =>
+            Task.Delay(TimeSpan.FromMilliseconds(Math.Min(Math.Max(delay.TotalMilliseconds, 1.0), 50.0)), cancellationToken);
+    }
+
+    private sealed class ControllableWorkerFactory(ControllableClock clock) : IWorkerSessionFactory
+    {
+        public ControllableWorker? LastWorker { get; private set; }
+        public IWorkerSession CreateSession(string sessionId)
+        {
+            LastWorker = new ControllableWorker(sessionId, clock);
+            return LastWorker;
+        }
+    }
+
+    private sealed class ControllableWorker(string sessionId, ControllableClock clock) : IWorkerSession
+    {
+        private bool _running;
+        public string SessionId => sessionId;
+        public bool IsRunning => _running;
+        public event Action<WorkerReadyEvent>? ReadyReceived;
+        public event Action<WorkerResultEvent>? ResultReceived;
+        public event Action<WorkerHeartbeatEvent>? HeartbeatReceived { add { } remove { } }
+        public event Action<WorkerPongEvent>? PongReceived;
+        public event Action<WorkerErrorEvent>? ErrorReceived { add { } remove { } }
+        public event Action<WorkerStoppedEvent>? StoppedReceived { add { } remove { } }
+        public event Action<int>? ProcessExited { add { } remove { } }
+
+        public Task StartProcessAsync(CameraSettings camera, string preferredHand, CancellationToken cancellationToken, bool twoHands = false, bool lowLightBoost = true)
+        {
+            _running = true;
+            ReadyReceived?.Invoke(new WorkerReadyEvent(sessionId, 640, 480, 15, clock.MonotonicMs()));
+            return Task.CompletedTask;
+        }
+
+        public Task SendPingAsync(long pingId, double hostSendMs, CancellationToken cancellationToken)
+        {
+            var now = clock.MonotonicMs();
+            PongReceived?.Invoke(new WorkerPongEvent(sessionId, pingId, now, now + 0.2, hostSendMs, now + 0.5));
+            return Task.CompletedTask;
+        }
+        public Task StopProcessAsync(TimeSpan gracefulTimeout, TimeSpan forceKillTimeout) { _running = false; return Task.CompletedTask; }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        public void EmitResult(WorkerResultEvent ev) => ResultReceived?.Invoke(ev);
+    }
+
+    private sealed class ControllableFg(string processName) : IForegroundContext
+    {
+        public nint WindowHandle { get; set; } = 101;
+        public string ProcessName { get; set; } = processName;
+        public uint? CurrentInputTick { get; set; }
+        public ForegroundSnapshot GetCurrentForeground() => new(WindowHandle, 100, ProcessName, null, false, false, false, false);
+        public ScreenRect GetMonitorWorkArea(string? monitorId) => new(0, 0, 1920, 1080);
+        public ScreenPoint GetPhysicalCursorPosition() => new(100, 100);
+        public bool IsWindowUnderCursorMatchingForeground(ForegroundSnapshot expectedForeground, ScreenPoint cursorPoint) => true;
+        public uint? GetLastUserInputTickMs() => CurrentInputTick;
+    }
+
+    private sealed class ControllableDispatcher : IActionDispatcher
+    {
+        public uint? LastSelfInjectedTickMs { get; set; }
+        public List<int> ScrollDeltas { get; } = [];
+        public int ReleaseCalls { get; private set; }
+        public bool TryMoveCursor(ScreenPoint target) => true;
+        public bool TryLeftClick(ForegroundSnapshot approvedForeground, ScreenPoint expectedCursor) => true;
+        public bool TryBeginTimedDrag(ForegroundSnapshot approvedForeground, ScreenPoint expectedCursor) => true;
+        public bool TryEndTimedDrag() => true;
+        public bool TryScroll(int wheelDelta, ForegroundSnapshot approvedForeground) { ScrollDeltas.Add(wheelDelta); return true; }
+        public bool TryZoom(int zoomStepsDelta, ForegroundSnapshot approvedForeground) => true;
+        public bool TryMediaOrSlideAction(ActionType action, ForegroundSnapshot approvedForeground) => true;
+        public bool TryAdjustVolume(int deltaPercent) => true;
+        public void ReleaseAllInjectedInputs() => ReleaseCalls++;
+    }
+
     private sealed class StubEmergencyWorkerFactory(Action onStop) : IWorkerSessionFactory
     {
         public IWorkerSession CreateSession(string sessionId) => new StubEmergencyWorker(sessionId, onStop);

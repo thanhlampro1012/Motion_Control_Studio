@@ -9,7 +9,7 @@
     <Authors>Motion Control Studio Contributors</Authors>
     <Product>Motion Control Studio</Product>
     <Copyright>Copyright (c) 2026 Motion Control Studio Contributors</Copyright>
-    <Version>1.0.0-rc.1</Version>
+    <Version>1.0.0-rc.2</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>1.0.0.0</FileVersion>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

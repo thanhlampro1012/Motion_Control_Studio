@@ -43,6 +43,7 @@ public sealed class GestureFsm
     public const double ScrollStepIntervalMs = 200.0; // max 5 steps/s
     public const double PointerMinIntervalMs = 50.0;  // max 20 updates/s
     public const double PhysicalMousePauseMs = 500.0;
+    public const double KeyboardAutoPauseMs = 1500.0;
     public const double TimedDragHoldEntryMs = 420.0;
     public const double MaxSafeDragDurationMs = 8000.0;
     public const double CustomPoseHoldMs = 400.0;
@@ -67,6 +68,7 @@ public sealed class GestureFsm
     private double _lastScrollStepMs = -1000.0;
     private double _lastPointerEmitMs = -1000.0;
     private double _physicalOverrideUntilMs = -1.0;
+    private string _physicalOverrideReasonVi = "Nhường quyền cho chuột vật lý; xòe bàn tay (neutral) để kích hoạt lại.";
 
     private DetectedPose _currentPose = DetectedPose.InvalidOrAmbiguous;
     private double _poseStartMs;
@@ -120,10 +122,15 @@ public sealed class GestureFsm
         }
     }
 
-    public void NotifyPhysicalMouseOverride(double nowMs)
+    public void NotifyPhysicalMouseOverride(double nowMs) =>
+        NotifyPhysicalInputOverride(nowMs, PhysicalMousePauseMs, "Nhường quyền cho chuột vật lý; xòe bàn tay (neutral) để kích hoạt lại.");
+
+    public void NotifyPhysicalInputOverride(double nowMs, double pauseMs, string? reasonVi = null)
     {
-        Reset("physical-mouse-override");
-        _physicalOverrideUntilMs = nowMs + PhysicalMousePauseMs;
+        Reset("physical-input-override");
+        _physicalOverrideUntilMs = Math.Max(_physicalOverrideUntilMs, nowMs + Math.Clamp(pauseMs, 250.0, 5000.0));
+        if (!string.IsNullOrWhiteSpace(reasonVi))
+            _physicalOverrideReasonVi = reasonVi;
     }
 
     public GestureFsmDecision EvaluateNoFrameTimeout(double nowMs)
@@ -159,7 +166,7 @@ public sealed class GestureFsm
                 CoachFeedbackState.Ready,
                 false,
                 GestureId.None,
-                "Nhường quyền cho chuột vật lý; xòe bàn tay (neutral) để kích hoạt lại.");
+                _physicalOverrideReasonVi);
         }
 
         if (points is null || points.Count == 0)
@@ -182,13 +189,18 @@ public sealed class GestureFsm
             return GestureFsmDecision.None(CoachFeedbackState.Blocked, _isArmed, GestureId.None, "Không thấy bàn tay trong khung hình.");
         }
 
+        var pinchThreshold = Math.Clamp(settings.PinchThreshold ?? 0.20, 0.14, 0.28);
+        var pinchReleaseThreshold = Math.Clamp(pinchThreshold + 0.10, 0.24, 0.38);
+        var swipeDistanceThreshold = Math.Clamp(settings.SwipeDistanceThreshold ?? 0.22, 0.16, 0.34);
+
         if (!LandmarkGeometry.TryExtractFeatures(
                 points,
                 settings.Mirror,
                 detectedHandedness,
                 settings.PreferredHand,
                 out var feat,
-                out var rejectReason))
+                out var rejectReason,
+                pinchThreshold))
         {
             if (_isTimedDragActive)
             {
@@ -239,11 +251,11 @@ public sealed class GestureFsm
         {
             if ((nowMs - _timedDragStartedAtMs) >= MaxSafeDragDurationMs ||
                 feat.Pose == DetectedPose.Fist ||
-                feat.PinchRatio > 0.28)
+                feat.PinchRatio > (pinchThreshold + 0.08))
             {
                 _isTimedDragActive = false;
                 _dragCandidateStartMs = -1.0;
-                _pinchLatchReleased = feat.PinchRatio > 0.28;
+                _pinchLatchReleased = feat.PinchRatio > (pinchThreshold + 0.08);
                 _lastClickMs = nowMs;
                 return new GestureFsmDecision(
                     ActionType.SafeDragEnd,
@@ -307,7 +319,7 @@ public sealed class GestureFsm
             }
         }
 
-        if (feat.PinchRatio > 0.30)
+        if (feat.PinchRatio > pinchReleaseThreshold)
         {
             _pinchLatchReleased = true;
         }
@@ -390,7 +402,7 @@ public sealed class GestureFsm
             // Even while in open-palm pose, check if user is performing a clean horizontal swipe after already armed!
             if (_isArmed && !_requiresNeutralRearm && _swipeEligibleAfterNeutral && nowMs >= _cooldownUntilMs)
             {
-                var swipeDecision = TryEvaluateSwipe(smoothPalmX, smoothPalmY, roiWidth, roiHeight, nowMs, activeProfile);
+                var swipeDecision = TryEvaluateSwipe(smoothPalmX, smoothPalmY, roiWidth, roiHeight, nowMs, activeProfile, swipeDistanceThreshold);
                 if (swipeDecision is not null)
                 {
                     return swipeDecision;
@@ -419,7 +431,7 @@ public sealed class GestureFsm
         if (!_requiresNeutralRearm && _swipeEligibleAfterNeutral && nowMs >= _cooldownUntilMs &&
             feat.Pose is not DetectedPose.Point and not DetectedPose.Pinch and not DetectedPose.TwoFingers)
         {
-            var swipeDecision = TryEvaluateSwipe(smoothPalmX, smoothPalmY, roiWidth, roiHeight, nowMs, activeProfile);
+            var swipeDecision = TryEvaluateSwipe(smoothPalmX, smoothPalmY, roiWidth, roiHeight, nowMs, activeProfile, swipeDistanceThreshold);
             if (swipeDecision is not null)
             {
                 return swipeDecision;
@@ -741,7 +753,8 @@ public sealed class GestureFsm
         double roiWidth,
         double roiHeight,
         double nowMs,
-        AppProfile activeProfile)
+        AppProfile activeProfile,
+        double swipeDistanceThreshold = 0.22)
     {
         if (_swipeStartMs < 0)
         {
@@ -763,7 +776,7 @@ public sealed class GestureFsm
         var dxNorm = (smoothPalmX - _swipeStartRoiX) / roiWidth;
         var dyNorm = (smoothPalmY - _swipeStartRoiY) / roiHeight;
 
-        if (Math.Abs(dxNorm) <= 0.22)
+        if (Math.Abs(dxNorm) <= swipeDistanceThreshold)
         {
             return null;
         }
