@@ -8,6 +8,10 @@ Below are the third-party runtimes, libraries, and model weights bundled or refe
   - Copyright (c) .NET Foundation and Contributors
   - License: MIT License (`https://github.com/dotnet/runtime/blob/main/LICENSE.TXT`, `https://github.com/dotnet/wpf/blob/main/LICENSE.TXT`)
 
+- **Bahianita** (headings) and **Alegreya Sans** (text), embedded in the app; Bahianita is also used by the browser extension
+  - Copyright 2018 The Bahianita Project Authors; Copyright 2013 The Alegreya Sans Project Authors
+  - License: SIL Open Font License 1.1 (full text in `src/MotionControl.App/Fonts/`, and in the `licenses` folder of every package)
+
 ## 2. Hand Landmark Model & Computer Vision Worker (Python x64 `onedir`)
 - **Python 3.12 Runtime**
   - Copyright (c) Python Software Foundation

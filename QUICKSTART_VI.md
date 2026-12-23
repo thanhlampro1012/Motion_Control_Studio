@@ -1,52 +1,37 @@
-# Hướng Dẫn Sử Dụng Nhanh — Motion Control Studio (Miễn Phí · 100% Offline)
+# Dùng nhanh
 
-Điều khiển Windows từ xa bằng webcam có sẵn — **không đăng nhập, không kết nối mạng, không lưu bất kỳ khung hình hay video nào ra ổ đĩa**.
+## Lần đầu
 
----
+1. Mở `MotionControlStudio.exe`. Camera chưa bật, đèn webcam không sáng.
+2. Trang **Tập** hiện ra. Rê chuột lên vùng sáng, đó là bàn tay của bạn. Làm theo lời nhắc để thuộc từng động tác. Muốn thử bằng tay thật thì bấm **Dùng tay thật**. Lúc tập, tay không điều khiển gì trên máy.
+3. Sang **Dùng ở đâu**. Bấm **thuyết trình**, **nằm xem phim, nghe nhạc** hoặc **đọc web, đọc sách** để bật nhanh, hoặc gạt từng dòng.
+4. Mở PowerPoint, trình duyệt hay trình nghe nhạc, rồi nhấn `Ctrl + Alt + M`. Nhấn lần nữa để tắt camera.
 
-## 1. Ba bước bắt đầu trong 30 giây
+## Chín động tác
 
-1. Mở **`MotionControlStudio.exe`** (camera luôn **TẮT** khi mới mở).
-2. Trong cửa sổ **Thiết lập 1 lần & Phòng tập Gesture Coach** (hoặc thanh **Bật nhanh theo nhu cầu** ở tab `Profiles`):
-   - Chọn kịch bản bạn cần chỉ bằng **1 cú nhấp**:
-     - **Thuyết trình & Tia Laser** (PowerPoint / WPS / PDF — lật slide + chấm Laser đỏ không lộ thanh công cụ chuột).
-     - **Xem phim & Nhạc từ xa (Sofa)** (VLC / PotPlayer / Spotify / Trình duyệt — Phát/Dừng, Qua bài, Âm lượng từ xa 2m).
-     - **Đọc Web, PDF, Ebook & Chuột 1-Euro** (Chrome / Edge / Firefox / Acrobat / Kindle — cuộn 2 ngón, di chuột êm không rung).
-   - Bấm **Vùng tay thấp chống mỏi** để có thể đặt tay thoải mái ngang tầm ngực/bàn phím mà không mỏi vai.
-3. Khi đang mở PowerPoint, trình duyệt hoặc trình phát nhạc:
-   - Nhấn **`Ctrl + Alt + M`** để **BẬT** (thanh HUD nhỏ hiện góc màn hình báo `Camera ON`).
-   - Nhấn lại **`Ctrl + Alt + M`** bất kỳ lúc nào để **TẮT NGAY LẬP TỨC** (dừng toàn bộ cử chỉ, tắt đèn webcam thật sự).
-
----
-
-## 2. Bảng cử chỉ tự nhiên (Không cần nhớ thêm phím tắt)
-
-| Tư thế tay | Tác dụng | Mẹo dùng chuẩn & nhẹ nhàng |
+| Tay | Việc | Mẹo |
 |---|---|---|
-| **Xòe bàn tay 0.3 giây (`Neutral`)** | **Mở khóa cò an toàn** | Làm trước mỗi cử chỉ rời rạc để ứng dụng không bao giờ bấm nhầm khi bạn gõ phím hay nói chuyện. |
-| **Nắm bàn tay (`Fist`)** | **Khóa cử chỉ tạm thời** | Nắm tay 0.2 giây khi muốn nghỉ hoặc giải thích bằng tay trước webcam. |
-| **Trỏ 1 ngón (`Point`)** | **Di chuyển chuột `1€` / Tia Laser** | Di chuột thật bất kỳ lúc nào sẽ tự động nhường quyền ngay cho chuột vật lý của bạn. |
-| **Chụm ngón cái & trỏ (`Pinch`)** | **Click chuột trái** *(hoặc Kéo-thả 8s nếu bật)* | Giữ yên mũi trỏ 0.2 giây rồi chụm nhẹ; bộ hãm thông minh sẽ giữ tâm chuột không bị trượt. |
-| **Hai ngón di chuyển lên / xuống** | **Cuộn trang Web / PDF** | Đưa nhẹ hai ngón trỏ + giữa lên hoặc xuống. |
-| **Vuốt bàn tay sang Trái / Phải** | **Chuyển Slide / Chuyển bài / Lật trang** | Xòe tay mở khóa rồi lướt ngang nhẹ trong vùng thoải mái. |
-| **Giữ chữ V (`0.4s`) / Bàn tay 4 ngón (`0.5s`)** | **Phát / Tạm dừng nhạc & phim** | Chữ V dùng cho trình nghe nhạc/xem phim; 4 ngón gập cái dùng khi bật tùy chọn Media trên trình duyệt. |
-| **Ngón cái hướng Lên / Xuống (`0.4s`)** | **Tăng / Giảm âm lượng hệ thống `±3%`** | Điều chỉnh mượt qua Windows Core Audio; đưa về xòe tay giữa mỗi bước. |
+| Xòe tay | Bắt đầu | Để yên một nhịp trước mỗi động tác |
+| Trỏ | Di chuột, chấm đỏ | Động vào chuột thật thì tay nhường ngay |
+| Chụm | Bấm chuột | Trỏ yên một nhịp rồi mới chụm |
+| Hai ngón | Cuộn | Đưa lên hoặc xuống chậm thôi |
+| Vẫy ngang | Đổi trang, đổi bài | Vẫy một cái dứt khoát, không cần rộng |
+| Chữ V | Phát, dừng | Giữ tới khi vòng quanh bóng tay đầy |
+| Ngón cái lên | To tiếng | Xòe tay giữa hai lần |
+| Ngón cái xuống | Nhỏ tiếng | Xòe tay giữa hai lần |
+| Nắm tay | Nghỉ | Dùng khi muốn khua tay lúc nói chuyện |
 
----
+Muốn đổi việc của một động tác, bấm **Chỉnh** ở trang **Dùng ở đâu**. Muốn có động tác của riêng mình, vào **Tay và camera**, mục **Kiểu tay của riêng bạn**.
 
-## 3. Xử lý nhanh các tình huống thường gặp
+## Khi có gì đó không ổn
 
-- **Windows SmartScreen hiện thông báo khi mở lần đầu:** Bản miễn phí phân phối dạng ZIP độc lập chưa gắn chứng chỉ ký số thương mại có thể hiện bảng bảo vệ của Windows. Chỉ tải từ trang phát hành chính thức, kiểm tra mã băm `SHA-256` trong `SHA256SUMS.txt` (tuyệt đối không cần tắt Windows Defender hay chạy quyền Admin).
-- **Báo lỗi `CAMERA_BUSY` hoặc `CAMERA_DENIED`:** Đóng ứng dụng khác đang giữ webcam (Zoom/Teams/Camera) hoặc kiểm tra `Windows Settings > Privacy & security > Camera`.
-- **Phòng tối hoặc ngược sáng:** Mở **Hiệu chỉnh & Tập cử chỉ (Dry-run)** để xem dòng **Chẩn đoán ánh sáng**; bật thêm đèn phía trước mặt hoặc tránh hướng thẳng webcam vào cửa sổ chói nắng.
-- **Giới hạn thiết kế minh bạch:** Ứng dụng không can thiệp vào cửa sổ quyền Admin (UAC), màn hình khóa hoặc trò chơi toàn màn hình chưa cấp phép / có anti-cheat để bảo vệ an toàn hệ thống cho bạn.
+- **Phím tắt bị ứng dụng khác dùng.** Bấm **Đổi phím tắt** ngay trên lời báo, rồi nhấn tổ hợp mới.
+- **Camera chưa mở được.** Thường do Zoom hay Teams đang giữ. Đóng chúng lại, hoặc bấm **Mở quyền camera** nếu Windows đang chặn.
+- **Bóng tay chập chờn.** Thêm đèn trước mặt, đừng ngồi quay lưng ra cửa sổ.
+- **Tay qua phải mà bóng chạy qua trái.** Tắt **Nhìn như soi gương** ở trang **Tay và camera**.
+- **Mỏi vai.** Bấm **Để thấp cho đỡ mỏi vai**, hoặc **Đo theo tay mình**.
+- **Cần nhờ người khác xem lỗi.** Vào **Cài đặt**, bấm **Lưu báo cáo lỗi**. Tệp đó là chữ thường, không có hình, bạn đọc được trước khi gửi.
 
----
+## Gỡ ra
 
-## 4. Các tiện ích mới giúp dùng cực dễ ngay lần đầu
-
-- **Sân Thử Nhanh 15 Giây (Tab 2):** Thử ngay bia ngắm chuột hồng tâm, lật slide ảo, cuộn đọc trang và chỉnh nhạc/âm lượng kèm **thanh tiến độ giữ cử chỉ `0–100%`** mà không cần mở phần mềm khác và không gửi lệnh ra Windows.
-- **Đổi phím tắt tổng bằng cách nhấn trực tiếp:** Bấm `Đổi phím tắt` → `Nhấn trực tiếp tổ hợp phím mới...` → bấm tổ hợp bạn thích (ví dụ `Ctrl + Shift + G`) → `Áp dụng`.
-- **Chế độ chữ lớn & HUD lớn cho Sofa / Máy chiếu:** Vào tab `Cài đặt & Dữ liệu` để chọn cỡ chữ `115%` / `125%`, kích thước HUD `Lớn rõ từ xa (316×64)` và `Giảm hiệu ứng chuyển động`.
-- **Nút khắc phục lỗi 1-chạm & Báo cáo ẩn danh Offline:** Khi thiếu quyền camera hoặc trùng phím tắt, thanh thông báo sẽ hiện nút sửa ngay lập tức; nút `Xuất chẩn đoán ẩn danh (.txt Offline)` giúp lưu báo cáo kỹ thuật đã che tên thư mục người dùng mà không bao giờ gửi dữ liệu lên mạng.
-- **Gỡ bỏ sạch sẽ (Non-Admin):** Trong tab `Cài đặt & Dữ liệu`, bấm `Gỡ sạch lối tắt & đăng ký` (hoặc chạy `MotionControlStudio.exe --uninstall-cleanup`), sau đó xóa thư mục giải nén. Cấu hình cá nhân nằm gọn tại `%LOCALAPPDATA%\MotionControlStudio`.
+Vào **Cài đặt**, bấm **Gỡ lối tắt và tự mở**, rồi **Thoát hẳn**, rồi xóa thư mục ứng dụng. Cài đặt của bạn nằm ở `%LOCALAPPDATA%\MotionControlStudio`, xóa luôn nếu không cần nữa.

@@ -18,12 +18,12 @@ public sealed class CalibrationSession
     {
         if (!LandmarkGeometry.TryExtractFeatures(points, mirror, null, preferredHand, out var feat, out var err))
         {
-            feedbackVi = err ?? "Chưa nhận diện rõ bàn tay; hãy tăng ánh sáng hoặc đưa tay vào giữa khung.";
+            feedbackVi = err ?? Say.It("Chưa thấy rõ tay. Bật thêm đèn hoặc đưa tay vào giữa.", "Your hand is not clear. Add some light or move it to the middle.");
             return false;
         }
 
         _samples.Add((feat.PalmCenterX, feat.PalmCenterY));
-        feedbackVi = $"Đã ghi nhận mẫu vùng tay ({_samples.Count}). Di chuyển tay quanh vùng thoải mái rồi bấm Lưu.";
+        feedbackVi = Say.It("Cứ đưa tay quanh khoảng bạn thấy thoải mái.", "Keep moving around the area that feels comfortable.");
         return true;
     }
 

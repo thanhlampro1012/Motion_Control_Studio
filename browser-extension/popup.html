@@ -2,60 +2,50 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>Motion Control Studio Bridge</title>
+  <title>Motion Control</title>
   <style>
-    body {
-      margin: 0;
-      padding: 12px 14px;
-      width: 280px;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: #141B22;
-      color: #F1F5F9;
-      font-size: 12.5px;
+    @font-face { font-family: Bahianita; src: url("Bahianita-Regular.ttf"); }
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 320px; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; background: #fbfafc; color: #261728; }
+    header { height: 112px; padding: 0 118px 0 18px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; background: #261728; color: #ffedb0; }
+    header.on { background: #e9532f; color: #2a0e08; }
+    h1 { margin: 0; font: 30px/1.05 Bahianita, "Segoe UI", sans-serif; }
+    #last { margin: 4px 0 0; font-size: 14px; }
+    #last:empty { display: none; }
+    .eye { position: absolute; top: 44px; width: 18px; height: 22px; border-radius: 50%; background: #ffedb0; }
+    .eye::after { content: ""; position: absolute; left: 5px; top: 6px; width: 8px; height: 10px; border-radius: 50%; background: #261728; }
+    .eye.a { right: 70px; } .eye.b { right: 34px; }
+    header img { display: none; position: absolute; right: 12px; top: 8px; width: 96px; height: 96px; }
+    header.on img { display: block; } header.on .eye { display: none; }
+    main { padding: 16px 18px 18px; }
+    p { margin: 0 0 12px; }
+    code { display: block; padding: 10px 12px; margin-bottom: 12px; border-radius: 6px; background: #efecf1; font: 14px/1.5 Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+    button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; font: 600 15px "Segoe UI", sans-serif; cursor: pointer; background: #efecf1; color: inherit; }
+    button:hover { background: #e2dde6; } button:active { transform: scale(0.97); }
+    #copyBtn { background: #261728; color: #fbfafc; margin-right: 6px; }
+    #copyBtn:hover { background: #3a2b3e; }
+    :focus-visible { outline: 3px solid #b0330f; outline-offset: 2px; }
+    .note { margin: 14px 0 0; font-size: 14px; color: #655a6a; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a111c; color: #f6eff3; } code, button { background: #2b1f2e; } button:hover { background: #3a2b3e; }
+      #copyBtn { background: #f6eff3; color: #1a111c; } #copyBtn:hover { background: #fff; } .note { color: #b9aabd; } :focus-visible { outline-color: #ff9270; }
     }
-    .header { font-weight: 600; font-size: 13.5px; margin-bottom: 6px; color: #6EE7B7; }
-    .status {
-      padding: 6px 8px;
-      border-radius: 5px;
-      background: #1E293B;
-      border: 1px solid #334155;
-      margin-bottom: 8px;
-    }
-    .id-box {
-      font-family: Consolas, monospace;
-      font-size: 11px;
-      background: #0F172A;
-      padding: 6px;
-      border-radius: 4px;
-      word-break: break-all;
-      border: 1px solid #334155;
-      margin: 4px 0 8px 0;
-    }
-    button {
-      background: #247A79;
-      color: #FFFFFF;
-      border: none;
-      border-radius: 4px;
-      padding: 6px 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 12px;
-      margin-right: 6px;
-    }
-    button.secondary { background: #334155; }
-    .note { color: #94A3B8; font-size: 11px; margin-top: 8px; }
+    @media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
   </style>
 </head>
 <body>
-  <div class="header">Motion Control Studio · Cầu nối Tab</div>
-  <div id="statusBox" class="status">Đang kiểm tra kết nối Named Pipe...</div>
-  <div>Extension ID của bạn (dán vào tab Cài đặt):</div>
-  <div id="extIdBox" class="id-box">...</div>
-  <div>
-    <button id="copyBtn">Sao chép Extension ID</button>
-    <button id="reconnectBtn" class="secondary">Kết nối lại</button>
-  </div>
-  <div class="note">100% Cục bộ (Offline Named Pipe) · 0 mở cổng mạng · 0 thu thập URL.</div>
+  <header id="top">
+    <h1 id="statusBox" role="status" data-text="waiting"></h1>
+    <p id="last"></p>
+    <span class="eye a"></span><span class="eye b"></span>
+    <img src="icons/icon128.png" alt="" />
+  </header>
+  <main>
+    <p id="how" data-text="howTo"></p>
+    <code id="extIdBox"></code>
+    <button id="copyBtn" data-text="copy"></button><button id="reconnectBtn" data-text="retry"></button>
+    <p class="note" data-text="privacy"></p>
+  </main>
   <script src="popup.js"></script>
 </body>
 </html>

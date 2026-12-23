@@ -3,7 +3,7 @@
 ; Zero Administrator privileges required (PrivilegesRequired=lowest).
 
 #define MyAppName "Motion Control Studio"
-#define MyAppVersion "1.1.0-rc.1"
+#define MyAppVersion "1.2.0-rc.1"
 #define MyAppPublisher "Motion Control Studio Contributors"
 #define MyAppURL "https://github.com/thanhlampro1012/Motion_Control_Studio"
 #define MyAppExeName "MotionControlStudio.exe"
@@ -12,7 +12,7 @@
 AppId={{8F6C42C9-52F0-4E31-9B18-8E51B7F0C101}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-VersionInfoVersion=1.1.0.0
+VersionInfoVersion=1.2.0.0
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues

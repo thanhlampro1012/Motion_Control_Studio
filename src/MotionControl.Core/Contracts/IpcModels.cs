@@ -67,7 +67,11 @@ public sealed record MasterStatusSnapshot(
     double? LastIpcRttMs = null,
     double? LastCaptureAgeMs = null,
     double? MeanLuma = null,
-    bool IsBatterySaverActive = false);
+    bool IsBatterySaverActive = false,
+    double LastActionAgeMs = double.MaxValue);
+
+/// <summary>One hand as the camera sees it right now. Kept in memory only, for drawing its shadow.</summary>
+public sealed record HandSighting(IReadOnlyList<LandmarkPoint3D> Points, bool Mirror, IReadOnlyList<LandmarkPoint3D>? SecondPoints = null);
 
 public sealed record LaserOverlayUpdate(
     bool IsVisible,

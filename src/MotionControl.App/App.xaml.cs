@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using Microsoft.Win32;
-using MotionControl.App.Themes;
 using MotionControl.App.Views;
 using MotionControl.Core.Contracts;
 using MotionControl.Core.Interfaces;
@@ -14,7 +13,7 @@ using MotionControl.WorkerHost;
 
 namespace MotionControl.App;
 
-public partial class App : Application
+public partial class App : Application, IStudio
 {
     private const string SingleInstanceMutexName = @"Local\MotionControlStudio.SingleInstance.v1";
     private const string ActivateExistingEventName = @"Local\MotionControlStudio.ActivateExisting.v1";
@@ -31,12 +30,10 @@ public partial class App : Application
     private HudOverlayWindow? _hudWindow;
     private LaserPointerOverlayWindow? _laserWindow;
     private MainWindow? _mainWindow;
-    private CalibrationCoachWindow? _coachWindow;
     private ContextMenu? _trayContextMenu;
 
     private AppSettings _currentSettings = new();
     private ProfilesDocument _currentProfiles = new();
-    private bool _hasExplainedTrayClose;
     private bool _isShuttingDown;
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -120,6 +117,10 @@ public partial class App : Application
             return;
         }
 
+        // "--data-dir <folder>" keeps settings in a folder of your choice: for a USB stick, or to try a build without touching your own.
+        var dataAt = Array.FindIndex(args, a => string.Equals(a, "--data-dir", StringComparison.OrdinalIgnoreCase));
+        var dataDirectory = dataAt >= 0 && dataAt + 1 < args.Length ? args[dataAt + 1] : null;
+
         _instanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out var createdNew);
         if (!createdNew)
         {
@@ -142,7 +143,7 @@ public partial class App : Application
         _ipcSignalCts = new CancellationTokenSource();
         _ = Task.Run(() => ListenForSecondInstanceActivation(_ipcSignalCts.Token));
 
-        _settingsStore = new JsonSettingsStore();
+        _settingsStore = new JsonSettingsStore(dataDirectory);
         _logger = new BoundedDiagnosticLogger(_settingsStore.BaseDirectory);
 
         var settingsLoad = _settingsStore.LoadSettings();
@@ -150,8 +151,7 @@ public partial class App : Application
         _currentSettings = settingsLoad.Document;
         _currentProfiles = profilesLoad.Document;
 
-        ThemeManager.ApplyTheme(Resources, _currentSettings.Theme);
-        ThemeManager.ApplyLanguage(Resources, _currentSettings.Language);
+        ApplyLook();
         SystemEvents.UserPreferenceChanged += OnSystemUserPreferenceChanged;
         SystemEvents.DisplaySettingsChanged += OnSystemDisplaySettingsChanged;
 
@@ -168,6 +168,7 @@ public partial class App : Application
 
         _controller.StatusChanged += OnControllerStatusChanged;
         _controller.LaserOverlayUpdated += OnLaserOverlayUpdated;
+        _controller.HandSeen += OnHandSeen;
         _controller.BrowserExtensionInterceptor = act => _browserBridge?.TryBroadcastAction(act) == true;
         EnsureBrowserBridgeState(_currentSettings.EnableBrowserExtensionBridge == true);
 
@@ -179,7 +180,7 @@ public partial class App : Application
             WindowStyle = 0
         };
         _messageHwndSource = new HwndSource(hwndParams);
-        _systemBridge = new Win32SystemBridge(_messageHwndSource.Handle);
+        _systemBridge = new Win32SystemBridge(_messageHwndSource.Handle) { TrayPicture = TrayArt.Pixels };
         _messageHwndSource.AddHook(_systemBridge.ProcessWndProc);
 
         _systemBridge.HotkeyPressed += () =>
@@ -212,7 +213,7 @@ public partial class App : Application
             {
                 if (_controller is not null && _controller.CurrentState != MasterState.Off)
                 {
-                    await _controller.StopAsync("Khôi phục sau chế độ Ngủ — mặc định TẮT camera");
+                    await _controller.StopAsync("resumed");
                 }
             });
         };
@@ -241,17 +242,15 @@ public partial class App : Application
                 : $"{startupWarning}\n{hotkeyErr}";
         }
 
-        _systemBridge.UpdateTrayIcon(TrayVisualState.Off, $"Motion Control Studio — Đã tắt ({_currentSettings.Hotkey.ToDisplayString()})");
+        _systemBridge.UpdateTrayIcon(TrayVisualState.Off, Say.It($"Camera đang tắt. {_currentSettings.Hotkey.ToDisplayString()} để bật.", $"The camera is off. {_currentSettings.Hotkey.ToDisplayString()} turns it on."));
         _logger.LogEvent("INFO", "APP_START", "Launched in OFF state; no camera or worker active.");
 
         var startTrayOnly = args.Contains("--tray", StringComparer.OrdinalIgnoreCase);
         if (!startTrayOnly)
         {
-            ShowSettingsWindow(startupWarning);
-            if (!_currentSettings.Calibration.Completed)
-            {
-                ShowCalibrationCoachWindow();
-            }
+            // First time: go straight to practising, with the mouse, so nobody has to turn a camera on to understand the app.
+            var firstTime = _currentSettings.Practice is null && !_currentSettings.Calibration.Completed;
+            ShowMainWindow(startupWarning, firstTime ? 1 : null);
         }
         else
         {
@@ -260,40 +259,64 @@ public partial class App : Application
         }
     }
 
-    internal AppSettings CurrentSettings => _currentSettings;
-    internal ProfilesDocument CurrentProfiles => _currentProfiles;
-    internal MasterController Controller => _controller!;
-    internal JsonSettingsStore SettingsStore => _settingsStore!;
-    internal Win32SystemBridge SystemBridge => _systemBridge!;
+    public AppSettings Settings => _currentSettings;
+    public ProfilesDocument Profiles => _currentProfiles;
+    public MasterController Controller => _controller!;
+    public JsonSettingsStore Store => _settingsStore!;
+    public BoundedDiagnosticLogger? Log => _logger;
+    public bool HasHotkey => _systemBridge?.CurrentHotkey is not null;
+    public IReadOnlyList<CameraDeviceInfo> Cameras() => WindowsDeviceAndStartupHelper.EnumerateCamerasWithoutStreaming();
+    public IReadOnlyList<(string DeviceId, bool IsPrimary, ScreenRect WorkArea)> Screens() => Win32ForegroundContext.GetAllMonitors();
+    public IReadOnlyList<string> RunningApps() => WindowsDeviceAndStartupHelper.EnumerateRunningVisibleAppProcessNames();
+    public Task ExitAsync() => ExitApplicationCleanlyAsync();
 
-    internal async Task ApplyUpdatedConfigurationAsync(AppSettings updatedSettings, ProfilesDocument updatedProfiles)
+    public bool TryHotkey(HotkeyConfig hotkey, out string? problem)
     {
-        if (_controller is null || _settingsStore is null)
-            return;
-
-        if (_controller.CurrentState is not MasterState.Off and not MasterState.Error)
-        {
-            await _controller.StopAsync("Tạm dừng để lưu cấu hình mới");
-        }
-
-        _settingsStore.SaveSettings(updatedSettings);
-        _settingsStore.SaveProfiles(updatedProfiles);
-
-        _currentSettings = updatedSettings.Clone();
-        _currentProfiles = updatedProfiles.Clone();
-        _controller.UpdateConfigurationWhenOff(_currentSettings, _currentProfiles);
-
-        ThemeManager.ApplyTheme(Resources, _currentSettings.Theme);
-        ThemeManager.ApplyLanguage(Resources, _currentSettings.Language);
-        var exePath = Environment.ProcessPath ?? string.Empty;
-        WindowsDeviceAndStartupHelper.SetStartWithWindows(_currentSettings.StartWithWindows, exePath);
-        EnsureBrowserBridgeState(_currentSettings.EnableBrowserExtensionBridge == true);
-
-        _hudWindow?.UpdateFromSnapshot(_controller.GetSnapshot(), _currentSettings);
-        _mainWindow?.RefreshFromState();
+        problem = null;
+        return _systemBridge is not null && _systemBridge.TryRegister(hotkey, out problem);
     }
 
-    internal void ShowSettingsWindow(string? bannerWarning = null, int initialTabIndex = 0)
+    public async Task<bool> SaveAsync(AppSettings? settings = null, ProfilesDocument? profiles = null)
+    {
+        if (_controller is null || _settingsStore is null)
+            return false;
+
+        var nextSettings = settings ?? _currentSettings;
+        var nextProfiles = profiles ?? _currentProfiles;
+        var running = _controller.CurrentState is not MasterState.Off and not MasterState.Error;
+        var appsChanged = profiles is not null &&
+            System.Text.Json.JsonSerializer.Serialize(profiles) != System.Text.Json.JsonSerializer.Serialize(_currentProfiles);
+        var stopped = false;
+        if (running && (appsChanged || !_controller.TryUpdateWhileRunning(nextSettings)))
+        {
+            await _controller.StopAsync("settings changed");
+            stopped = true;
+        }
+
+        _settingsStore.SaveSettings(nextSettings);
+        _settingsStore.SaveProfiles(nextProfiles);
+
+        var startupChanged = nextSettings.StartWithWindows != _currentSettings.StartWithWindows;
+        _currentSettings = nextSettings.Clone();
+        _currentProfiles = nextProfiles.Clone();
+        if (_controller.CurrentState is MasterState.Off or MasterState.Error)
+            _controller.UpdateConfigurationWhenOff(_currentSettings, _currentProfiles);
+
+        ApplyLook();
+        if (startupChanged)
+            WindowsDeviceAndStartupHelper.SetStartWithWindows(_currentSettings.StartWithWindows, Environment.ProcessPath ?? string.Empty);
+        EnsureBrowserBridgeState(_currentSettings.EnableBrowserExtensionBridge == true);
+        _hudWindow?.UpdateFromSnapshot(_controller.GetSnapshot(), _currentSettings);
+        return stopped;
+    }
+
+    private void ApplyLook()
+    {
+        Say.English = string.Equals(_currentSettings.Language, "en", StringComparison.OrdinalIgnoreCase);
+        Look.ApplyTheme(Resources, _currentSettings.Theme);
+    }
+
+    internal void ShowMainWindow(string? message = null, int? page = null)
     {
         if (_isShuttingDown)
             return;
@@ -303,60 +326,22 @@ public partial class App : Application
             _mainWindow = new MainWindow(this);
             _mainWindow.Closing += (_, args) =>
             {
-                if (!_isShuttingDown)
-                {
-                    args.Cancel = true;
-                    _mainWindow.Hide();
-                    if (!_hasExplainedTrayClose)
-                    {
-                        _hasExplainedTrayClose = true;
-                        _systemBridge?.UpdateTrayIcon(
-                            _controller?.CurrentState is MasterState.On or MasterState.Calibrating or MasterState.Starting
-                                ? TrayVisualState.ActiveCameraOn
-                                : TrayVisualState.Off,
-                            "Motion Control Studio vẫn chạy nhẹ ở khay hệ thống (Camera chỉ bật khi bạn nhấn phím tắt tổng).");
-                    }
-                }
+                if (_isShuttingDown)
+                    return;
+                args.Cancel = true;
+                _mainWindow.Hide();
             };
         }
 
-        _mainWindow.RefreshFromState(bannerWarning, initialTabIndex);
+        if (page is { } index)
+            _mainWindow.GoTo(index);
         if (!_mainWindow.IsVisible)
             _mainWindow.Show();
         if (_mainWindow.WindowState == WindowState.Minimized)
             _mainWindow.WindowState = WindowState.Normal;
         _mainWindow.Activate();
-    }
-
-    internal async void ShowCalibrationCoachWindow()
-    {
-        if (_isShuttingDown)
-            return;
-
-        if (_controller is not null && _controller.CurrentState is MasterState.On or MasterState.Starting)
-        {
-            var confirm = MessageBox.Show(
-                "Camera hiện đang BẬT điều khiển hệ thống.\n\nBạn có muốn DỪNG điều khiển để chuyển sang Phòng tập / Hiệu chỉnh (Dry-run không gửi lệnh OS)?\n(Lưu ý: Sau khi đóng phòng tập, ứng dụng sẽ giữ trạng thái TẮT an toàn).",
-                "Tạm dừng điều khiển để mở Phòng tập",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (confirm != MessageBoxResult.Yes)
-                return;
-
-            await _controller.StopAsync("Người dùng xác nhận dừng điều khiển để mở Phòng tập Dry-run");
-        }
-
-        if (_coachWindow is null || !_coachWindow.IsLoaded)
-        {
-            _coachWindow = new CalibrationCoachWindow(this);
-            _coachWindow.Closed += (_, _) => _coachWindow = null;
-            _coachWindow.Show();
-        }
-        else
-        {
-            _coachWindow.Activate();
-        }
+        if (!string.IsNullOrWhiteSpace(message))
+            _mainWindow.Tell(message, HasHotkey ? null : Say.It("Đổi phím tắt", "Change shortcut"), HasHotkey ? null : () => _mainWindow.GoTo(3));
     }
 
     internal async Task ExitApplicationCleanlyAsync()
@@ -370,15 +355,9 @@ public partial class App : Application
             SystemEvents.UserPreferenceChanged -= OnSystemUserPreferenceChanged;
             SystemEvents.DisplaySettingsChanged -= OnSystemDisplaySettingsChanged;
             _ipcSignalCts?.Cancel();
-            if (_coachWindow is not null)
-            {
-                try { _coachWindow.Close(); } catch { /* ignore */ }
-                _coachWindow = null;
-            }
-
             if (_controller is not null)
             {
-                await _controller.StopAsync("Thoát ứng dụng");
+                await _controller.StopAsync("exit");
                 await _controller.DisposeAsync();
             }
 
@@ -425,8 +404,6 @@ public partial class App : Application
                 _hudWindow = new HudOverlayWindow();
             }
             _hudWindow?.UpdateFromSnapshot(snap, _currentSettings);
-            _mainWindow?.UpdateLiveStatus(snap);
-            _coachWindow?.UpdateLiveStatus(snap);
 
             var trayState = snap.State switch
             {
@@ -435,7 +412,7 @@ public partial class App : Application
                 _ => TrayVisualState.Off
             };
 
-            var tip = $"Motion Control Studio — {snap.StatusTextVi} ({_currentSettings.Hotkey.ToDisplayString()})";
+            var tip = $"{snap.StatusTextVi} ({_currentSettings.Hotkey.ToDisplayString()})";
             _systemBridge?.UpdateTrayIcon(trayState, tip);
 
             if (snap.LastError != ErrorCode.None)
@@ -443,6 +420,12 @@ public partial class App : Application
                 _logger?.LogEvent("ERROR", snap.LastError.ToString(), snap.StatusTextVi);
             }
         });
+    }
+
+    private void OnHandSeen(HandSighting hand)
+    {
+        if (_hudWindow is not null)
+            _ = Dispatcher.InvokeAsync(() => _hudWindow?.ShowHand(hand));
     }
 
     private void OnLaserOverlayUpdated(LaserOverlayUpdate update)
@@ -480,56 +463,20 @@ public partial class App : Application
         if (_controller is null)
             return;
 
-        var snap = _controller.GetSnapshot();
-        var isActive = snap.State is MasterState.On or MasterState.Starting or MasterState.Calibrating;
-        var en = UiLocalizer.IsEnglish(_currentSettings);
-
-        _trayContextMenu = new ContextMenu
+        var on = _controller.CurrentState is MasterState.On or MasterState.Starting or MasterState.Calibrating;
+        _trayContextMenu = new ContextMenu();
+        void Add(string text, Action act)
         {
-            FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
-            FontSize = 13
-        };
+            var item = new MenuItem { Header = text };
+            item.Click += (_, _) => act();
+            _trayContextMenu.Items.Add(item);
+        }
 
-        var statusHeader = new MenuItem
-        {
-            Header = en ? $"Status: {snap.State} ({snap.ActiveProfileName})" : $"Trạng thái: {snap.StatusTextVi}",
-            IsEnabled = false,
-            FontWeight = FontWeights.SemiBold
-        };
-
-        var toggleItem = new MenuItem
-        {
-            Header = isActive
-                ? UiLocalizer.Pick(en,
-                    $"Tắt toàn bộ & Nhả Camera ({_currentSettings.Hotkey.ToDisplayString()})",
-                    $"Turn OFF & Release Camera ({_currentSettings.Hotkey.ToDisplayString()})")
-                : UiLocalizer.Pick(en,
-                    $"Bật nhận diện ({_currentSettings.Hotkey.ToDisplayString()})",
-                    $"Turn ON Tracking ({_currentSettings.Hotkey.ToDisplayString()})")
-        };
-        toggleItem.Click += async (_, _) => await _controller.ToggleAsync();
-
-        var settingsItem = new MenuItem { Header = UiLocalizer.Pick(en, "Mở Cài đặt & Profiles...", "Open Settings & Profiles...") };
-        settingsItem.Click += (_, _) => ShowSettingsWindow();
-
-        var coachItem = new MenuItem { Header = UiLocalizer.Pick(en, "Hiệu chỉnh & Phòng tập Gesture Coach (Dry-run)...", "Calibration & Gesture Coach (Dry-run)...") };
-        coachItem.Click += (_, _) => ShowCalibrationCoachWindow();
-
-        var guideItem = new MenuItem { Header = UiLocalizer.Pick(en, "Hướng dẫn cử chỉ nhanh...", "Quick Gesture Guide...") };
-        guideItem.Click += (_, _) => ShowSettingsWindow(initialTabIndex: 2);
-
-        var exitItem = new MenuItem { Header = UiLocalizer.Pick(en, "Thoát hẳn Motion Control Studio", "Exit Motion Control Studio") };
-        exitItem.Click += async (_, _) => await ExitApplicationCleanlyAsync();
-
-        _trayContextMenu.Items.Add(statusHeader);
-        _trayContextMenu.Items.Add(new Separator());
-        _trayContextMenu.Items.Add(toggleItem);
-        _trayContextMenu.Items.Add(settingsItem);
-        _trayContextMenu.Items.Add(coachItem);
-        _trayContextMenu.Items.Add(guideItem);
-        _trayContextMenu.Items.Add(new Separator());
-        _trayContextMenu.Items.Add(exitItem);
-
+        var key = _currentSettings.Hotkey.ToDisplayString();
+        Add(on ? Say.It($"Tắt camera ({key})", $"Turn camera off ({key})") : Say.It($"Bật camera ({key})", $"Turn camera on ({key})"), () => _ = _controller.ToggleAsync());
+        Add(Say.It("Mở Motion Control", "Open Motion Control"), () => ShowMainWindow());
+        Add(Say.It("Tập tay", "Practise"), () => ShowMainWindow(page: 1));
+        Add(Say.It("Thoát hẳn", "Quit"), () => _ = ExitApplicationCleanlyAsync());
         _trayContextMenu.IsOpen = true;
     }
 
@@ -541,7 +488,7 @@ public partial class App : Application
             {
                 if (_activateEvent.WaitOne(500) && !ct.IsCancellationRequested)
                 {
-                    _ = Dispatcher.InvokeAsync(() => ShowSettingsWindow());
+                    _ = Dispatcher.InvokeAsync(() => ShowMainWindow());
                 }
             }
             catch
@@ -560,7 +507,7 @@ public partial class App : Application
             args.Handled = true;
             try
             {
-                _mainWindow?.RefreshFromState($"Đã tự động ngắt thao tác an toàn sau lỗi giao diện ({args.Exception.GetType().Name}).");
+                _mainWindow?.Tell(Say.It($"Có lỗi nên camera đã tắt ({args.Exception.GetType().Name}).", $"Something went wrong, so the camera is off ({args.Exception.GetType().Name})."));
             }
             catch
             {
@@ -596,7 +543,7 @@ public partial class App : Application
         {
             if (string.Equals(_currentSettings.Theme, "system", StringComparison.OrdinalIgnoreCase))
             {
-                ThemeManager.ApplyTheme(Resources, "system");
+                Look.ApplyTheme(Resources, "system");
             }
             _hudWindow?.RefreshPosition();
         });
@@ -610,9 +557,8 @@ public partial class App : Application
         _ = Dispatcher.InvokeAsync(() =>
         {
             _hudWindow?.RefreshPosition();
-            _mainWindow?.RefreshDisplayTopology();
+            _mainWindow?.DisplaysChanged();
         });
     }
 
-    internal BoundedDiagnosticLogger? Logger => _logger;
 }

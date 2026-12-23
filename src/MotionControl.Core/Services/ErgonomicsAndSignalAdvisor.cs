@@ -16,23 +16,23 @@ public static class ErgonomicsAndSignalAdvisor
     {
         if (!meanLuma.HasValue || !double.IsFinite(meanLuma.Value))
         {
-            return (LightingHealth.Unknown, "Chưa đo độ sáng môi trường (Camera đang tắt hoặc chế độ Demo).");
+            return (LightingHealth.Unknown, Say.It("Bật camera thì mới biết phòng đủ sáng chưa.", "Turn the camera on to check the light."));
         }
 
         var luma = meanLuma.Value;
         if (luma < 42.0)
         {
             return (LightingHealth.TooDark,
-                $"Ánh sáng hơi tối ({luma:F0}/255) — hãy bật thêm đèn trước mặt để tránh mất dấu khớp tay.");
+                Say.It("Phòng hơi tối. Bật thêm một cái đèn trước mặt.", "It is a bit dark. Turn on a light in front of you."));
         }
 
         if (luma > 226.0)
         {
             return (LightingHealth.OverexposedOrBacklit,
-                $"Khung hình hơi chói/ngược sáng ({luma:F0}/255) — hãy tránh hướng thẳng camera vào cửa sổ hoặc bóng đèn.");
+                Say.It("Hình bị chói. Đừng để cửa sổ hay bóng đèn ở sau lưng.", "The picture is glaring. Keep windows and lamps out from behind you."));
         }
 
-        return (LightingHealth.Good, $"Ánh sáng phòng tốt ({luma:F0}/255) · Tín hiệu nhận diện ổn định.");
+        return (LightingHealth.Good, Say.It("Phòng đủ sáng.", "The light is good."));
     }
 
     public static ErgonomicAdvice EvaluateRoiComfort(RoiBounds roi)
@@ -46,7 +46,7 @@ public static class ErgonomicsAndSignalAdvisor
             return new ErgonomicAdvice(
                 IsLowFatigueOptimal: false,
                 ComfortScorePercent: 58,
-                AdviceVi: "Vùng tay đang đặt hơi cao ngang mặt dễ gây mỏi vai sau vài phút. Bấm 'Đặt vùng tay thấp chống mỏi' để thao tác thoải mái ngay tầm ngực/bàn phím.");
+                AdviceVi: Say.It("Khoảng này cao ngang mặt, giơ lâu sẽ mỏi vai. Nên để thấp xuống.", "This area is at face height, so your shoulder will tire. Lower is better."));
         }
 
         if (spanX > 0.82)
@@ -54,13 +54,13 @@ public static class ErgonomicsAndSignalAdvisor
             return new ErgonomicAdvice(
                 IsLowFatigueOptimal: false,
                 ComfortScorePercent: 74,
-                AdviceVi: "Khung di chuyển hơi rộng khiến bạn phải vươn tay xa. Thu gọn nhẹ vùng ROI giúp cổ tay ít phải di chuyển hơn.");
+                AdviceVi: Say.It("Khoảng này rộng nên bạn phải với. Thu lại một chút cho đỡ mỏi.", "This area is wide, so you have to reach. A smaller one is easier."));
         }
 
         return new ErgonomicAdvice(
             IsLowFatigueOptimal: true,
             ComfortScorePercent: 95,
-            AdviceVi: "Tư thế tối ưu chống mỏi (vùng tay thấp, biên độ gọn) — thoải mái khi thuyết trình hoặc đọc tài liệu lâu.");
+            AdviceVi: Say.It("Khoảng này vừa tay, dùng lâu không mỏi.", "This area is easy on your arm."));
     }
 
     /// <summary>

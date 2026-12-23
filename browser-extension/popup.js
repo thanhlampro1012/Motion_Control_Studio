@@ -1,32 +1,32 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const statusBox = document.getElementById("statusBox");
-  const extIdBox = document.getElementById("extIdBox");
-  const copyBtn = document.getElementById("copyBtn");
-  const reconnectBtn = document.getElementById("reconnectBtn");
+const say = (key, value) => chrome.i18n.getMessage(key, value);
 
-  extIdBox.textContent = chrome.runtime.id;
+document.addEventListener("DOMContentLoaded", () => {
+  const byId = (id) => document.getElementById(id);
+  document.documentElement.lang = chrome.i18n.getUILanguage();
+  for (const el of document.querySelectorAll("[data-text]")) el.textContent = say(el.dataset.text);
+  byId("extIdBox").textContent = chrome.runtime.id;
+  byId("extIdBox").setAttribute("aria-label", say("codeLabel"));
 
   function refreshStatus() {
     chrome.runtime.sendMessage({ type: "MCS_GET_BRIDGE_STATUS" }, (res) => {
-      if (!res) {
-        statusBox.textContent = "Chưa kết nối · Hãy mở ứng dụng & đăng ký Extension ID";
-        return;
-      }
-      const last = res.lastAction ? ` · Lệnh gần nhất: ${res.lastAction}` : "";
-      statusBox.textContent = res.connected
-        ? `ĐÃ KẾT NỐI CỤC BỘ${last}`
-        : "Chờ ứng dụng bật Cầu nối Tab trong mục Cài đặt";
+      const on = !chrome.runtime.lastError && res?.connected === true;
+      byId("top").classList.toggle("on", on);
+      byId("statusBox").textContent = say(on ? "connected" : "notConnected");
+      const did = on && res.lastAction ? say(`did${res.lastAction}`) : "";
+      byId("last").textContent = did ? say("lastAction", did) : "";
+      byId("how").hidden = on;
+      byId("reconnectBtn").hidden = on;
     });
   }
 
-  copyBtn.addEventListener("click", async () => {
+  byId("copyBtn").addEventListener("click", async () => {
     await navigator.clipboard.writeText(chrome.runtime.id);
-    copyBtn.textContent = "Đã sao chép!";
-    setTimeout(() => { copyBtn.textContent = "Sao chép Extension ID"; }, 1500);
+    byId("copyBtn").textContent = say("copied");
+    setTimeout(() => { byId("copyBtn").textContent = say("copy"); }, 1500);
   });
 
-  reconnectBtn.addEventListener("click", () => {
-    chrome.runtime.sendMessage({ type: "MCS_RECONNECT_BRIDGE" }, () => refreshStatus());
+  byId("reconnectBtn").addEventListener("click", () => {
+    chrome.runtime.sendMessage({ type: "MCS_RECONNECT_BRIDGE" }, () => setTimeout(refreshStatus, 400));
   });
 
   refreshStatus();

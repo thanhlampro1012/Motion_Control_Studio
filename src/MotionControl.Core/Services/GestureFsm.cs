@@ -68,7 +68,7 @@ public sealed class GestureFsm
     private double _lastScrollStepMs = -1000.0;
     private double _lastPointerEmitMs = -1000.0;
     private double _physicalOverrideUntilMs = -1.0;
-    private string _physicalOverrideReasonVi = "Nhường quyền cho chuột vật lý; xòe bàn tay (neutral) để kích hoạt lại.";
+    private string _physicalOverrideReasonVi = Say.It("Bạn vừa động vào chuột nên tay tạm nghỉ. Xòe tay để dùng tiếp.", "You touched the mouse, so your hand is resting. Open your palm to carry on.");
 
     private DetectedPose _currentPose = DetectedPose.InvalidOrAmbiguous;
     private double _poseStartMs;
@@ -123,7 +123,7 @@ public sealed class GestureFsm
     }
 
     public void NotifyPhysicalMouseOverride(double nowMs) =>
-        NotifyPhysicalInputOverride(nowMs, PhysicalMousePauseMs, "Nhường quyền cho chuột vật lý; xòe bàn tay (neutral) để kích hoạt lại.");
+        NotifyPhysicalInputOverride(nowMs, PhysicalMousePauseMs, Say.It("Bạn vừa động vào chuột nên tay tạm nghỉ. Xòe tay để dùng tiếp.", "You touched the mouse, so your hand is resting. Open your palm to carry on."));
 
     public void NotifyPhysicalInputOverride(double nowMs, double pauseMs, string? reasonVi = null)
     {
@@ -138,7 +138,7 @@ public sealed class GestureFsm
         if (_lastAnyFrameMs >= 0 && (nowMs - _lastAnyFrameMs) > NoFrameStopInputMs)
         {
             Reset("no-frame-timeout");
-            return GestureFsmDecision.None(CoachFeedbackState.Blocked, false, GestureId.None, "Tạm ngắt do không nhận được khung hình mới (>500 ms).");
+            return GestureFsmDecision.None(CoachFeedbackState.Blocked, false, GestureId.None, Say.It("Camera chưa gửi hình mới. Đợi một chút.", "No new picture from the camera yet. One moment."));
         }
         return GestureFsmDecision.None(_isArmed ? CoachFeedbackState.Armed : CoachFeedbackState.Ready, _isArmed);
     }
@@ -179,14 +179,14 @@ public sealed class GestureFsm
                 return new GestureFsmDecision(
                     ActionType.SafeDragEnd, GestureId.None, GestureId.None,
                     CoachFeedbackState.Blocked, false, null, null,
-                    "Đã tự động nhả kéo chuột ngay lập tức do mất dấu tay.");
+                    Say.It("Không thấy tay nữa nên đã thả ra.", "Lost sight of your hand, so the drag was dropped."));
             }
 
             if (_lastValidHandMs >= 0 && (nowMs - _lastValidHandMs) > LostHandDisarmMs)
             {
                 Reset("lost-hand");
             }
-            return GestureFsmDecision.None(CoachFeedbackState.Blocked, _isArmed, GestureId.None, "Không thấy bàn tay trong khung hình.");
+            return GestureFsmDecision.None(CoachFeedbackState.Blocked, _isArmed, GestureId.None, Say.It("Chưa thấy tay. Đưa tay vào trước camera.", "No hand yet. Hold one up to the camera."));
         }
 
         var pinchThreshold = Math.Clamp(settings.PinchThreshold ?? 0.20, 0.14, 0.28);
@@ -210,7 +210,7 @@ public sealed class GestureFsm
                 return new GestureFsmDecision(
                     ActionType.SafeDragEnd, GestureId.None, GestureId.None,
                     CoachFeedbackState.Blocked, false, null, null,
-                    "Đã tự động nhả kéo chuột do chất lượng khung tay giảm.");
+                    Say.It("Tay nhìn không rõ nên đã thả ra.", "Your hand got blurry, so the drag was dropped."));
             }
 
             if (_lastValidHandMs >= 0 && (nowMs - _lastValidHandMs) > LostHandDisarmMs)
@@ -238,7 +238,7 @@ public sealed class GestureFsm
                     true,
                     null,
                     null,
-                    zoomAct == ActionType.ZoomIn ? "Phóng to 2 tay (Zoom In)." : "Thu nhỏ 2 tay (Zoom Out).");
+                    zoomAct == ActionType.ZoomIn ? Say.It("Phóng to.", "Zoomed in.") : Say.It("Thu nhỏ.", "Zoomed out."));
             }
         }
         else
@@ -265,7 +265,7 @@ public sealed class GestureFsm
                     _isArmed,
                     _lastCursorNormX,
                     _lastCursorNormY,
-                    "Đã nhả kéo-thả an toàn.");
+                    Say.It("Đã thả ra.", "Dropped."));
             }
 
             var (dragMapX, dragMapY) = LandmarkGeometry.MapRoiToUnitScreen(
@@ -290,11 +290,11 @@ public sealed class GestureFsm
                     true,
                     dragX,
                     dragY,
-                    "Đang kéo-thả an toàn (tự nhả tối đa 8s).",
+                    Say.It("Đang kéo. Mở ngón tay để thả.", "Dragging. Open your fingers to drop."),
                     remainingRatio);
             }
 
-            return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, "Đang giữ kéo-thả an toàn...", remainingRatio);
+            return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, Say.It("Đang kéo. Mở ngón tay để thả.", "Dragging. Open your fingers to drop."), remainingRatio);
         }
 
         // If user was tapping a short pinch (<420ms) in AllowSafeTimedDrag mode and just released pinch -> fire atomic Pinch action!
@@ -356,13 +356,13 @@ public sealed class GestureFsm
             if (poseHoldMs >= FistDisarmMs)
             {
                 Reset("fist-disarm");
-                return GestureFsmDecision.None(CoachFeedbackState.Ready, false, GestureId.Fist, "Đã khóa cử chỉ (nắm tay); xòe bàn tay để mở lại.", 1.0);
+                return GestureFsmDecision.None(CoachFeedbackState.Ready, false, GestureId.Fist, Say.It("Đang nghỉ. Xòe tay để dùng tiếp.", "Resting. Open your palm to carry on."), 1.0);
             }
             return GestureFsmDecision.None(
                 _isArmed ? CoachFeedbackState.Armed : CoachFeedbackState.Ready,
                 _isArmed,
                 GestureId.Fist,
-                "Đang nắm tay để khóa cử chỉ...",
+                Say.It("Nắm thêm chút nữa để nghỉ.", "Hold the fist a little longer to rest."),
                 poseHoldMs / FistDisarmMs);
         }
 
@@ -394,7 +394,7 @@ public sealed class GestureFsm
 
                     if (wasDisarmedOrRearming || palmSpeed < 0.08)
                     {
-                        return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Neutral, "Sẵn sàng nhận cử chỉ.", 1.0);
+                        return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Neutral, Say.It("Sẵn sàng.", "Ready."), 1.0);
                     }
                 }
             }
@@ -413,7 +413,7 @@ public sealed class GestureFsm
                 _isArmed && !_requiresNeutralRearm ? CoachFeedbackState.Armed : CoachFeedbackState.Ready,
                 _isArmed,
                 GestureId.Neutral,
-                _isArmed ? "Đang giữ tư thế trung gian (neutral)." : "Giữ xòe bàn tay 0.3 giây để mở khóa cử chỉ.",
+                _isArmed ? Say.It("Sẵn sàng.", "Ready.") : Say.It("Giữ bàn tay xòe thêm chút nữa.", "Keep your palm open a moment longer."),
                 neutralProgress);
         }
 
@@ -424,7 +424,7 @@ public sealed class GestureFsm
                 CoachFeedbackState.Ready,
                 false,
                 GestureId.None,
-                "Cần xòe bàn tay (neutral ≥0.3s) trước khi thực hiện cử chỉ.");
+                Say.It("Xòe bàn tay ra trước đã.", "Open your palm first."));
         }
 
         // Check active swipe window right after leaving neutral (200..600 ms)
@@ -444,7 +444,7 @@ public sealed class GestureFsm
                 CoachFeedbackState.Ready,
                 true,
                 GestureId.None,
-                "Đưa bàn tay về tư thế xòe (neutral) để thực hiện cử chỉ tiếp theo.");
+                Say.It("Xòe tay lại rồi làm động tác kế tiếp.", "Open your palm again before the next move."));
         }
 
         // 3. Click / Safe Timed Drag priority (Pinch from stable armed Point)
@@ -453,7 +453,7 @@ public sealed class GestureFsm
             if (!activeProfile.Actions.TryGetValue("pinch", out var pinchBind) ||
                 pinchBind.Primary is not (ActionType.LeftClick or ActionType.RightClick or ActionType.DoubleClick))
             {
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, "Profile hiện tại không bật click chuột.");
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, Say.It("Ứng dụng này chưa dùng động tác chụm.", "Pinching is not used in this app."));
             }
 
             if (activeProfile.AllowSafeTimedDrag == true)
@@ -464,10 +464,10 @@ public sealed class GestureFsm
                                                (nowMs - _pointerStableSinceMs) >= PointerStableDwellForClickMs;
                     if (!pointerStableForDrag || !_pinchLatchReleased)
                     {
-                        return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, "Giữ ổn định mũi trỏ ≥0.2s trước khi bấm hoặc kéo.");
+                        return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, Say.It("Giữ yên ngón trỏ một chút rồi hãy chụm.", "Hold your finger still for a moment, then pinch."));
                     }
                     _dragCandidateStartMs = nowMs;
-                    return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, "Thả nhanh để Click, hoặc giữ 0.42s để bắt đầu Kéo-thả an toàn...");
+                    return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, Say.It("Mở ra ngay là bấm, giữ thêm là kéo.", "Let go now to click, keep holding to drag."));
                 }
 
                 var dragHoldRatio = Math.Clamp((nowMs - _dragCandidateStartMs) / TimedDragHoldEntryMs, 0.0, 1.0);
@@ -485,11 +485,11 @@ public sealed class GestureFsm
                         true,
                         _lastCursorNormX,
                         _lastCursorNormY,
-                        "Bắt đầu kéo-thả an toàn (giới hạn 8s).",
+                        Say.It("Bắt đầu kéo.", "Drag started."),
                         1.0);
                 }
 
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, "Đang chuẩn bị Kéo-thả...", dragHoldRatio);
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, Say.It("Giữ thêm chút nữa để kéo.", "Hold a little longer to drag."), dragHoldRatio);
             }
 
             // Default P0 atomic LeftClick mode (pointer updates suppressed during pinch)
@@ -498,17 +498,17 @@ public sealed class GestureFsm
 
             if (!_pinchLatchReleased)
             {
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, "Mở ngón cái và trỏ để nhả pinch trước lần click tiếp.");
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, Say.It("Mở hai ngón ra rồi chụm lại lần nữa.", "Open your fingers, then pinch again."));
             }
 
             if (!pointerWasStable)
             {
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, "Giữ ổn định mũi trỏ ≥0.2s trước khi chụm click.");
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, Say.It("Giữ yên ngón trỏ một chút rồi hãy chụm.", "Hold your finger still for a moment, then pinch."));
             }
 
             if (nowMs - _lastClickMs < ClickCooldownMs)
             {
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, "Đang trong thời gian chống lặp click.");
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Pinch, Say.It("Chậm lại một nhịp.", "Slow down a beat."));
             }
 
             _pinchLatchReleased = false;
@@ -536,7 +536,7 @@ public sealed class GestureFsm
             if (hasScroll && hasVictory)
             {
                 // Fail closed on ambiguous configuration
-                return GestureFsmDecision.None(CoachFeedbackState.Blocked, true, GestureId.None, "Xung đột cấu hình cử chỉ hai ngón.");
+                return GestureFsmDecision.None(CoachFeedbackState.Blocked, true, GestureId.None, Say.It("Hai ngón đang được giao hai việc. Vào chỉnh lại ứng dụng này.", "Two fingers have two jobs here. Edit this app to pick one."));
             }
 
             if (hasScroll)
@@ -556,10 +556,10 @@ public sealed class GestureFsm
                         IsArmed: true,
                         NormalizedCursorX: null,
                         NormalizedCursorY: null,
-                        DiagnosticReasonVi: scrollAct == ActionType.ScrollUp ? "Cuộn lên." : "Cuộn xuống.");
+                        DiagnosticReasonVi: scrollAct == ActionType.ScrollUp ? Say.It("Cuộn lên.", "Scrolled up.") : Say.It("Cuộn xuống.", "Scrolled down."));
                 }
 
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.TwoFingerScroll, "Di chuyển hai ngón lên/xuống để cuộn.");
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.TwoFingerScroll, Say.It("Đưa hai ngón lên hoặc xuống để cuộn.", "Move two fingers up or down to scroll."));
             }
 
             if (hasVictory && nowMs >= _cooldownUntilMs)
@@ -573,10 +573,10 @@ public sealed class GestureFsm
                 }
                 else if (poseHoldMs >= VictoryHoldMs)
                 {
-                    return FireDiscrete(victoryBind!.Primary, GestureId.VictoryHold, nowMs, "Phát / Tạm dừng media.");
+                    return FireDiscrete(victoryBind!.Primary, GestureId.VictoryHold, nowMs, Say.It("Phát hoặc dừng.", "Played or paused."));
                 }
 
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.VictoryHold, "Giữ yên chữ V 0.4s để Phát/Tạm dừng.", poseHoldMs / VictoryHoldMs);
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.VictoryHold, Say.It("Giữ yên chữ V thêm chút nữa.", "Keep the V still a little longer."), poseHoldMs / VictoryHoldMs);
             }
         }
 
@@ -595,15 +595,15 @@ public sealed class GestureFsm
                     _poseStartMs = nowMs;
                     _poseAnchorPalmX = smoothPalmX;
                     _poseAnchorPalmY = smoothPalmY;
-                    return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.PalmHoldMedia, "Giữ yên bàn tay 4 ngón (gập ngón cái) để Phát/Tạm dừng.", 0.0);
+                    return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.PalmHoldMedia, Say.It("Giữ yên bốn ngón, đừng đưa tay đi.", "Keep your four fingers still."), 0.0);
                 }
 
                 if (poseHoldMs >= PalmHoldMediaMs)
                 {
-                    return FireDiscrete(palmBind.Primary, GestureId.PalmHoldMedia, nowMs, "Phát / Tạm dừng media (phiên toàn cục OS).");
+                    return FireDiscrete(palmBind.Primary, GestureId.PalmHoldMedia, nowMs, Say.It("Phát hoặc dừng.", "Played or paused."));
                 }
 
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.PalmHoldMedia, "Đang giữ tư thế media trình duyệt...", poseHoldMs / PalmHoldMediaMs);
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.PalmHoldMedia, Say.It("Giữ yên bốn ngón thêm chút nữa.", "Keep your four fingers still a little longer."), poseHoldMs / PalmHoldMediaMs);
             }
         }
 
@@ -622,9 +622,9 @@ public sealed class GestureFsm
                         thumbBind.Primary,
                         gid,
                         nowMs,
-                        feat.Pose == DetectedPose.ThumbUp ? "Tăng âm lượng." : "Giảm âm lượng.");
+                        feat.Pose == DetectedPose.ThumbUp ? Say.It("To tiếng hơn.", "Louder.") : Say.It("Nhỏ tiếng hơn.", "Quieter."));
                 }
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, gid, "Giữ tư thế ngón cái 0.4s...", poseHoldMs / ThumbHoldMs);
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, gid, Say.It("Giữ ngón cái thêm chút nữa.", "Keep your thumb there a little longer."), poseHoldMs / ThumbHoldMs);
             }
         }
 
@@ -643,7 +643,7 @@ public sealed class GestureFsm
 
             if (!hasMoveCursor && !isLaser && !isSpotlight)
             {
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Point, "Profile hiện tại không bật di chuyển chuột hoặc tia Laser/Spotlight.");
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Point, Say.It("Ứng dụng này chưa dùng động tác trỏ.", "Pointing is not used in this app."));
             }
 
             var (mappedX, mappedY) = LandmarkGeometry.MapRoiToUnitScreen(
@@ -668,7 +668,7 @@ public sealed class GestureFsm
 
             if (poseHoldMs < PointHoldMs)
             {
-                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Point, "Đang ổn định mũi trỏ...", poseHoldMs / PointHoldMs);
+                return GestureFsmDecision.None(CoachFeedbackState.Armed, true, GestureId.Point, Say.It("Trỏ và giữ yên một chút.", "Point and hold still for a moment."), poseHoldMs / PointHoldMs);
             }
 
             _pointReady = true;
@@ -679,8 +679,8 @@ public sealed class GestureFsm
                     ? ActionType.SpotlightPointer
                     : (isLaser ? ActionType.LaserPointer : ActionType.MoveCursor);
                 var diag = isSpotlight
-                    ? "Đang chiếu Đèn rọi Spotlight trình chiếu."
-                    : (isLaser ? "Đang chiếu tia Laser trình chiếu." : "Di chuyển con trỏ.");
+                    ? Say.It("Đang rọi đèn.", "Spotlight is on.")
+                    : (isLaser ? Say.It("Đang chỉ chấm đỏ.", "Red dot is on.") : Say.It("Đang di chuột.", "Moving the pointer."));
                 return new GestureFsmDecision(
                     Action: outAction,
                     FiredGesture: GestureId.Point,
@@ -712,14 +712,14 @@ public sealed class GestureFsm
             else if ((nowMs - _customPoseStartMs) >= CustomPoseHoldMs)
             {
                 _customPoseCandidateId = null;
-                return FireDiscrete(customAct, GestureId.CustomPersonalPose, nowMs, $"Tư thế cá nhân: {matchedCustom.Name}");
+                return FireDiscrete(customAct, GestureId.CustomPersonalPose, nowMs, Say.It($"{matchedCustom.Name}.", $"{matchedCustom.Name}."));
             }
 
             return GestureFsmDecision.None(
                 CoachFeedbackState.Armed,
                 true,
                 GestureId.CustomPersonalPose,
-                $"Đang giữ tư thế cá nhân '{matchedCustom.Name}'...",
+                Say.It($"Giữ yên \"{matchedCustom.Name}\" thêm chút nữa.", $"Keep \"{matchedCustom.Name}\" still a little longer."),
                 (nowMs - _customPoseStartMs) / CustomPoseHoldMs);
         }
 
@@ -795,10 +795,10 @@ public sealed class GestureFsm
 
         if (!activeProfile.Actions.TryGetValue(key, out var bind) || bind.Primary == ActionType.NoAction)
         {
-            return GestureFsmDecision.None(CoachFeedbackState.Armed, true, gid, "Cử chỉ vuốt không được bật ở profile này.");
+            return GestureFsmDecision.None(CoachFeedbackState.Armed, true, gid, Say.It("Ứng dụng này chưa dùng động tác vẫy.", "Waving is not used in this app."));
         }
 
-        return FireDiscrete(bind.Primary, gid, nowMs, isRight ? "Vuốt sang phải." : "Vuốt sang trái.");
+        return FireDiscrete(bind.Primary, gid, nowMs, isRight ? Say.It("Vẫy sang phải.", "Waved right.") : Say.It("Vẫy sang trái.", "Waved left."));
     }
 
     private GestureFsmDecision FireDiscrete(ActionType action, GestureId gesture, double nowMs, string labelVi)

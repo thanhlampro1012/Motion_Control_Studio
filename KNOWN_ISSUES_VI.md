@@ -1,39 +1,23 @@
-# Giới Hạn Đã Biết & Hướng Dẫn Khắc Phục — Motion Control Studio (v1.0 Pre-Release)
+# Những chỗ còn hạn chế
 
-Tài liệu này liệt kê trung thực các giới hạn thiết kế an toàn và cách xử lý tình huống thực tế trên Windows 11 x64 trước khi sử dụng.
+Bản này là bản thử (pre-release). Các bài kiểm thử tự động đã qua, nhưng nó mới được thử với ít webcam thật.
 
----
+## Cố ý như vậy
 
-## 1. Giới hạn an toàn có chủ đích (By Design)
+- **Chỉ có một phím tắt.** Ứng dụng tự biết bạn đang ở PowerPoint hay trình duyệt, nên không cần phím cho từng nơi.
+- **Không điều khiển cửa sổ quản trị, màn hình khóa và trò chơi có chống gian lận.** Windows không cho, và ứng dụng cũng không tìm cách lách.
+- **Camera không tự bật lại** sau khi khóa máy, gập máy hoặc khởi động lại.
+- **Tay chưa dùng được ở ứng dụng lạ** cho tới khi bạn bật ứng dụng đó ở trang **Dùng ở đâu**.
 
-1. **Một phím tắt tổng duy nhất (`Ctrl + Alt + M` mặc định):**
-   - Ứng dụng không tạo nhiều phím tắt toàn cục cho từng chế độ nhằm tránh xung đột với phần mềm khác trên Windows. Khi bật (`ON`), ứng dụng tự động chọn đúng Profile theo cửa sổ bạn đang làm việc.
-2. **Không điều khiển cửa sổ quyền Admin (UAC), Màn hình khóa hoặc Game có Anti-Cheat:**
-   - Motion Control Studio luôn chạy ở quyền người dùng chuẩn (`asInvoker`, Non-Admin). Theo kiến trúc bảo mật UIPI của Windows, ứng dụng không tiêm phím/chuột vào Task Manager, Registry Editor, hộp thoại UAC hoặc game chống gian lận. Thanh HUD sẽ báo rõ: *"Tạm ngừng thao tác — cửa sổ quyền quản trị"* hoặc *"ứng dụng chưa cấp phép"*.
-3. **Không tự bật lại Camera sau khi Sleep / Lock màn hình / Khởi động máy:**
-   - Vì quyền riêng tư tuyệt đối, mỗi khi khóa máy (`Win + L`), gập màn hình laptop hoặc khởi động lại Windows, ứng dụng luôn tự động về trạng thái **`OFF` (nhả hoàn toàn webcam)**. Bạn nhấn phím tắt tổng khi muốn bắt đầu dùng lại.
-4. **Media trên Trình duyệt mặc định dùng Phiên Toàn Cục OS (trừ khi bật tiện ích mở rộng cục bộ):**
-   - Khi chưa cài tiện ích mở rộng cục bộ `browser-extension/`, lệnh Phát/Dừng media điều khiển phiên media đang hoạt động của Windows (Global Media Session). Nếu muốn điều khiển chính xác từng tab YouTube / Google Slides / Canva mà không phụ thuộc phiên toàn cục, hãy nạp thư mục `browser-extension/` vào Edge/Chrome và bấm **Đăng ký Edge/Chrome 1-chạm** trong tab `Cài đặt & Dữ liệu` (giao tiếp qua Named Pipe nội bộ, 0 mở cổng mạng).
+## Có thể gặp
 
----
+- **Windows hỏi lại khi mở lần đầu**, vì ứng dụng chưa có chữ ký số. Tải từ trang Releases và so mã trong `SHA256SUMS.txt`. Đừng tắt Windows Defender, đừng chạy bằng quyền quản trị.
+- **Bản lite báo thiếu .NET.** Chạy `KIEM_TRA_RUNTIME_LITE.cmd` để xem cách cài, hoặc dùng bản standalone.
+- **Zoom, Teams đang giữ camera.** Phần lớn webcam chỉ cho một ứng dụng dùng một lúc.
+- **Ngồi quay lưng ra cửa sổ nắng.** Tay tối đen thì máy không đọc được, dù đã bật **Nhìn rõ hơn khi phòng tối**.
+- **Phát, dừng nhạc trong trình duyệt nhầm sang Spotify.** Windows chỉ biết một chỗ đang phát nhạc. Cài tiện ích trình duyệt trong thư mục `browser-extension` để chọn đúng thẻ.
+- **Đổi camera, tay hay dùng, khoảng tay hoặc danh sách ứng dụng lúc đang bật** thì camera tắt để nhận thay đổi, rồi có nút **Bật lại**. Các chỉnh sửa khác áp dụng ngay.
 
-## 2. Lưu ý môi trường & phần cứng
+## Khi tệp cài đặt hỏng
 
-- **Thông báo Windows SmartScreen khi mở lần đầu:**
-  - Gói ZIP miễn phí chưa gắn chứng chỉ ký số EV thương mại có thể hiển thị hộp thoại SmartScreen. Hãy kiểm tra mã băm `SHA-256` khớp với tệp `SHA256SUMS.txt` từ trang phát hành chính thức trước khi chạy. **Tuyệt đối không tắt Windows Defender / SmartScreen hay chạy bằng quyền Administrator.**
-- **Bản `Lite` báo thiếu `.NET Desktop Runtime 10 x64`:**
-  - Nếu máy bạn chưa cài sẵn `.NET 10 Desktop Runtime x64`, hãy chạy `KIEM_TRA_RUNTIME_LITE.cmd` để xem hướng dẫn tải trực tiếp từ Microsoft, hoặc dùng gói **`Standalone`** (đã tích hợp trọn bộ, giải nén chạy ngay).
-- **Ánh sáng phòng quá tối hoặc ngược sáng mạnh từ cửa sổ phía sau lưng:**
-  - Dù ứng dụng đã có bộ cân bằng sáng tự động `CLAHE` trong RAM khi thiếu sáng (`luma < 52`), việc ngồi quay lưng thẳng vào cửa sổ nắng gắt vẫn có thể làm bóng bàn tay bị đen đặc. Hãy mở **Hiệu chỉnh & Tập cử chỉ (Dry-run)** để xem chỉ số **Chẩn đoán ánh sáng** và xoay nhẹ góc webcam.
-- **Webcam đang bị chiếm bởi Zoom / Teams / Google Meet:**
-  - Trên Windows, phần lớn webcam UVC chỉ cho phép 1 tiến trình giữ luồng phần cứng tại một thời điểm. Nếu webcam đang dùng họp trực tuyến, ứng dụng sẽ báo `CAMERA_BUSY` và khóa thao tác an toàn thay vì tranh chấp driver.
-
----
-
-## 3. Khôi phục cấu hình & Gỡ cài đặt sạch
-
-- **Tự phục hồi khi tệp cấu hình lỗi:** Nếu `settings.json` hoặc `profiles.json` bị sửa tay sai cú pháp, ứng dụng tự động cách ly tệp lỗi sang `*.corrupt.<timestamp>.json` và khôi phục bản `.bak` an toàn gần nhất kèm thông báo rõ ràng.
-- **Gỡ bỏ hoàn toàn:**
-  1. Mở tab `Cài đặt & Dữ liệu` → bấm **Gỡ sạch lối tắt & đăng ký** (hoặc chạy `MotionControlStudio.exe --uninstall-cleanup`).
-  2. Thoát hẳn ứng dụng từ khay hệ thống.
-  3. Xóa thư mục ứng dụng đã giải nén (và xóa `%LOCALAPPDATA%\MotionControlStudio` nếu muốn xóa cả cấu hình cá nhân).
+Ứng dụng tự cất tệp hỏng sang `*.corrupt.<thời gian>.json`, lấy lại bản sao gần nhất và báo cho bạn biết.

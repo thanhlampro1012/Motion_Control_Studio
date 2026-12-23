@@ -916,16 +916,45 @@ public sealed class CompetitiveFeaturesTests : IDisposable
         File.Delete(Path.Combine(nativeDir, "motion_worker_native.exe"));
         Assert.Equal("python", WorkerExecutableLocator.ResolveForEngine("auto", fakeAppDir).EngineKind);
         Assert.Throws<FileNotFoundException>(() => WorkerExecutableLocator.ResolveForEngine("native", fakeAppDir));
+    }
 
-        // 3) Verify Strings.vi.xaml and Strings.en.xaml have 100% identical key parity!
-        var repoRoot = FindRepoRoot();
-        var viXml = System.Xml.Linq.XDocument.Load(Path.Combine(repoRoot, "src", "MotionControl.App", "Resources", "Strings.vi.xaml"));
-        var enXml = System.Xml.Linq.XDocument.Load(Path.Combine(repoRoot, "src", "MotionControl.App", "Resources", "Strings.en.xaml"));
-        var xKey = System.Xml.Linq.XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml");
-        var viKeys = viXml.Root!.Elements().Select(e => e.Attribute(xKey)!.Value).OrderBy(k => k).ToList();
-        var enKeys = enXml.Root!.Elements().Select(e => e.Attribute(xKey)!.Value).OrderBy(k => k).ToList();
-        Assert.True(viKeys.Count >= 70, $"Expected >=70 localized string keys, found {viKeys.Count}");
-        Assert.Equal(viKeys, enKeys);
+    [Fact]
+    public void EveryVietnameseSentenceInTheApp_AlsoHasAnEnglishOne()
+    {
+        var src = Path.Combine(FindRepoRoot(), "src");
+        var vietnamese = new System.Text.RegularExpressions.Regex("[ăâđêôơưĂÂĐÊÔƠƯà-ãè-éì-íò-õù-úýÀ-ÃÈ-ÉÌ-ÍÒ-ÕÙ-ÚÝĩũ\\u1EA0-\\u1EF9]");
+        var strings = new System.Text.RegularExpressions.Regex("\\$?\"(?:[^\"\\\\\\n]|\\\\.)*\"");
+        // The language picker names each language in itself; the labels below are matched against, not shown.
+        string[] own = ["Tiếng Việt", "Ngôn ngữ, Language"];
+        var missing = new List<string>();
+        var seen = 0;
+        // Core is left out: it holds preset names stored on disk and messages for the log; what it shows goes through DisplayName and Say.It.
+        foreach (var file in new[] { "MotionControl.App", "MotionControl.Windows", "MotionControl.Storage", "MotionControl.WorkerHost" }
+                     .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(src, folder), "*.*", SearchOption.AllDirectories))
+                     .Where(f => (f.EndsWith(".cs") || f.EndsWith(".xaml")) && !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)))
+        {
+            var number = 0;
+            foreach (var line in File.ReadLines(file))
+            {
+                number++;
+                var code = System.Text.RegularExpressions.Regex.Replace(line, @"(^|\s)//.*$|<!--.*?-->|^\s*///.*$", "");
+                if (!vietnamese.IsMatch(code))
+                    continue;
+                foreach (System.Text.RegularExpressions.Match m in strings.Matches(code))
+                {
+                    if (!vietnamese.IsMatch(m.Value) || own.Any(o => m.Value.Contains(o)))
+                        continue;
+                    seen++;
+                    var rest = code[(m.Index + m.Length)..];
+                    var paired = code[..m.Index].Contains("Say.It(") && System.Text.RegularExpressions.Regex.IsMatch(rest, "^\\s*,\\s*[^\\s)]")
+                        || m.Value.Contains("{v:T '") && System.Text.RegularExpressions.Regex.IsMatch(m.Value, "'\\s*,\\s*'[^']");
+                    if (!paired)
+                        missing.Add($"{Path.GetFileName(file)}:{number}: {code.Trim()}");
+                }
+            }
+        }
+        Assert.True(seen > 150, $"only {seen} sentences were found, so this check is not looking in the right place");
+        Assert.True(missing.Count == 0, string.Join("\n", missing));
     }
 
     private static string FindRepoRoot()

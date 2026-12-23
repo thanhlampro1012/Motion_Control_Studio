@@ -41,7 +41,7 @@ Bộ **Multi-File Manifest v1.6.0 (4 tệp chuẩn `microsoft/winget-pkgs` gồm
 Toàn bộ gói MV3 song ngữ (`_locales/vi` + `_locales/en`), 3 ảnh đồ họa đúng chuẩn kích thước Partner Center (`300×300`, `440×280`, `1280×800`) và văn bản giải trình quyền/hướng dẫn reviewer đều đã chuẩn bị sẵn tại **[packaging/edge-store/EDGE_STORE_LISTING.md](../packaging/edge-store/EDGE_STORE_LISTING.md)**:
 
 - Đăng nhập https://partner.microsoft.com/dashboard/microsoftedge/overview → **Create new extension**.
-- Tải lên `artifacts\edge-store-upload\MotionControlStudio-browser-extension-v1.0.1.zip` (hoặc tệp ZIP tương ứng từ Releases) + 3 ảnh trong `packaging\edge-store\`.
+- Tải lên `artifacts\edge-store-upload\MotionControlStudio-browser-extension-v1.0.2.zip` (hoặc tệp ZIP tương ứng từ Releases) + 3 ảnh trong `packaging\edge-store\`.
 - Copy-paste mô tả VI/EN, `Privacy Policy URL` (`PRIVACY.md`) và mục `Notes for certification` từ [EDGE_STORE_LISTING.md](../packaging/edge-store/EDGE_STORE_LISTING.md) rồi bấm **Publish**.
 
 ---

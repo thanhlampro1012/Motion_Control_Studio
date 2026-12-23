@@ -1,7 +1,7 @@
 # Microsoft Edge Add-ons Store — Hồ Sơ Nộp Sẵn Copy-Paste (0đ Miễn Phí)
 
 Truy cập **Microsoft Partner Center (Edge Add-ons)**: https://partner.microsoft.com/dashboard/microsoftedge/overview  
-Đăng nhập tài khoản Microsoft cá nhân → **Create new extension** → tải lên gói ZIP **`MotionControlStudio-browser-extension-v1.0.1.zip`** (hoặc nén thư mục `browser-extension/`).
+Đăng nhập tài khoản Microsoft cá nhân → **Create new extension** → tải lên gói ZIP **`MotionControlStudio-browser-extension-v1.0.2.zip`** (hoặc nén thư mục `browser-extension/`).
 
 ---
 
@@ -24,44 +24,42 @@ Truy cập **Microsoft Partner Center (Edge Add-ons)**: https://partner.microsof
 
 ### English (`en-US`) — Short Description (≤132 chars)
 ```text
-Control active video tabs, lectures & Google Slides hands-free via Motion Control Studio local Native Messaging (100% Offline).
+Wave to pause or play the tab that has sound, and to turn Google Slides. Needs the free Motion Control Studio app.
 ```
 
 ### English (`en-US`) — Full Description
 ```text
-Motion Control Studio — Local Tab Bridge connects your browser directly to the free, open-source Motion Control Studio desktop app on Windows 11 using Chrome/Edge Native Messaging (local Windows Named Pipe).
+Motion Control Studio lets you control Windows with your hand and a webcam. This extension tells it which browser tab you mean.
 
-Key features:
-• Target the exact active or audible video tab (YouTube, Vimeo, online lectures) for hands-free Play/Pause and Next/Previous.
-• Advance slides smoothly in Google Slides, Canva, or web presentations using hand gestures.
-• Smooth hands-free page scrolling while reading long articles or PDFs.
-• Built-in 1-click Extension ID copy popup for fast local pairing with Motion Control Studio.
+With the extension you can:
+- pause and play the tab that has sound, even while you are working in another window
+- jump 10 seconds forward or back in a video
+- turn slides in Google Slides and other web presentations
+- scroll a long page
 
-Strict Privacy & Security Guarantee:
-• 100% Offline — makes ZERO outbound HTTP, WebSocket, or cloud network requests.
-• Collects ZERO browsing history, URLs, page content, or telemetry.
-• Open-source MIT License: https://github.com/thanhlampro1012/Motion_Control_Studio
+To connect, click the extension, copy the code, and paste it in the app under Settings.
+
+The extension talks only to the app on your PC. It makes no network requests and keeps no record of the pages you visit. The source code is open under the MIT licence: https://github.com/thanhlampro1012/Motion_Control_Studio
 ```
 
 ### Tiếng Việt (`vi-VN`) — Mô tả ngắn
 ```text
-Điều khiển tab video/bài giảng và Google Slides rảnh tay qua cầu nối Native Messaging cục bộ của Motion Control Studio (100% Offline).
+Vẫy tay để dừng, phát đúng thẻ đang có tiếng và lật Google Slides. Cần ứng dụng miễn phí Motion Control Studio.
 ```
 
 ### Tiếng Việt (`vi-VN`) — Mô tả đầy đủ
 ```text
-Motion Control Studio — Cầu nối Tab Cục bộ kết nối trình duyệt với ứng dụng Windows miễn phí Motion Control Studio thông qua giao thức Native Messaging cục bộ (Windows Named Pipe — hoàn toàn không mở cổng mạng).
+Motion Control Studio cho bạn điều khiển Windows bằng tay trước webcam. Tiện ích này giúp ứng dụng biết bạn đang nói tới thẻ nào trong trình duyệt.
 
-Tính năng nổi bật:
-• Điều khiển chính xác tab đang phát video (YouTube, bài giảng trực tuyến) để Phát/Tạm dừng, Qua bài rảnh tay.
-• Chuyển trang mượt trên Google Slides và bài thuyết trình nền web.
-• Cuộn mượt tài liệu dài và bài báo bằng cử chỉ 2 ngón tay.
-• Cửa sổ Popup tích hợp nút sao chép nhanh Extension ID để ghép nối 1-chạm trong ứng dụng.
+Có tiện ích, bạn có thể:
+- dừng và phát đúng thẻ đang có tiếng, kể cả khi đang làm ở cửa sổ khác
+- tua tới, tua lại 10 giây
+- lật Google Slides và các trang trình chiếu trên web
+- cuộn trang dài
 
-Cam kết Quyền riêng tư tuyệt đối:
-• 100% Ngoại tuyến — KHÔNG gửi bất kỳ yêu cầu mạng nào ra máy chủ bên ngoài.
-• KHÔNG thu thập lịch sử duyệt web, URL hay bất kỳ dữ liệu cá nhân nào.
-• Mã nguồn mở MIT: https://github.com/thanhlampro1012/Motion_Control_Studio
+Để nối, bấm vào tiện ích, chép mã, rồi dán vào phần Cài đặt của ứng dụng.
+
+Tiện ích chỉ nói chuyện với ứng dụng trên máy bạn. Nó không gửi gì lên mạng và không ghi lại trang bạn xem. Mã nguồn mở theo giấy phép MIT: https://github.com/thanhlampro1012/Motion_Control_Studio
 ```
 
 ---
@@ -81,6 +79,6 @@ Permission Justification:
 How to Test:
 1. Install Motion Control Studio (Windows 11 x64) from https://github.com/thanhlampro1012/Motion_Control_Studio/releases (no admin privileges required).
 2. Click the extension toolbar icon to open the popup and copy the 32-character Extension ID.
-3. In Motion Control Studio -> Settings & Data -> paste the Extension ID and click "1-Click Register Edge/Chrome" + enable Browser Bridge.
+3. In Motion Control Studio, open Settings, turn on the browser connection and paste the code.
 4. Even without the desktop companion installed, the popup opens cleanly and displays the Extension ID with zero errors.
 ```

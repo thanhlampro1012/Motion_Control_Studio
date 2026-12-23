@@ -113,20 +113,20 @@ public sealed class IpcFreshnessTracker
 
             if (_session is null || !string.Equals(result.Session, _session, StringComparison.Ordinal))
             {
-                rejectReason = "Kết quả từ phiên worker cũ bị loại bỏ.";
+                rejectReason = Say.It("Hình từ camera tới trễ. Đang chờ bắt kịp.", "The camera is running late. Catching up.");
                 return false;
             }
 
             if (result.Seq <= _lastSeq)
             {
-                rejectReason = "Số thứ tự seq không tăng nghiêm ngặt.";
+                rejectReason = Say.It("Hình từ camera tới trễ. Đang chờ bắt kịp.", "The camera is running late. Catching up.");
                 return false;
             }
 
             if (!double.IsFinite(result.WorkerSendMs) || !double.IsFinite(result.CaptureAgeMs) ||
                 result.CaptureAgeMs < 0.0 || result.WorkerSendMs < _lastWorkerSendMs)
             {
-                rejectReason = "Dấu thời gian worker không đơn điệu hoặc không hợp lệ.";
+                rejectReason = Say.It("Hình từ camera tới trễ. Đang chờ bắt kịp.", "The camera is running late. Catching up.");
                 return false;
             }
 
@@ -135,7 +135,7 @@ public sealed class IpcFreshnessTracker
 
             if (!_hasValidSync || (hostDispatchNowMs - _lastSyncHostMs) > MaxSyncAgeMs)
             {
-                rejectReason = "Chưa đồng bộ độ tươi IPC (ping/pong).";
+                rejectReason = Say.It("Camera vừa bật, đợi một chút.", "The camera just started. One moment.");
                 return false;
             }
 
@@ -145,14 +145,14 @@ public sealed class IpcFreshnessTracker
 
             if (!double.IsFinite(upperAge) || minPossibleAge < -15.0)
             {
-                rejectReason = "Sai lệch đồng hồ đơn điệu vượt ngưỡng an toàn.";
+                rejectReason = Say.It("Hình từ camera tới trễ. Đang chờ bắt kịp.", "The camera is running late. Catching up.");
                 return false;
             }
 
             estimatedUpperAgeMs = Math.Max(0.0, upperAge);
             if (estimatedUpperAgeMs > MaxAllowedUpperAgeMs)
             {
-                rejectReason = $"Dữ liệu trễ quá ngưỡng an toàn ({estimatedUpperAgeMs:F0} ms > {MaxAllowedUpperAgeMs:F0} ms).";
+                rejectReason = Say.It("Hình từ camera tới trễ. Đang chờ bắt kịp.", "The camera is running late. Catching up.");
                 return false;
             }
 

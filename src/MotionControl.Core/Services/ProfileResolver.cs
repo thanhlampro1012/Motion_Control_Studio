@@ -32,22 +32,22 @@ public static class ProfileResolver
 
         if (foreground.IsSecureOrLockedDesktop)
         {
-            return new ProfileResolution(safeProfile, true, "Tạm ngừng thao tác – màn hình bảo mật / khóa máy.");
+            return new ProfileResolution(safeProfile, true, Say.It("Máy đang khóa.", "The PC is locked."));
         }
 
         if (foreground.IsOwnApplication)
         {
-            return new ProfileResolution(safeProfile, true, "Tạm ngừng thao tác trên cửa sổ cấu hình Motion Control Studio.");
+            return new ProfileResolution(safeProfile, true, Say.It("Đang ở trong Motion Control. Mở ứng dụng khác để dùng tay.", "You are in Motion Control. Switch to another app to use your hand."));
         }
 
         if (foreground.IsElevated)
         {
-            return new ProfileResolution(safeProfile, true, "Tạm ngừng thao tác – ứng dụng quyền quản trị (UIPI).");
+            return new ProfileResolution(safeProfile, true, Say.It("Ứng dụng này chạy quyền quản trị nên Windows không cho điều khiển.", "This app runs as administrator, so Windows will not allow it."));
         }
 
         if (foreground.WindowHandle == 0 || string.IsNullOrWhiteSpace(foreground.ProcessName))
         {
-            return new ProfileResolution(safeProfile, true, "Không xác định được cửa sổ đang hoạt động.");
+            return new ProfileResolution(safeProfile, true, Say.It("Chưa có cửa sổ nào đang mở.", "No window is active."));
         }
 
         var baseName = NormalizeProcessBaseName(foreground.ProcessName);
@@ -87,13 +87,13 @@ public static class ProfileResolver
                 return new ProfileResolution(
                     safeProfile,
                     true,
-                    "Tạm ngừng thao tác – ứng dụng toàn màn hình / trò chơi chưa được cấp phép.");
+                    Say.It("Ứng dụng toàn màn hình này chưa được bật.", "This full-screen app is not turned on."));
             }
 
             return new ProfileResolution(
                 safeProfile,
                 false,
-                "Ứng dụng chưa nằm trong danh sách cho phép (chế độ An toàn).");
+                Say.It("Ứng dụng này chưa được bật.", "This app is not turned on."));
         }
 
         if (!matchedProfile.Enabled)
@@ -101,7 +101,7 @@ public static class ProfileResolver
             return new ProfileResolution(
                 safeProfile,
                 false,
-                $"Profile '{matchedProfile.Name}' đang tắt – không gửi thao tác OS.");
+                Say.It($"\"{BuiltInProfileCatalog.DisplayName(matchedProfile)}\" đang tắt.", $"\"{BuiltInProfileCatalog.DisplayName(matchedProfile)}\" is off."));
         }
 
         return new ProfileResolution(matchedProfile, false, null);

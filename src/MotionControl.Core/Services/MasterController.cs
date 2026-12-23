@@ -42,8 +42,9 @@ public sealed class MasterController : IAsyncDisposable
     private MasterState _state = MasterState.Off;
     private TrackingSubstatus _substatus = TrackingSubstatus.None;
     private ErrorCode _lastError = ErrorCode.None;
-    private string _statusTextVi = "Đã tắt (Camera OFF)";
+    private string _statusTextVi = Say.It("Camera đang tắt.", "The camera is off.");
     private string? _lastActionTextVi;
+    private double _lastActionAtMs = -1.0;
     private CoachFeedbackState _coachState = CoachFeedbackState.Ready;
     private GestureId _activeCandidate = GestureId.None;
     private string? _blockedReasonVi;
@@ -77,6 +78,9 @@ public sealed class MasterController : IAsyncDisposable
 
     public event Action<MasterStatusSnapshot>? StatusChanged;
     public event Action<DryRunPreviewEvent>? DryRunFrameProcessed;
+
+    /// <summary>Raised for every camera result, also when no hand is visible (0 points). Never stored.</summary>
+    public event Action<HandSighting>? HandSeen;
     public event Action<LaserOverlayUpdate>? LaserOverlayUpdated;
     public Func<ActionType, bool>? BrowserExtensionInterceptor { get; set; }
 
@@ -127,7 +131,8 @@ public sealed class MasterController : IAsyncDisposable
                 LastIpcRttMs: _freshness.LastRttMs,
                 LastCaptureAgeMs: _lastCaptureAgeMs,
                 MeanLuma: _latestMeanLuma,
-                IsBatterySaverActive: _isBatterySaverActive);
+                IsBatterySaverActive: _isBatterySaverActive,
+                LastActionAgeMs: _lastActionAtMs < 0 ? double.MaxValue : Math.Max(0, _clock.MonotonicMs() - _lastActionAtMs));
         }
     }
 
@@ -137,12 +142,39 @@ public sealed class MasterController : IAsyncDisposable
         {
             if (_state is not MasterState.Off and not MasterState.Error)
             {
-                throw new InvalidOperationException("Chỉ được cập nhật cấu hình khi trạng thái tổng đang TẮT (OFF).");
+                throw new InvalidOperationException(Say.It("Tắt camera trước khi đổi mục này.", "Turn the camera off before changing this."));
             }
 
             _settings = newSettings.Clone();
             _profiles = newProfiles.Clone();
         }
+    }
+
+    /// <summary>
+    /// Takes over settings that are safe to change while the camera is on (look, sound, thresholds, privacy timers).
+    /// Returns false and changes nothing when the new settings need the camera to be restarted.
+    /// </summary>
+    public bool TryUpdateWhileRunning(AppSettings newSettings)
+    {
+        lock (_stateGate)
+        {
+            if (_state is not MasterState.On and not MasterState.Calibrating || !SameCameraSetup(_settings, newSettings))
+                return false;
+
+            _settings = newSettings.Clone();
+            return true;
+        }
+    }
+
+    private static bool SameCameraSetup(AppSettings a, AppSettings b)
+    {
+        static string Core(AppSettings s) => System.Text.Json.JsonSerializer.Serialize(new
+        {
+            s.Camera, s.Quality, s.PreferredHand, s.Mirror, s.Calibration.Roi, s.Calibration.MonitorId, s.CustomPoses,
+            s.EnableTwoHandGestures, LowLight = s.EnableLowLightBoost ?? true, Battery = s.AutoBatterySaverEnabled ?? true,
+            Engine = s.WorkerEngine ?? "auto", s.DefaultProfileId, s.SchemaVersion
+        });
+        return Core(a) == Core(b);
     }
 
     /// <summary>
@@ -208,7 +240,7 @@ public sealed class MasterController : IAsyncDisposable
         await _lifecycleLock.WaitAsync().ConfigureAwait(false);
         try
         {
-            await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, "Đã tắt (Camera OFF)").ConfigureAwait(false);
+            await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, Say.It("Camera đang tắt.", "The camera is off.")).ConfigureAwait(false);
         }
         finally
         {
@@ -298,13 +330,13 @@ public sealed class MasterController : IAsyncDisposable
         {
             if (!_desiredOn)
             {
-                await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, "Đã tắt (Camera OFF)").ConfigureAwait(false);
+                await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, Say.It("Camera đang tắt.", "The camera is off.")).ConfigureAwait(false);
                 return;
             }
 
             if (_activeWorker is not null)
             {
-                await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, "Khởi động lại phiên...").ConfigureAwait(false);
+                await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, Say.It("Đang mở lại camera.", "Restarting the camera.")).ConfigureAwait(false);
             }
 
             var gen = Interlocked.Increment(ref _generation);
@@ -320,7 +352,7 @@ public sealed class MasterController : IAsyncDisposable
                 MasterState.Starting,
                 TrackingSubstatus.None,
                 ErrorCode.None,
-                dryRunCalibration ? "Đang mở camera (Chế độ tập thử / Hiệu chỉnh)..." : "Đang khởi động nhận diện...");
+                dryRunCalibration ? Say.It("Đang mở camera.", "Opening the camera.") : Say.It("Đang mở camera.", "Opening the camera."));
 
             AppSettings settingsSnapshot;
             lock (_stateGate)
@@ -404,7 +436,7 @@ public sealed class MasterController : IAsyncDisposable
             }
             catch (OperationCanceledException)
             {
-                await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, "Đã hủy khởi động (Camera OFF)").ConfigureAwait(false);
+                await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, Say.It("Camera đang tắt.", "The camera is off.")).ConfigureAwait(false);
                 return;
             }
             catch (Exception ex)
@@ -412,7 +444,7 @@ public sealed class MasterController : IAsyncDisposable
                 await TearDownWorkerLockedAsync(
                     MasterState.Error,
                     ErrorCode.WORKER_EXITED,
-                    $"Không thể khởi chạy tiến trình worker: {ex.Message}").ConfigureAwait(false);
+                    Say.It($"Không mở được phần nhìn tay. {ex.Message}", $"The hand reader did not start. {ex.Message}")).ConfigureAwait(false);
                 return;
             }
 
@@ -423,7 +455,7 @@ public sealed class MasterController : IAsyncDisposable
 
             if (!_desiredOn || cts.IsCancellationRequested || gen != CurrentGeneration)
             {
-                await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, "Đã tắt (Camera OFF)").ConfigureAwait(false);
+                await TearDownWorkerLockedAsync(MasterState.Off, ErrorCode.None, Say.It("Camera đang tắt.", "The camera is off.")).ConfigureAwait(false);
                 return;
             }
 
@@ -442,7 +474,7 @@ public sealed class MasterController : IAsyncDisposable
                 await TearDownWorkerLockedAsync(
                     MasterState.Error,
                     ErrorCode.WORKER_TIMEOUT,
-                    "Quá thời gian chờ mở camera/model (8s). Đã dừng tiến trình an toàn.").ConfigureAwait(false);
+                    Say.It("Camera mở lâu quá nên đã dừng. Thử bật lại.", "The camera took too long, so it was stopped. Try again.")).ConfigureAwait(false);
                 return;
             }
 
@@ -461,14 +493,14 @@ public sealed class MasterController : IAsyncDisposable
                     MasterState.Calibrating,
                     TrackingSubstatus.NoHand,
                     ErrorCode.None,
-                    "Camera ĐANG BẬT — Chế độ Tập thử / Hiệu chỉnh (Không gửi lệnh OS)");
+                    Say.It("Camera đang bật để tập. Tay chưa điều khiển gì trên máy.", "The camera is on for practice. Nothing on your PC is controlled."));
             }
             else
             {
                 _dispatchEnabled = true;
                 var onMsg = _isBatterySaverActive
-                    ? "Đang bật (Camera ON · Tiết kiệm pin 12 FPS) — Đưa bàn tay xòe lên để bắt đầu"
-                    : "Đang bật (Camera ON) — Đưa bàn tay xòe lên để bắt đầu";
+                    ? Say.It("Camera đang bật, chạy nhẹ cho đỡ tốn pin. Xòe tay để bắt đầu.", "The camera is on, running light to save battery. Open your palm to start.")
+                    : Say.It("Camera đang bật. Xòe tay để bắt đầu.", "The camera is on. Open your palm to start.");
                 SetState(
                     MasterState.On,
                     TrackingSubstatus.NoHand,
@@ -508,7 +540,7 @@ public sealed class MasterController : IAsyncDisposable
             var nowMs = _clock.MonotonicMs();
             if (nowMs - _lastWorkerActivityHostMs > WorkerHeartbeatTimeoutMs)
             {
-                HandleRuntimeWorkerError(generation, ErrorCode.WORKER_TIMEOUT, "Worker không phản hồi nhịp tim >2s.");
+                HandleRuntimeWorkerError(generation, ErrorCode.WORKER_TIMEOUT, Say.It("Phần nhìn tay không trả lời.", "The hand reader stopped answering."));
                 break;
             }
 
@@ -580,6 +612,8 @@ public sealed class MasterController : IAsyncDisposable
         {
             return BuiltInProfileCatalog.CreateAllGestureCoachSandboxProfile();
         }
+        if (string.Equals(requestedId, Lessons.VictoryProfile, StringComparison.OrdinalIgnoreCase))
+            return BuiltInProfileCatalog.CreateVictoryPracticeProfile();
 
         var sourceProfiles = _dryRunTransientProfiles ?? _profiles;
         return sourceProfiles.Profiles.FirstOrDefault(p =>
@@ -654,6 +688,8 @@ public sealed class MasterController : IAsyncDisposable
             profilesSnap = _profiles;
         }
 
+        HandSeen?.Invoke(new HandSighting(ev.Points, _dryRunDraftMirror ?? settingsSnap.Mirror, ev.SecondPoints));
+
         if (dryRunCalibration)
         {
             AppSettings drySettings;
@@ -713,7 +749,7 @@ public sealed class MasterController : IAsyncDisposable
                         _fsm.NotifyPhysicalInputOverride(
                             hostNowMs,
                             GestureFsm.KeyboardAutoPauseMs,
-                            "Tạm nghỉ nhường bàn phím/chuột (1.5s); xòe tay để dùng lại.");
+                            Say.It("Bạn đang gõ phím nên tay tạm nghỉ. Xòe tay để dùng tiếp.", "You are typing, so your hand is resting. Open your palm to carry on."));
                     }
                 }
                 _lastObservedUserInputTick = currentInputTick.Value;
@@ -826,10 +862,10 @@ public sealed class MasterController : IAsyncDisposable
             }
 
             case ActionType.ZoomIn:
-                return _dispatchEnabled && _dispatcher.TryZoom(+1, approvedFg) ? "Phóng to (2 tay)" : null;
+                return _dispatchEnabled && _dispatcher.TryZoom(+1, approvedFg) ? Say.It("Phóng to", "Zoomed in") : null;
 
             case ActionType.ZoomOut:
-                return _dispatchEnabled && _dispatcher.TryZoom(-1, approvedFg) ? "Thu nhỏ (2 tay)" : null;
+                return _dispatchEnabled && _dispatcher.TryZoom(-1, approvedFg) ? Say.It("Thu nhỏ", "Zoomed out") : null;
 
             case ActionType.SafeDragStart:
             {
@@ -837,16 +873,16 @@ public sealed class MasterController : IAsyncDisposable
                 if (!_foregroundContext.IsWindowUnderCursorMatchingForeground(approvedFg, cursor))
                 {
                     _fsm.Reset("drag-target-mismatch");
-                    return "Đã chặn kéo-thả ngoài cửa sổ đang chọn";
+                    return Say.It("Chỗ đó thuộc cửa sổ khác nên không kéo", "That belongs to another window, so no drag");
                 }
                 return _dispatchEnabled && _dispatcher.TryBeginTimedDrag(approvedFg, cursor)
-                    ? "Đang kéo-thả an toàn (tối đa 8s)"
+                    ? Say.It("Đang kéo", "Dragging")
                     : null;
             }
 
             case ActionType.SafeDragEnd:
                 _ = _dispatcher.TryEndTimedDrag();
-                return "Đã nhả kéo-thả";
+                return Say.It("Đã thả ra", "Dropped");
 
             case ActionType.LeftClick:
             case ActionType.RightClick:
@@ -856,7 +892,7 @@ public sealed class MasterController : IAsyncDisposable
                 // Dual-target click guard: both foreground AND window under cursor must match approved target!
                 if (!_foregroundContext.IsWindowUnderCursorMatchingForeground(approvedFg, cursor))
                 {
-                    return "Đã chặn click ngoài cửa sổ đang chọn";
+                    return Say.It("Chỗ đó thuộc cửa sổ khác nên không bấm", "That belongs to another window, so no click");
                 }
 
                 bool clicked = decision.Action switch
@@ -880,20 +916,20 @@ public sealed class MasterController : IAsyncDisposable
             case ActionType.ScrollUp:
             {
                 var step = (int)Math.Round(120.0 * Math.Clamp(settings.ScrollSpeedMultiplier ?? 1.0, 0.5, 2.0));
-                return _dispatchEnabled && _dispatcher.TryScroll(+step, approvedFg) ? "Cuộn lên" : null;
+                return _dispatchEnabled && _dispatcher.TryScroll(+step, approvedFg) ? Say.It("Cuộn lên", "Scrolled up") : null;
             }
 
             case ActionType.ScrollDown:
             {
                 var step = (int)Math.Round(120.0 * Math.Clamp(settings.ScrollSpeedMultiplier ?? 1.0, 0.5, 2.0));
-                return _dispatchEnabled && _dispatcher.TryScroll(-step, approvedFg) ? "Cuộn xuống" : null;
+                return _dispatchEnabled && _dispatcher.TryScroll(-step, approvedFg) ? Say.It("Cuộn xuống", "Scrolled down") : null;
             }
 
             case ActionType.VolumeUp:
-                return _dispatchEnabled && _dispatcher.TryAdjustVolume(+3) ? "Âm lượng +3%" : null;
+                return _dispatchEnabled && _dispatcher.TryAdjustVolume(+3) ? Say.It("To tiếng hơn", "Louder") : null;
 
             case ActionType.VolumeDown:
-                return _dispatchEnabled && _dispatcher.TryAdjustVolume(-3) ? "Âm lượng -3%" : null;
+                return _dispatchEnabled && _dispatcher.TryAdjustVolume(-3) ? Say.It("Nhỏ tiếng hơn", "Quieter") : null;
 
             case ActionType.MediaPlayPause:
             case ActionType.MediaNext:
@@ -905,7 +941,7 @@ public sealed class MasterController : IAsyncDisposable
                     BrowserExtensionInterceptor is not null &&
                     BrowserExtensionInterceptor(decision.Action))
                 {
-                    return $"{FormatActionNameVi(decision.Action)} (Tab Trình duyệt)";
+                    return Say.It($"{FormatActionNameVi(decision.Action)} trong trình duyệt", $"{FormatActionNameVi(decision.Action)} in the browser");
                 }
 
                 return _dispatchEnabled && _dispatcher.TryMediaOrSlideAction(decision.Action, approvedFg)
@@ -949,7 +985,7 @@ public sealed class MasterController : IAsyncDisposable
         if (generation != CurrentGeneration || !_desiredOn)
             return;
 
-        HandleRuntimeWorkerError(generation, ErrorCode.WORKER_EXITED, $"Worker kết thúc bất ngờ (mã {exitCode}).");
+        HandleRuntimeWorkerError(generation, ErrorCode.WORKER_EXITED, Say.It($"Phần nhìn tay tự dừng (mã {exitCode}).", $"The hand reader quit (code {exitCode})."));
     }
 
     private async Task TearDownWorkerLockedAsync(MasterState finalState, ErrorCode err, string statusVi)
@@ -977,7 +1013,7 @@ public sealed class MasterController : IAsyncDisposable
 
         if (worker is not null)
         {
-            SetState(MasterState.Stopping, TrackingSubstatus.None, err, "Đang dừng nhận diện và nhả camera...");
+            SetState(MasterState.Stopping, TrackingSubstatus.None, err, Say.It("Đang tắt camera.", "Turning the camera off."));
             try
             {
                 await worker.StopProcessAsync(GracefulStopTimeout, ForceKillTimeout).ConfigureAwait(false);
@@ -986,7 +1022,7 @@ public sealed class MasterController : IAsyncDisposable
             {
                 finalState = MasterState.Error;
                 err = ErrorCode.WORKER_TIMEOUT;
-                statusVi = $"Không thể xác minh tiến trình worker đã đóng sạch: {ex.Message}";
+                statusVi = Say.It($"Không chắc camera đã tắt hẳn. Thoát ứng dụng rồi mở lại. {ex.Message}", $"Not sure the camera is fully off. Quit the app and open it again. {ex.Message}");
             }
             finally
             {
@@ -1025,6 +1061,8 @@ public sealed class MasterController : IAsyncDisposable
                 _coachState = CoachFeedbackState.Ready;
                 _blockedReasonVi = null;
                 _holdProgress = 0.0;
+                _lastActionTextVi = null;
+                _lastActionAtMs = -1.0;
                 _liveFps = 0.0;
                 _lastCaptureAgeMs = null;
                 _lastResultReceiptMs = -1.0;
@@ -1066,15 +1104,18 @@ public sealed class MasterController : IAsyncDisposable
             if (profileName is not null)
                 _activeProfileName = profileName;
             if (firedActionLabelVi is not null)
+            {
                 _lastActionTextVi = firedActionLabelVi;
+                _lastActionAtMs = _clock.MonotonicMs();
+            }
 
             _statusTextVi = _state == MasterState.Calibrating
-                ? "Camera ĐANG BẬT — Tập thử / Hiệu chỉnh (Dry-run)"
+                ? Say.It("Camera đang bật để tập. Tay chưa điều khiển gì trên máy.", "The camera is on for practice. Nothing on your PC is controlled.")
                 : sub switch
                 {
-                    TrackingSubstatus.Tracking => $"Đang nhận diện — Profile: {_activeProfileName}",
-                    TrackingSubstatus.Blocked => reasonVi ?? "Tạm ngừng thao tác – ứng dụng không hỗ trợ",
-                    _ => $"Camera ON (Chưa thấy tay) — Profile: {_activeProfileName}"
+                    TrackingSubstatus.Tracking => Say.It("Đang thấy tay bạn.", "I can see your hand."),
+                    TrackingSubstatus.Blocked => reasonVi ?? Say.It("Ứng dụng này chưa được bật.", "This app is not turned on."),
+                    _ => Say.It("Chưa thấy tay. Đưa tay vào trước camera.", "No hand yet. Hold one up to the camera.")
                 };
 
             snap = GetSnapshot();
@@ -1084,38 +1125,38 @@ public sealed class MasterController : IAsyncDisposable
 
     public static string FormatActionNameVi(ActionType action) => action switch
     {
-        ActionType.MoveCursor => "Di chuyển chuột",
-        ActionType.LeftClick => "Click chuột trái",
-        ActionType.RightClick => "Click chuột phải (Menu)",
-        ActionType.DoubleClick => "Nhấp đúp chuột trái",
-        ActionType.ScrollUp => "Cuộn lên",
-        ActionType.ScrollDown => "Cuộn xuống",
-        ActionType.MediaPlayPause => "Phát / Tạm dừng media",
-        ActionType.MediaNext => "Bài tiếp theo",
-        ActionType.MediaPrevious => "Bài trước đó",
-        ActionType.VolumeUp => "Tăng âm lượng",
-        ActionType.VolumeDown => "Giảm âm lượng",
-        ActionType.SlideNext => "Slide tiếp theo",
-        ActionType.SlidePrevious => "Slide trước đó",
-        ActionType.LaserPointer => "Tia Laser trình chiếu",
-        ActionType.SpotlightPointer => "Đèn rọi Spotlight trình chiếu",
-        ActionType.SafeDragStart => "Bắt đầu Kéo-thả an toàn",
-        ActionType.SafeDragEnd => "Nhả Kéo-thả",
-        ActionType.ZoomIn => "Phóng to 2 tay",
-        ActionType.ZoomOut => "Thu nhỏ 2 tay",
-        _ => "Không thao tác"
+        ActionType.MoveCursor => Say.It("Di chuột", "Move the pointer"),
+        ActionType.LeftClick => Say.It("Bấm chuột", "Click"),
+        ActionType.RightClick => Say.It("Bấm chuột phải", "Right-click"),
+        ActionType.DoubleClick => Say.It("Bấm đúp", "Double-click"),
+        ActionType.ScrollUp => Say.It("Cuộn lên", "Scrolled up"),
+        ActionType.ScrollDown => Say.It("Cuộn xuống", "Scrolled down"),
+        ActionType.MediaPlayPause => Say.It("Phát hoặc dừng", "Play or pause"),
+        ActionType.MediaNext => Say.It("Bài kế", "Next track"),
+        ActionType.MediaPrevious => Say.It("Bài trước", "Previous track"),
+        ActionType.VolumeUp => Say.It("To tiếng hơn", "Louder"),
+        ActionType.VolumeDown => Say.It("Nhỏ tiếng hơn", "Quieter"),
+        ActionType.SlideNext => Say.It("Trang kế", "Next page"),
+        ActionType.SlidePrevious => Say.It("Trang trước", "Previous page"),
+        ActionType.LaserPointer => Say.It("Chấm đỏ", "Red dot"),
+        ActionType.SpotlightPointer => Say.It("Đèn rọi", "Spotlight"),
+        ActionType.SafeDragStart => Say.It("Bắt đầu kéo", "Start dragging"),
+        ActionType.SafeDragEnd => Say.It("Thả ra", "Drop"),
+        ActionType.ZoomIn => Say.It("Phóng to", "Zoom in"),
+        ActionType.ZoomOut => Say.It("Thu nhỏ", "Zoom out"),
+        _ => Say.It("Không làm gì", "Nothing")
     };
 
     private static string FormatErrorMessageVi(ErrorCode code, string detail) => code switch
     {
-        ErrorCode.CAMERA_BUSY => "Camera đang bận bởi ứng dụng khác. Hãy đóng ứng dụng đang dùng webcam rồi bật lại.",
-        ErrorCode.CAMERA_DENIED => "Windows đang chặn quyền truy cập Camera. Hãy bật quyền Camera trong Windows Settings > Privacy.",
-        ErrorCode.CAMERA_MISSING => "Không tìm thấy thiết bị webcam đã chọn. Hãy kiểm tra kết nối USB hoặc chọn lại camera.",
-        ErrorCode.MODEL_INVALID => "Tệp mô hình nhận diện tay bị thiếu hoặc sai mã băm SHA-256. Vui lòng cài lại gói ứng dụng.",
-        ErrorCode.HOTKEY_CONFLICT => "Phím tắt tổng bị trùng với ứng dụng khác. Hãy đổi phím tắt trong Cài đặt hoặc bật từ khay hệ thống.",
-        ErrorCode.WORKER_TIMEOUT => "Tiến trình nhận diện phản hồi quá hạn nên đã được đóng an toàn.",
-        ErrorCode.PROTOCOL_INVALID => "Dữ liệu giao tiếp nội bộ không hợp lệ; đã khóa thao tác an toàn.",
-        _ => string.IsNullOrWhiteSpace(detail) ? "Đã xảy ra lỗi nhận diện; đã dừng camera an toàn." : detail
+        ErrorCode.CAMERA_BUSY => Say.It("Ứng dụng khác đang dùng camera. Đóng nó rồi bật lại.", "Another app is using the camera. Close it and try again."),
+        ErrorCode.CAMERA_DENIED => Say.It("Windows đang không cho dùng camera.", "Windows is blocking the camera."),
+        ErrorCode.CAMERA_MISSING => Say.It("Không thấy camera đâu. Xem lại dây cắm hoặc chọn camera khác.", "No camera found. Check the cable or choose another camera."),
+        ErrorCode.MODEL_INVALID => Say.It("Bộ cài bị thiếu tệp nhìn tay. Giải nén lại bản tải về.", "The hand model file is missing or damaged. Unzip the download again."),
+        ErrorCode.HOTKEY_CONFLICT => Say.It("Phím tắt đang bị ứng dụng khác dùng.", "Another app is using this shortcut."),
+        ErrorCode.WORKER_TIMEOUT => Say.It("Camera đứng hình nên đã tắt.", "The camera froze, so it was turned off."),
+        ErrorCode.PROTOCOL_INVALID => Say.It("Phần nhìn tay gửi dữ liệu lạ nên đã tắt.", "The hand reader sent bad data, so it was turned off."),
+        _ => string.IsNullOrWhiteSpace(detail) ? Say.It("Có lỗi nên camera đã tắt.", "Something went wrong, so the camera was turned off.") : detail
     };
 
     public async ValueTask DisposeAsync()

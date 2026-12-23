@@ -1,3 +1,4 @@
+using MotionControl.Core.Services;
 namespace MotionControl.WorkerHost;
 
 public sealed record WorkerLaunchSpec(
@@ -67,7 +68,7 @@ public static class WorkerExecutableLocator
             if (mode == "native")
             {
                 throw new FileNotFoundException(
-                    "Bộ máy Native C++20 ONNX (native-worker/motion_worker_native.exe + models/*.onnx) chưa có trong gói cài đặt này. Hãy chuyển sang 'Tự động' hoặc 'Python MediaPipe'.");
+                    Say.It("Bản này không kèm bộ nhìn tay C++. Đổi sang \"Tự chọn\" trong Tay và camera.", "This build has no C++ hand reader. Choose \"Automatic\" under Hand and camera."));
             }
         }
 
@@ -101,7 +102,7 @@ public static class WorkerExecutableLocator
         }
 
         throw new FileNotFoundException(
-            "Không tìm thấy gói worker nhận diện đi kèm ứng dụng (native-worker/motion_worker_native.exe hoặc worker/motion_worker/motion_worker.exe).");
+            Say.It("Thiếu phần nhìn tay đi kèm. Giải nén lại bản tải về.", "The hand reader is missing. Unzip the download again."));
     }
 
     private static bool HasNativeExecutableAndModels(string exePath)

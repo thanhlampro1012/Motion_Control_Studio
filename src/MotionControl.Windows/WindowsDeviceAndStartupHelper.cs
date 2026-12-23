@@ -1,3 +1,4 @@
+using MotionControl.Core.Services;
 using Microsoft.Win32;
 
 namespace MotionControl.Windows;
@@ -54,7 +55,7 @@ public static class WindowsDeviceAndStartupHelper
 
         if (results.Count == 0)
         {
-            results.Add(new CameraDeviceInfo(0, "Camera mặc định (Index 0)", null));
+            results.Add(new CameraDeviceInfo(0, Say.It("Camera của máy", "Built-in camera"), null));
         }
 
         return results;
@@ -144,7 +145,7 @@ public static class WindowsDeviceAndStartupHelper
     {
         if (string.IsNullOrWhiteSpace(executablePath) || !File.Exists(executablePath))
         {
-            statusVi = "Không tìm thấy tệp thực thi MotionControlStudio.exe để tạo lối tắt.";
+            statusVi = Say.It("Không thấy tệp của ứng dụng để tạo lối tắt.", "The app file was not found, so no shortcut was made.");
             return false;
         }
 
@@ -158,7 +159,7 @@ public static class WindowsDeviceAndStartupHelper
             CreateWindowsShortcut(
                 Path.Combine(startMenuDir, "Motion Control Studio.lnk"),
                 executablePath,
-                "Điều khiển Windows bằng cử chỉ tay qua webcam (100% Offline)");
+                Say.It("Điều khiển máy bằng tay qua camera", "Control your PC with your hand"));
 
             if (includeDesktop)
             {
@@ -168,18 +169,18 @@ public static class WindowsDeviceAndStartupHelper
                     CreateWindowsShortcut(
                         Path.Combine(desktopDir, "Motion Control Studio.lnk"),
                         executablePath,
-                        "Điều khiển Windows bằng cử chỉ tay qua webcam (100% Offline)");
+                        Say.It("Điều khiển máy bằng tay qua camera", "Control your PC with your hand"));
                 }
             }
 
             statusVi = includeDesktop
-                ? "Đã tạo lối tắt trong Start Menu và ngoài màn hình Desktop (không cần quyền Admin)."
-                : "Đã tạo lối tắt trong Windows Start Menu.";
+                ? Say.It("Đã đặt lối tắt ngoài màn hình và trong Start.", "Shortcuts added to the desktop and Start.")
+                : Say.It("Đã đặt lối tắt trong Start.", "Shortcut added to Start.");
             return true;
         }
         catch (Exception ex)
         {
-            statusVi = $"Không thể tạo lối tắt: {ex.Message}";
+            statusVi = Say.It($"Không tạo được lối tắt. {ex.Message}", $"The shortcut could not be made. {ex.Message}");
             return false;
         }
     }
@@ -208,7 +209,7 @@ public static class WindowsDeviceAndStartupHelper
             // Best-effort per-user cleanup
         }
 
-        return "Đã gỡ sạch lối tắt Start Menu, Desktop, tự khởi động và đăng ký tiện ích trình duyệt (vẫn giữ an toàn cấu hình người dùng).";
+        return Say.It("Đã gỡ lối tắt, tự mở cùng Windows và phần nối với trình duyệt. Cài đặt của bạn vẫn còn.", "Shortcuts, start with Windows and the browser link are removed. Your settings are kept.");
     }
 
     /// <summary>
@@ -223,7 +224,7 @@ public static class WindowsDeviceAndStartupHelper
         var cleanId = (extensionId ?? string.Empty).Trim().ToLowerInvariant();
         if (cleanId.Length != 32 || !cleanId.All(c => c is >= 'a' and <= 'p'))
         {
-            statusVi = "Extension ID phải gồm đúng 32 ký tự chữ cái (a–p) hiển thị tại trang chrome://extensions hoặc edge://extensions.";
+            statusVi = Say.It("Mã tiện ích gồm 32 chữ cái, xem ở trang chrome://extensions hoặc edge://extensions.", "The extension ID is 32 letters long. Find it on chrome://extensions or edge://extensions.");
             return false;
         }
 
@@ -232,7 +233,7 @@ public static class WindowsDeviceAndStartupHelper
             var fullExePath = Path.GetFullPath(executablePath);
             if (!File.Exists(fullExePath))
             {
-                statusVi = "Không tìm thấy MotionControlStudio.exe tại đường dẫn hiện tại.";
+                statusVi = Say.It("Không thấy tệp của ứng dụng.", "The app file was not found.");
                 return false;
             }
 
@@ -270,12 +271,12 @@ public static class WindowsDeviceAndStartupHelper
                 key?.SetValue(null, manifestPath);
             }
 
-            statusVi = $"Đã đăng ký cầu nối Native Messaging cục bộ cho Extension ID '{cleanId}' trên Edge & Chrome (0 mở cổng mạng).";
+            statusVi = Say.It("Đã nối với trình duyệt. Mở lại Chrome hoặc Edge để dùng.", "Connected. Restart Chrome or Edge to use it.");
             return true;
         }
         catch (Exception ex)
         {
-            statusVi = $"Lỗi đăng ký Native Messaging: {ex.Message}";
+            statusVi = Say.It($"Không nối được với trình duyệt. {ex.Message}", $"Could not connect to the browser. {ex.Message}");
             return false;
         }
     }

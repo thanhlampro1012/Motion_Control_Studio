@@ -81,7 +81,7 @@ public static class PersonalPoseMatcher
         trainedPose = null;
         if (samples is null || samples.Count < 3)
         {
-            feedbackVi = "Cần ghi ít nhất 3 mẫu bàn tay ổn định để huấn luyện tư thế riêng.";
+            feedbackVi = Say.It("Cần nhìn kiểu tay này ít nhất 3 lần.", "I need to see this pose at least 3 times.");
             return false;
         }
 
@@ -90,7 +90,7 @@ public static class PersonalPoseMatcher
         {
             if (!TryExtractNormalizedSignature(s, mirrorX, out var v))
             {
-                feedbackVi = "Một trong các mẫu ghi chưa rõ đủ 21 khớp tay; hãy thử lại dưới ánh sáng đủ.";
+                feedbackVi = Say.It("Có lúc nhìn không rõ tay. Thử lại ở chỗ sáng hơn.", "Your hand was unclear at times. Try again with more light.");
                 return false;
             }
             vectors.Add(v);
@@ -108,7 +108,7 @@ public static class PersonalPoseMatcher
         var maxSpread = vectors.Max(v => EuclideanDistance(v, centroid));
         if (maxSpread > MaxIntraSampleSpread)
         {
-            feedbackVi = $"Các mẫu ghi chưa đồng nhất (độ lệch {maxSpread:F2} > {MaxIntraSampleSpread:F2}). Hãy giữ nguyên một tư thế tay khi bấm lấy mẫu.";
+            feedbackVi = Say.It("Tay bạn đổi dáng giữa chừng. Giữ nguyên một kiểu rồi thử lại.", "Your hand changed shape. Hold one pose and try again.");
             return false;
         }
 
@@ -120,7 +120,7 @@ public static class PersonalPoseMatcher
                 var dist = EuclideanDistance(centroid, sysVec);
                 if (dist < MinSystemSeparationDistance)
                 {
-                    feedbackVi = $"Tư thế này quá giống cử chỉ hệ thống '{sysName}' (khoảng cách {dist:F2} < {MinSystemSeparationDistance:F2}) nên đã từ chối để bảo đảm 0 kích hoạt nhầm.";
+                    feedbackVi = Say.It($"Kiểu tay này quá giống \"{sysName}\" nên dễ nhầm. Chọn kiểu khác nhé.", $"This looks too much like \"{sysName}\". Pick another pose.");
                     return false;
                 }
             }
@@ -130,11 +130,11 @@ public static class PersonalPoseMatcher
         trainedPose = new PersonalPoseDefinition
         {
             Id = poseId,
-            Name = string.IsNullOrWhiteSpace(displayNameVi) ? "Tư thế cá nhân" : displayNameVi.Trim(),
+            Name = string.IsNullOrWhiteSpace(displayNameVi) ? Say.It("Kiểu tay của mình", "My pose") : displayNameVi.Trim(),
             CentroidVector = [.. centroid],
             MatchThreshold = Math.Round(tightThreshold, 4)
         };
-        feedbackVi = $"Đã huấn luyện thành công tư thế '{trainedPose.Name}' (ngưỡng khớp an toàn {trainedPose.MatchThreshold:F2}).";
+        feedbackVi = Say.It($"Đã nhớ kiểu tay \"{trainedPose.Name}\".", $"Learned \"{trainedPose.Name}\".");
         return true;
     }
 
@@ -184,13 +184,13 @@ public static class PersonalPoseMatcher
 
     private static IEnumerable<(string NameVi, IReadOnlyList<LandmarkPoint3D> Points)> GetSystemReferencePoses(bool mirror)
     {
-        yield return ("Xòe bàn tay (Neutral)", SyntheticGestureLibrary.CreateNeutralOpenPalm(mirror: mirror));
-        yield return ("Nắm tay (Fist)", SyntheticGestureLibrary.CreateFist(mirror: mirror));
-        yield return ("Trỏ 1 ngón (Point)", SyntheticGestureLibrary.CreatePoint(mirror: mirror));
-        yield return ("Chụm click (Pinch)", SyntheticGestureLibrary.CreatePinch(mirror: mirror));
-        yield return ("Hai ngón (Scroll/Victory)", SyntheticGestureLibrary.CreateTwoFingers(mirror: mirror));
-        yield return ("Bàn tay 4 ngón Media", SyntheticGestureLibrary.CreatePalmHoldMedia(mirror: mirror));
-        yield return ("Ngón cái lên", SyntheticGestureLibrary.CreateThumbUp(mirror: mirror));
-        yield return ("Ngón cái xuống", SyntheticGestureLibrary.CreateThumbDown(mirror: mirror));
+        yield return (Say.It("xòe tay", "open palm"), SyntheticGestureLibrary.CreateNeutralOpenPalm(mirror: mirror));
+        yield return (Say.It("nắm tay", "fist"), SyntheticGestureLibrary.CreateFist(mirror: mirror));
+        yield return (Say.It("trỏ", "point"), SyntheticGestureLibrary.CreatePoint(mirror: mirror));
+        yield return (Say.It("chụm", "pinch"), SyntheticGestureLibrary.CreatePinch(mirror: mirror));
+        yield return (Say.It("hai ngón", "two fingers"), SyntheticGestureLibrary.CreateTwoFingers(mirror: mirror));
+        yield return (Say.It("bốn ngón", "four fingers"), SyntheticGestureLibrary.CreatePalmHoldMedia(mirror: mirror));
+        yield return (Say.It("ngón cái lên", "thumb up"), SyntheticGestureLibrary.CreateThumbUp(mirror: mirror));
+        yield return (Say.It("ngón cái xuống", "thumb down"), SyntheticGestureLibrary.CreateThumbDown(mirror: mirror));
     }
 }

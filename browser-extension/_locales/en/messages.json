@@ -1,8 +1,65 @@
 {
   "extName": {
-    "message": "Motion Control Studio — Local Tab Bridge"
+    "message": "Motion Control: the right tab"
   },
   "extDesc": {
-    "message": "Control active video tabs, lectures, and Google Slides hands-free via local Native Messaging (100% Offline, zero data collection)."
+    "message": "Wave to pause or play the tab that has sound, and to turn Google Slides. Needs the Motion Control Studio app on your PC."
+  },
+  "waiting": {
+    "message": "Looking for the app"
+  },
+  "connected": {
+    "message": "Connected to the app"
+  },
+  "notConnected": {
+    "message": "Not connected"
+  },
+  "lastAction": {
+    "message": "Just did: $1"
+  },
+  "howTo": {
+    "message": "Open Motion Control, go to Settings, turn on the browser connection and paste this code."
+  },
+  "copy": {
+    "message": "Copy code"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "privacy": {
+    "message": "Talks only to the app on this PC and keeps no record of the pages you see."
+  },
+  "codeLabel": {
+    "message": "Extension code"
+  },
+  "didMediaPlayPause": {
+    "message": "play or pause"
+  },
+  "didMediaNext": {
+    "message": "forward 10 seconds"
+  },
+  "didMediaPrevious": {
+    "message": "back 10 seconds"
+  },
+  "didVolumeUp": {
+    "message": "louder"
+  },
+  "didVolumeDown": {
+    "message": "quieter"
+  },
+  "didSlideNext": {
+    "message": "next slide"
+  },
+  "didSlidePrevious": {
+    "message": "previous slide"
+  },
+  "didScrollUp": {
+    "message": "scroll up"
+  },
+  "didScrollDown": {
+    "message": "scroll down"
   }
 }

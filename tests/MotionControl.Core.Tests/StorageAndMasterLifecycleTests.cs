@@ -100,6 +100,40 @@ public sealed class StorageAndMasterLifecycleTests : IDisposable
     }
 
     [Fact]
+    public async Task MasterController_AppliesLooksWhileRunning_ButRefusesCameraChanges_AndShowsTheHandOnlyWhileOn()
+    {
+        var clock = new FakeClock();
+        var factory = new FakeWorkerSessionFactory(clock);
+        var fg = new FakeForegroundContext();
+        var settings = new AppSettings();
+        await using var ctrl = new MasterController(clock, factory, fg, new RecordingDispatcher(), settings, new ProfilesDocument());
+        var seen = 0;
+        ctrl.HandSeen += hand => { Assert.Equal(21, hand.Points.Count); seen++; };
+
+        Assert.False(ctrl.TryUpdateWhileRunning(settings)); // off: the ordinary path applies
+
+        await ctrl.ToggleAsync();
+        await Task.Delay(60);
+        factory.LastSession!.EmitPongForLatestPing();
+        factory.LastSession.EmitResultNext(SyntheticGestureLibrary.CreateNeutralOpenPalm());
+        Assert.Equal(1, seen);
+
+        var looks = settings.Clone();
+        (looks.Theme, looks.PinchThreshold) = ("dark", 0.24);
+        Assert.True(ctrl.TryUpdateWhileRunning(looks));
+        Assert.Equal(1, factory.TotalCreated);
+
+        var camera = looks.Clone();
+        camera.Mirror = !camera.Mirror;
+        Assert.False(ctrl.TryUpdateWhileRunning(camera));
+        Assert.Equal(1, factory.CurrentlyRunning);
+
+        await ctrl.StopAsync("done");
+        factory.LastSession.EmitResultNext(SyntheticGestureLibrary.CreateNeutralOpenPalm());
+        Assert.Equal(1, seen);
+    }
+
+    [Fact]
     public async Task MasterController_EnforcesDualTargetClickGuard_ContextReset_PhysicalMouseOverride_AndDryRun()
     {
         var clock = new FakeClock();

@@ -1,3 +1,4 @@
+using MotionControl.Core.Services;
 using System.Text;
 
 namespace MotionControl.Storage;
@@ -86,20 +87,20 @@ public sealed class BoundedDiagnosticLogger
     public void ExportSanitizedDiagnosticReport(string destinationPath, string systemSummaryVi)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("=== MOTION CONTROL STUDIO — BÁO CÁO CHẨN ĐOÁN ẨN DANH (OFFLINE) ===");
-        sb.AppendLine($"Thời điểm xuất (UTC): {DateTimeOffset.UtcNow:O}");
-        sb.AppendLine($"Hệ điều hành: {Environment.OSVersion} (64-bit: {Environment.Is64BitProcess})");
+        sb.AppendLine(Say.It("Motion Control Studio, báo cáo lỗi", "Motion Control Studio, problem report"));
+        sb.AppendLine(Say.It($"Lúc (UTC): {DateTimeOffset.UtcNow:O}", $"At (UTC): {DateTimeOffset.UtcNow:O}"));
+        sb.AppendLine(Say.It($"Windows: {Environment.OSVersion} (64-bit: {Environment.Is64BitProcess})", $"Windows: {Environment.OSVersion} (64-bit: {Environment.Is64BitProcess})"));
         sb.AppendLine($"Runtime .NET: {Environment.Version}");
-        sb.AppendLine("Cam kết quyền riêng tư: 0 khung hình camera, 0 tọa độ tay, 0 tiêu đề cửa sổ, đã ẩn tên thư mục người dùng.");
+        sb.AppendLine(Say.It("Trong này không có hình camera, vị trí tay, tên cửa sổ hay tên thư mục của bạn.", "This holds no camera pictures, hand positions, window titles or your folder names."));
         sb.AppendLine();
-        sb.AppendLine("--- TÓM TẮT KIỂM TRA SỨC KHỎE HỆ THỐNG ---");
+        sb.AppendLine(Say.It("Kiểm tra máy", "Checks"));
         sb.AppendLine(ScrubPersonalPaths(systemSummaryVi ?? string.Empty));
         sb.AppendLine();
-        sb.AppendLine("--- NHẬT KÝ TRẠNG THÁI GẦN NHẤT (ĐÃ ẨN DANH) ---");
+        sb.AppendLine(Say.It("Những việc gần đây", "Recent events"));
         var tail = ReadRecentSanitizedTail(40);
         if (tail.Count == 0)
         {
-            sb.AppendLine("(Chưa có bản ghi lỗi/trạng thái nào)");
+            sb.AppendLine(Say.It("Chưa có gì.", "Nothing yet."));
         }
         else
         {

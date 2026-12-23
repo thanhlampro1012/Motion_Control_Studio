@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.0-rc.1 (2026-12-23)
+- Giao diện mới: bóng tay trên tường, bốn trang, thay cho cửa sổ nhiều tab, cửa sổ Gesture Coach và sân thử 15 giây.
+- Trang Tập: chín động tác bằng chuột hoặc camera, trò bắt đom đóm. Không gửi lệnh ra Windows.
+- Đổi ngưỡng, giao diện, âm thanh không còn phải tắt camera (`TryUpdateWhileRunning`). Đổi camera, vùng tay, danh sách ứng dụng vẫn tắt camera trước.
+- Bóng tay nhỏ ở góc màn hình, hình khay và biểu tượng mới.
+- Mọi câu hiện ra đi qua `Say.It(vi, en)`, thay cho hai tệp `Strings.*.xaml`.
+- Thêm `--data-dir <thư mục>`. Tiện ích trình duyệt 1.0.2: giao diện mới, có tiếng Anh.
+- Kiểm thử: Core 56, Integration 4, Python 18. Chưa thử với webcam thật.
+
 ## v1.1.0-rc.1 (+ v2.0 Native C++20 ONNX Engine) — 2026-12-18
 - **Native C++20 + ONNX Runtime Worker (`v2.0`, `native-worker/`, `ADR-006`):** Xây dựng trọn bộ worker gốc C++20 dùng Windows Media Foundation (`IMFSourceReader`, `latest-frame slot = 1`) + Microsoft ONNX Runtime `v1.32.0` (`MIT`) + Windows CNG `bcrypt.dll` kiểm định `SHA-256` nạp trực tiếp từ RAM (hỗ trợ 100% thư mục tiếng Việt có dấu) và 2 mô hình Google Apache-2.0 (`hand_detector.onnx` 192×192 2016-anchors + `hand_landmarks_detector.onnx` 224×224) xuất từ `hand_landmarker.task` qua `tools/export_onnx_models.py`. Giữ nguyên 100% giao thức `stdio JSONL v1`; đóng gói bản siêu nhẹ không Python (`MotionControlStudio-v2.0-Native-Setup-win-x64.exe`, `native-win-x64-lite.zip`, `native-win-x64-standalone.zip`) song song bản Python chuẩn qua GitHub Actions MSVC x64.
 - **Bộ chọn Engine kép (`Auto / Native / Python`):** `WorkerExecutableLocator.ResolveForEngine` mặc định ở `Auto` — tự ưu tiên `motion_worker_native.exe` nếu có trên đĩa và dự phòng mượt về Python MediaPipe CPU.

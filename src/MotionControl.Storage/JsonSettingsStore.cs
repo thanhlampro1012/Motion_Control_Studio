@@ -49,7 +49,7 @@ public sealed class JsonSettingsStore : ISettingsStore
                 createDefault: () => new AppSettings(),
                 validate: SettingsValidator.ValidateSettings,
                 getSchemaVersion: s => s.SchemaVersion,
-                labelVi: "cài đặt chung");
+                labelVi: Say.It("cài đặt", "settings"));
         }
     }
 
@@ -62,7 +62,7 @@ public sealed class JsonSettingsStore : ISettingsStore
                 createDefault: () => new ProfilesDocument(),
                 validate: SettingsValidator.ValidateProfiles,
                 getSchemaVersion: p => p.SchemaVersion,
-                labelVi: "danh sách profile");
+                labelVi: Say.It("ứng dụng", "app list"));
         }
     }
 
@@ -71,7 +71,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         var check = SettingsValidator.ValidateSettings(settings);
         if (!check.IsValid)
         {
-            throw new InvalidOperationException("Cấu hình không hợp lệ: " + string.Join(" ", check.Errors));
+            throw new InvalidOperationException(Say.It("Cài đặt chưa đúng. ", "These settings are not valid. ") + string.Join(" ", check.Errors));
         }
 
         lock (_ioLock)
@@ -86,7 +86,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         var check = SettingsValidator.ValidateProfiles(profiles);
         if (!check.IsValid)
         {
-            throw new InvalidOperationException("Danh sách profile không hợp lệ: " + string.Join(" ", check.Errors));
+            throw new InvalidOperationException(Say.It("Danh sách ứng dụng chưa đúng. ", "The app list is not valid. ") + string.Join(" ", check.Errors));
         }
 
         lock (_ioLock)
@@ -124,19 +124,19 @@ public sealed class JsonSettingsStore : ISettingsStore
     {
         if (!isMasterOff)
         {
-            throw new InvalidOperationException("Chỉ được phép nhập cấu hình khi ứng dụng đang ở trạng thái TẮT (OFF).");
+            throw new InvalidOperationException(Say.It("Tắt camera trước khi nạp.", "Turn the camera off first."));
         }
 
         var fullPath = Path.GetFullPath(sourcePath);
         var info = new FileInfo(fullPath);
         if (!info.Exists)
         {
-            throw new FileNotFoundException("Không tìm thấy tệp cấu hình cần nhập.", fullPath);
+            throw new FileNotFoundException(Say.It("Không thấy tệp này.", "File not found."), fullPath);
         }
 
         if (info.Length > SettingsValidator.MaxImportBytes)
         {
-            throw new InvalidOperationException($"Tệp nhập vượt quá giới hạn an toàn {SettingsValidator.MaxImportBytes / 1024} KiB.");
+            throw new InvalidOperationException(Say.It("Tệp này lớn quá, chắc không phải của Motion Control.", "This file is too big to be ours."));
         }
 
         var rawJson = File.ReadAllText(fullPath, Encoding.UTF8);
@@ -147,12 +147,12 @@ public sealed class JsonSettingsStore : ISettingsStore
         }
         catch (JsonException ex)
         {
-            throw new InvalidOperationException("Tệp JSON nhập bị hỏng hoặc sai cú pháp.", ex);
+            throw new InvalidOperationException(Say.It("Tệp này bị hỏng.", "This file is damaged."), ex);
         }
 
         if (bundle is null || bundle.BundleVersion != 1 || bundle.Settings is null || bundle.Profiles is null)
         {
-            throw new InvalidOperationException("Phiên bản gói cấu hình không hợp lệ hoặc thiếu mục settings/profiles.");
+            throw new InvalidOperationException(Say.It("Đây không phải tệp cài đặt của Motion Control.", "This is not a Motion Control settings file."));
         }
 
         // Enforce safe startup default on imported config so importing a file never silently enables auto-start
@@ -161,13 +161,13 @@ public sealed class JsonSettingsStore : ISettingsStore
         var sCheck = SettingsValidator.ValidateSettings(bundle.Settings);
         if (!sCheck.IsValid)
         {
-            throw new InvalidOperationException("Settings nhập không hợp lệ: " + string.Join(" ", sCheck.Errors));
+            throw new InvalidOperationException(Say.It("Cài đặt trong tệp chưa đúng. ", "The settings in this file are not valid. ") + string.Join(" ", sCheck.Errors));
         }
 
         var pCheck = SettingsValidator.ValidateProfiles(bundle.Profiles);
         if (!pCheck.IsValid)
         {
-            throw new InvalidOperationException("Profiles nhập không hợp lệ: " + string.Join(" ", pCheck.Errors));
+            throw new InvalidOperationException(Say.It("Danh sách ứng dụng trong tệp chưa đúng. ", "The app list in this file is not valid. ") + string.Join(" ", pCheck.Errors));
         }
 
         lock (_ioLock)
@@ -190,7 +190,7 @@ public sealed class JsonSettingsStore : ISettingsStore
     public void ExportSingleProfilePack(string destinationPath, AppProfile profile)
     {
         if (string.Equals(profile.Id, "safe", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Không xuất profile hệ thống 'safe'.");
+            throw new InvalidOperationException(Say.It("Mục này không gửi đi được.", "This one cannot be shared."));
 
         var tempDoc = new ProfilesDocument { Profiles = [ProfilesDocument.CreateDefaultProfiles()[0], profile.CloneProfile()] };
         var check = SettingsValidator.ValidateProfiles(tempDoc);
@@ -205,23 +205,23 @@ public sealed class JsonSettingsStore : ISettingsStore
     public AppProfile ImportSingleProfilePack(string sourcePath, bool isMasterOff)
     {
         if (!isMasterOff)
-            throw new InvalidOperationException("Chỉ được nhập gói .mcsprofile khi ứng dụng đang TẮT (OFF).");
+            throw new InvalidOperationException(Say.It("Tắt camera trước khi nạp.", "Turn the camera off first."));
 
         var fullPath = Path.GetFullPath(sourcePath);
         var info = new FileInfo(fullPath);
         if (!info.Exists)
-            throw new FileNotFoundException("Không tìm thấy tệp .mcsprofile.", fullPath);
+            throw new FileNotFoundException(Say.It("Không thấy tệp này.", "File not found."), fullPath);
 
         if (info.Length > MaxProfilePackBytes)
-            throw new InvalidOperationException("Tệp .mcsprofile vượt giới hạn an toàn 64 KiB.");
+            throw new InvalidOperationException(Say.It("Tệp này lớn quá, chắc không phải của Motion Control.", "This file is too big to be ours."));
 
         var raw = File.ReadAllText(fullPath, Encoding.UTF8);
         var pack = JsonSerializer.Deserialize<ShareableProfilePackDto>(raw, SettingsJsonContext.DefaultOptions);
         if (pack is null || pack.PackVersion != 1 || pack.Profile is null)
-            throw new InvalidOperationException("Định dạng gói .mcsprofile không hợp lệ.");
+            throw new InvalidOperationException(Say.It("Đây không phải tệp ứng dụng của Motion Control.", "This is not a Motion Control app file."));
 
         if (string.Equals(pack.Profile.Id, "safe", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Gói .mcsprofile không được phép ghi đè profile hệ thống 'safe'.");
+            throw new InvalidOperationException(Say.It("Tệp này muốn sửa phần bảo vệ nên không nhận.", "This file tries to change a protected part, so it was refused."));
 
         // Strip any local trustedPaths and disallow customPoseActions pointing to unknown poses
         pack.Profile.TrustedPaths = null;
@@ -233,7 +233,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         };
         var check = SettingsValidator.ValidateProfiles(testDoc);
         if (!check.IsValid)
-            throw new InvalidOperationException("Gói .mcsprofile vi phạm allowlist an toàn: " + string.Join(" ", check.Errors));
+            throw new InvalidOperationException(Say.It("Tệp này có việc không được phép. ", "This file asks for something that is not allowed. ") + string.Join(" ", check.Errors));
 
         return pack.Profile;
     }
@@ -260,7 +260,7 @@ public sealed class JsonSettingsStore : ISettingsStore
             return new StorageLoadResult<T>(
                 createDefault(),
                 true,
-                $"Tệp {labelVi} thuộc phiên bản mới hơn (v{rawVersion}); giữ nguyên tệp gốc và dùng cấu hình mặc định tạm thời.");
+                Say.It($"Tệp {labelVi} đến từ bản mới hơn (v{rawVersion}). Tệp vẫn nguyên, tạm dùng cài đặt ban đầu.", $"Your {labelVi} file is from a newer version (v{rawVersion}). It is untouched; defaults are used for now."));
         }
 
         if (TryLoadAndValidate(filePath, validate, out var loaded))
@@ -286,7 +286,7 @@ public sealed class JsonSettingsStore : ISettingsStore
             return new StorageLoadResult<T>(
                 fromBackup,
                 true,
-                $"Tệp {labelVi} bị lỗi nên đã tự động khôi phục từ bản sao lưu an toàn.");
+                Say.It($"Tệp {labelVi} bị lỗi, đã lấy lại từ bản dự phòng.", $"Your {labelVi} file was damaged and has been restored from its backup."));
         }
 
         var fallback = createDefault();
@@ -294,7 +294,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         return new StorageLoadResult<T>(
             fallback,
             true,
-            $"Tệp {labelVi} bị hỏng và không có bản sao lưu hợp lệ; đã đặt lại mặc định an toàn (Camera OFF).");
+            Say.It($"Tệp {labelVi} bị hỏng và không có bản dự phòng nên đã về ban đầu.", $"Your {labelVi} file was damaged with no backup, so it was reset."));
     }
 
     private static bool TryLoadAndValidate<T>(string path, Func<T?, ValidationResult> validate, out T result)
@@ -351,7 +351,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         if (File.Exists(path) && TryReadSchemaVersion(path, out var existingVer) && existingVer > 1)
         {
             throw new InvalidOperationException(
-                $"Không ghi đè tệp cấu hình thuộc phiên bản mới hơn (schemaVersion={existingVer}).");
+                Say.It($"Tệp đang có đến từ bản mới hơn (v{existingVer}) nên không ghi đè.", $"The existing file is from a newer version (v{existingVer}), so it was not overwritten."));
         }
     }
 

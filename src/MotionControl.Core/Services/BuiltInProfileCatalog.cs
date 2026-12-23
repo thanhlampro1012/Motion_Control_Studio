@@ -17,8 +17,8 @@ public static class BuiltInProfileCatalog
     [
         new(
             "presentation",
-            "Trình chiếu & Giảng dạy (PowerPoint / WPS / Impress)",
-            "Vuốt trái/phải chuyển slide từ xa + tùy chọn Tia Laser chỉ biểu đồ không lộ chuột.",
+            "Trình chiếu",
+            "PowerPoint, WPS, Impress",
             () => new AppProfile
             {
                 Id = "presentation",
@@ -34,12 +34,12 @@ public static class BuiltInProfileCatalog
             }),
         new(
             "sofa-video",
-            "Xem Phim Từ Xa Trên Sofa (VLC / PotPlayer / Media Player)",
-            "Giữ chữ V Phát/Dừng, Vuốt qua bài, Ngón cái tăng/giảm âm lượng từ khoảng cách 2 mét.",
+            "Xem phim",
+            "VLC, PotPlayer, MPC, Media Player",
             () => new AppProfile
             {
                 Id = "sofa-video",
-                Name = "Xem phim Sofa",
+                Name = "Xem phim",
                 Enabled = true,
                 ProcessNames = ["vlc.exe", "PotPlayerMini64.exe", "PotPlayerMini.exe", "mpc-hc64.exe", "Microsoft.Media.Player.exe"],
                 Actions = new Dictionary<string, ProfileActionBinding>(StringComparer.Ordinal)
@@ -53,12 +53,12 @@ public static class BuiltInProfileCatalog
             }),
         new(
             "media",
-            "Nghe Nhạc Rảnh Tay (Spotify / Apple Music / Foobar / AIMP)",
-            "Điều khiển nhạc và âm lượng nhanh không cần chuyển cửa sổ.",
+            "Nghe nhạc",
+            "Spotify, Apple Music, foobar2000, AIMP, MusicBee",
             () => new AppProfile
             {
                 Id = "media",
-                Name = "Nhạc",
+                Name = "Nghe nhạc",
                 Enabled = true,
                 ProcessNames = ["spotify.exe", "AppleMusic.exe", "foobar2000.exe", "AIMP.exe", "MusicBee.exe"],
                 Actions = new Dictionary<string, ProfileActionBinding>(StringComparer.Ordinal)
@@ -72,12 +72,12 @@ public static class BuiltInProfileCatalog
             }),
         new(
             "browser",
-            "Đọc Web & Tài Liệu PDF (Chrome / Edge / Firefox / Acrobat / Sumatra)",
-            "Cuộn 2 ngón mượt mà, di chuột bộ lọc 1-Euro và tùy chọn Media không trùng cuộn.",
+            "Đọc web và PDF",
+            "Chrome, Edge, Firefox, Brave, Acrobat, Foxit, SumatraPDF",
             () => new AppProfile
             {
                 Id = "browser",
-                Name = "Trình duyệt / PDF",
+                Name = "Đọc web và PDF",
                 Enabled = true,
                 ProcessNames = ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "acrobat.exe", "acrord32.exe", "SumatraPDF.exe", "FoxitPDFReader.exe"],
                 BrowserMediaEnabled = false,
@@ -90,12 +90,12 @@ public static class BuiltInProfileCatalog
             }),
         new(
             "ebook-reader",
-            "Đọc Sách Ebook Rảnh Tay (Kindle / Calibre Viewer)",
-            "Vuốt nhẹ trái/phải để lật trang sách khi đang uống trà hoặc ghi chép.",
+            "Đọc sách",
+            "Kindle, calibre",
             () => new AppProfile
             {
                 Id = "ebook-reader",
-                Name = "Đọc Ebook",
+                Name = "Đọc sách",
                 Enabled = true,
                 ProcessNames = ["Kindle.exe", "ebook-viewer.exe", "calibre.exe"],
                 Actions = new Dictionary<string, ProfileActionBinding>(StringComparer.Ordinal)
@@ -107,12 +107,12 @@ public static class BuiltInProfileCatalog
             }),
         new(
             "creator-photo",
-            "Duyệt Ảnh & Thiết Kế (Windows Photos / Lightroom / Figma / XnView)",
-            "Vuốt chuyển ảnh trước/sau nhanh chóng và cuộn danh sách.",
+            "Xem ảnh",
+            "Photos, Lightroom, XnView, Figma",
             () => new AppProfile
             {
                 Id = "creator-photo",
-                Name = "Duyệt Ảnh & Thiết kế",
+                Name = "Xem ảnh",
                 Enabled = true,
                 ProcessNames = ["Photos.exe", "Lightroom.exe", "XnViewMP.exe", "Figma.exe"],
                 Actions = new Dictionary<string, ProfileActionBinding>(StringComparer.Ordinal)
@@ -124,12 +124,12 @@ public static class BuiltInProfileCatalog
             }),
         new(
             "obs-safe",
-            "Quay Video & Studio An Toàn (OBS Studio)",
-            "Chỉ cho phép cuộn và chỉnh âm lượng an toàn — không click nhầm nút Dừng quay.",
+            "Quay phim OBS",
+            "OBS Studio",
             () => new AppProfile
             {
                 Id = "obs-safe",
-                Name = "OBS Studio (An toàn)",
+                Name = "Quay phim OBS",
                 Enabled = true,
                 ProcessNames = ["obs64.exe"],
                 Actions = new Dictionary<string, ProfileActionBinding>(StringComparer.Ordinal)
@@ -141,12 +141,12 @@ public static class BuiltInProfileCatalog
             }),
         new(
             "desktop",
-            "Màn Hình Desktop & File Explorer",
-            "Di chuột chính xác bằng bộ lọc 1-Euro, Click chống trượt tâm và Cuộn thư mục.",
+            "Màn hình và thư mục",
+            "Màn hình nền, File Explorer",
             () => new AppProfile
             {
                 Id = "desktop",
-                Name = "Desktop",
+                Name = "Màn hình và thư mục",
                 Enabled = true,
                 ProcessNames = ["explorer.exe"],
                 Actions = new Dictionary<string, ProfileActionBinding>(StringComparer.Ordinal)
@@ -220,7 +220,7 @@ public static class BuiltInProfileCatalog
             case "presenter":
                 UpsertPreset(doc, "presentation", enableImmediately: true);
                 UpsertPreset(doc, "browser", enableImmediately: true);
-                return "Đã bật gói 'Thuyết trình & Giảng dạy' (Slide + Tia Laser + PDF/Web). Nhấn phím tắt tổng để bắt đầu.";
+                return Say.It("Đã bật Trình chiếu và Đọc web.", "Slides and Web are on.");
 
             case "sofa":
                 UpsertPreset(doc, "sofa-video", enableImmediately: true);
@@ -228,15 +228,76 @@ public static class BuiltInProfileCatalog
                 UpsertPreset(doc, "browser", enableImmediately: true);
                 var browser = doc.Profiles.First(p => p.Id == "browser");
                 browser.SetBrowserMediaOptIn(true);
-                return "Đã bật gói 'Giải trí Sofa & Âm nhạc từ xa' (VLC/PotPlayer + Spotify + Media Trình duyệt).";
+                return Say.It("Đã bật Xem phim, Nghe nhạc và trình duyệt.", "Movies, Music and Web are on.");
 
             case "reader":
             default:
                 UpsertPreset(doc, "browser", enableImmediately: true);
                 UpsertPreset(doc, "ebook-reader", enableImmediately: true);
                 UpsertPreset(doc, "desktop", enableImmediately: true);
-                return "Đã bật gói 'Đọc Web, PDF, Ebook & Điều khiển Chuột 1-Euro'.";
+                return Say.It("Đã bật Đọc web, Đọc sách và Màn hình.", "Web, E-books and Desktop are on.");
         }
+    }
+
+    private static readonly Dictionary<string, (string Vi, string En)> Names = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["safe"] = ("An toàn", "Not turned on"),
+        ["presentation"] = ("Trình chiếu", "Slides"),
+        ["sofa-video"] = ("Xem phim", "Movies"),
+        ["media"] = ("Nghe nhạc", "Music"),
+        ["browser"] = ("Đọc web và PDF", "Web and PDF"),
+        ["ebook-reader"] = ("Đọc sách", "E-books"),
+        ["creator-photo"] = ("Xem ảnh", "Photos"),
+        ["obs-safe"] = ("Quay phim OBS", "OBS recording"),
+        ["desktop"] = ("Màn hình và thư mục", "Desktop and folders")
+    };
+
+    private static readonly HashSet<string> OldNames = new(StringComparer.Ordinal)
+    {
+        "An toàn", "Trình chiếu", "Xem phim Sofa", "Nhạc", "Trình duyệt / PDF", "Đọc Ebook",
+        "Duyệt Ảnh & Thiết kế", "OBS Studio (An toàn)", "Desktop"
+    };
+
+    /// <summary>The name to show: a name the user typed wins, otherwise the built-in one in their language.</summary>
+    public static string DisplayName(AppProfile profile)
+    {
+        if (!Names.TryGetValue(profile.Id, out var name))
+            return profile.Name;
+        return string.IsNullOrWhiteSpace(profile.Name) || OldNames.Contains(profile.Name) || profile.Name == name.Vi || profile.Name == name.En
+            ? Say.It(name.Vi, name.En)
+            : profile.Name;
+    }
+
+    /// <summary>
+    /// Turns one app group on or off. A group the user never edited gets the full preset (more apps, red dot for slides);
+    /// one they changed keeps their choices.
+    /// </summary>
+    public static void SetEnabled(ProfilesDocument doc, string profileId, bool enabled)
+    {
+        var existing = doc.Profiles.FirstOrDefault(p => string.Equals(p.Id, profileId, StringComparison.OrdinalIgnoreCase));
+        if (enabled && (existing is null || IsUntouchedDefault(existing)))
+            UpsertPreset(doc, profileId, enableImmediately: true);
+        else if (existing is not null)
+            existing.Enabled = enabled;
+    }
+
+    private static bool IsUntouchedDefault(AppProfile profile)
+    {
+        var original = ProfilesDocument.CreateDefaultProfiles().FirstOrDefault(p => p.Id == profile.Id);
+        if (original is null)
+            return false;
+        original.Enabled = profile.Enabled;
+        return System.Text.Json.JsonSerializer.Serialize(original) == System.Text.Json.JsonSerializer.Serialize(profile);
+    }
+
+    /// <summary>Practice only: the V sign cannot share a profile with two-finger scrolling.</summary>
+    public static AppProfile CreateVictoryPracticeProfile()
+    {
+        var profile = CreateAllGestureCoachSandboxProfile();
+        profile.Id = Lessons.VictoryProfile;
+        profile.Actions.Remove("twoFingerScroll");
+        profile.Actions["victoryHold"] = ProfileActionBinding.Single(ActionType.MediaPlayPause);
+        return profile;
     }
 
     /// <summary>
@@ -247,7 +308,7 @@ public static class BuiltInProfileCatalog
     public static AppProfile CreateAllGestureCoachSandboxProfile() => new()
     {
         Id = "coach-all",
-        Name = "Phòng tập tổng hợp (Mọi cử chỉ)",
+        Name = "Tập",
         Enabled = true,
         BrowserMediaEnabled = true,
         ProcessNames = [],

@@ -108,11 +108,25 @@ public sealed class AppSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? WorkerEngine { get; set; }
 
+    [JsonPropertyName("practice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PracticeRecord? Practice { get; set; }
+
     public AppSettings Clone()
     {
         var json = JsonSerializer.Serialize(this, SettingsJsonContext.DefaultOptions);
         return JsonSerializer.Deserialize<AppSettings>(json, SettingsJsonContext.DefaultOptions) ?? new AppSettings();
     }
+}
+
+/// <summary>What the person has learned so far: finished lessons and their best firefly round.</summary>
+public sealed class PracticeRecord
+{
+    [JsonPropertyName("learned")]
+    public List<string> Learned { get; set; } = [];
+
+    [JsonPropertyName("bestFireflies")]
+    public int BestFireflies { get; set; }
 }
 
 public sealed class HotkeyConfig

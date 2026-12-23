@@ -9,7 +9,7 @@ using MotionControl.Windows;
 namespace MotionControl.App.Views;
 
 /// <summary>
-/// Tri-mode click-through overlay: Crisp Ruby Laser Dot, Cinema Spotlight Cutout, and 200ms Click Ripple (Per-Monitor DPI V2).
+/// Draws over every screen without taking clicks: a red dot, a spotlight, or a short circle where a click landed.
 /// Never steals focus, never triggers PowerPoint mouse toolbars, and hides immediately when inactive.
 /// </summary>
 public partial class LaserPointerOverlayWindow : Window

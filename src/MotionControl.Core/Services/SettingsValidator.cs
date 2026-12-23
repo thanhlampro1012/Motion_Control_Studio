@@ -194,7 +194,7 @@ public static partial class SettingsValidator
         {
             if (settings.CustomPoses.Count > 10)
             {
-                errors.Add("Tối đa 10 tư thế cá nhân được hỗ trợ.");
+                errors.Add(Say.It("Chỉ dạy được tối đa 10 kiểu tay.", "You can teach up to 10 poses."));
             }
 
             foreach (var cp in settings.CustomPoses)
@@ -223,19 +223,19 @@ public static partial class SettingsValidator
     {
         if (hotkey is null || hotkey.Modifiers is null || hotkey.Modifiers.Count == 0)
         {
-            errors.Add("Phím tắt tổng bắt buộc phải có ít nhất 1 phím bổ trợ (Ctrl/Alt/Shift/Win).");
+            errors.Add(Say.It("Phím tắt cần có Ctrl, Alt, Shift hoặc Win đi kèm.", "The shortcut needs Ctrl, Alt, Shift or Win."));
             return;
         }
 
         if (hotkey.Modifiers.Distinct(StringComparer.Ordinal).Count() != hotkey.Modifiers.Count ||
             hotkey.Modifiers.Any(m => !AllowedModifiers.Contains(m)))
         {
-            errors.Add("Danh sách phím bổ trợ của phím tắt tổng không hợp lệ.");
+            errors.Add(Say.It("Phím tắt này không dùng được.", "That shortcut cannot be used."));
         }
 
         if (string.IsNullOrWhiteSpace(hotkey.Key))
         {
-            errors.Add("Phím chính của phím tắt tổng không được để trống.");
+            errors.Add(Say.It("Phím tắt còn thiếu một chữ, số hoặc F1 đến F12.", "The shortcut still needs a letter, a number or F1 to F12."));
             return;
         }
 
@@ -244,7 +244,7 @@ public static partial class SettingsValidator
                        (key.StartsWith('F') && int.TryParse(key[1..], out var fn) && fn is >= 1 and <= 12);
         if (!validKey)
         {
-            errors.Add("Phím chính chỉ hỗ trợ A–Z, 0–9 hoặc F1–F12.");
+            errors.Add(Say.It("Chỉ dùng được chữ, số và F1 đến F12.", "Only letters, numbers and F1 to F12 work."));
         }
     }
 
@@ -263,7 +263,7 @@ public static partial class SettingsValidator
 
         if (doc.Profiles.Count is 0 or > MaxProfilesCount)
         {
-            errors.Add($"Số lượng profile phải nằm trong khoảng [1..{MaxProfilesCount}].");
+            errors.Add(Say.It($"Danh sách chỉ chứa được {MaxProfilesCount} ứng dụng.", $"The list holds up to {MaxProfilesCount} apps."));
         }
 
         var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -284,7 +284,7 @@ public static partial class SettingsValidator
 
             if (string.IsNullOrWhiteSpace(profile.Name) || profile.Name.Length > 80)
             {
-                errors.Add($"Tên hiển thị của profile '{profile.Id}' không hợp lệ.");
+                errors.Add(Say.It("Tên của mục này trống hoặc dài quá.", "This name is empty or too long."));
             }
 
             if (string.Equals(profile.Id, "safe", StringComparison.OrdinalIgnoreCase))
@@ -300,7 +300,7 @@ public static partial class SettingsValidator
             {
                 if (!SafeProcessNameRegex().IsMatch(proc))
                 {
-                    errors.Add($"Tên tiến trình '{proc}' trong profile '{profile.Id}' không hợp lệ (chỉ chấp nhận basename *.exe, không chứa đường dẫn hay regex).");
+                    errors.Add(Say.It($"\"{proc}\" chưa đúng. Tên tệp phải kết thúc bằng .exe, ví dụ notepad.exe.", $"\"{proc}\" is not right. It must end in .exe, like notepad.exe."));
                 }
             }
 
@@ -338,7 +338,7 @@ public static partial class SettingsValidator
         var hasVictoryHold = profile.Actions.ContainsKey("victoryHold");
         if (hasTwoFingerScroll && hasVictoryHold)
         {
-            errors.Add($"Profile '{profile.Id}' không được bật đồng thời 'twoFingerScroll' và 'victoryHold' để tránh xung đột hai ngón.");
+            errors.Add(Say.It("Hai ngón và chữ V trông giống nhau, chỉ dùng được một trong hai (twoFingerScroll, victoryHold).", "Two fingers and the V look alike, so use only one (twoFingerScroll, victoryHold)."));
         }
 
         var browserMediaOptIn = profile.BrowserMediaEnabled == true;
@@ -366,7 +366,7 @@ public static partial class SettingsValidator
 
             if (!IsCompatibleBinding(gestureId, binding, browserMediaOptIn))
             {
-                errors.Add($"Hành động gán cho '{gestureKey}' trong profile '{profile.Id}' không tương thích với allowlist.");
+                errors.Add(Say.It($"Động tác \"{gestureKey}\" không làm được việc này.", $"\"{gestureKey}\" cannot do that."));
             }
         }
 

@@ -1,3 +1,4 @@
+using MotionControl.Core.Services;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
@@ -89,7 +90,7 @@ public sealed class StdioWorkerSession : IWorkerSession
         {
             job.Dispose();
             proc.Dispose();
-            throw new InvalidOperationException("Không thể tạo tiến trình worker.");
+            throw new InvalidOperationException(Say.It("Không mở được phần nhìn tay.", "The hand reader did not start."));
         }
 
         job.TryAssign(proc);

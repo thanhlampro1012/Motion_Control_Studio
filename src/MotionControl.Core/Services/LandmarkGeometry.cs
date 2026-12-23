@@ -47,7 +47,7 @@ public static class LandmarkGeometry
 
         if (rawPoints is null || rawPoints.Count != ExpectedPoints)
         {
-            qualityRejectReasonVi = "Không đủ 21 điểm khớp bàn tay.";
+            qualityRejectReasonVi = Say.It("Chưa thấy rõ cả bàn tay.", "Cannot see your whole hand.");
             return false;
         }
 
@@ -55,7 +55,7 @@ public static class LandmarkGeometry
             !string.Equals(detectedHandedness, "unknown", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(detectedHandedness, preferredHand, StringComparison.OrdinalIgnoreCase))
         {
-            qualityRejectReasonVi = $"Đang nhận diện tay không khớp tay đã chọn ({preferredHand}).";
+            qualityRejectReasonVi = Say.It($"Đây là tay bên kia. Đưa {(preferredHand == "left" ? "tay trái" : "tay phải")} lên.", $"That is your other hand. Use your {(preferredHand == "left" ? "left" : "right")} one.");
             return false;
         }
 
@@ -67,13 +67,13 @@ public static class LandmarkGeometry
             var pt = rawPoints[i];
             if (!double.IsFinite(pt.X) || !double.IsFinite(pt.Y) || !double.IsFinite(pt.Z))
             {
-                qualityRejectReasonVi = "Tọa độ khớp tay không hợp lệ.";
+                qualityRejectReasonVi = Say.It("Chưa thấy rõ bàn tay.", "Your hand is not clear yet.");
                 return false;
             }
 
             if (pt.X is < -0.15 or > 1.15 || pt.Y is < -0.15 or > 1.15 || Math.Abs(pt.Z) > 1.5)
             {
-                qualityRejectReasonVi = "Bàn tay nằm sát mép ngoài khung hình.";
+                qualityRejectReasonVi = Say.It("Tay sắp ra khỏi hình. Đưa vào giữa một chút.", "Your hand is leaving the picture. Move it towards the middle.");
                 return false;
             }
 
@@ -88,8 +88,8 @@ public static class LandmarkGeometry
         if (palmSpan is < 0.045 or > 0.85)
         {
             qualityRejectReasonVi = palmSpan < 0.045
-                ? "Bàn tay quá xa camera hoặc thiếu sáng."
-                : "Bàn tay quá sát ống kính camera.";
+                ? Say.It("Tay ở xa quá. Lại gần hoặc bật thêm đèn.", "Your hand is too far away. Come closer or add some light.")
+                : Say.It("Tay sát camera quá. Lùi ra một chút.", "Too close to the camera. Move back a little.");
             return false;
         }
 

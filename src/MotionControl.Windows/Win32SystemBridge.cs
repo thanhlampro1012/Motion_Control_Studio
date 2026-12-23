@@ -1,3 +1,4 @@
+using MotionControl.Core.Services;
 using System.Runtime.InteropServices;
 using MotionControl.Core.Contracts;
 using MotionControl.Core.Interfaces;
@@ -49,13 +50,13 @@ public sealed class Win32SystemBridge : IGlobalHotkeyService
     {
         if (_hwnd == 0)
         {
-            errorMessageVi = "Chưa khởi tạo cửa sổ nhận thông điệp hệ thống.";
+            errorMessageVi = Say.It("Chưa đăng ký được phím tắt.", "The shortcut could not be set.");
             return false;
         }
 
         if (!TryTranslateHotkey(hotkey, out var modifiers, out var vk))
         {
-            errorMessageVi = "Tổ hợp phím tắt tổng không hợp lệ.";
+            errorMessageVi = Say.It("Tổ hợp phím này không dùng được.", "That key combination cannot be used.");
             return false;
         }
 
@@ -63,7 +64,7 @@ public sealed class Win32SystemBridge : IGlobalHotkeyService
         var candidateSlot = _activeHotkeySlotId == PrimaryHotkeyId ? AltSlotHotkeyId : PrimaryHotkeyId;
         if (!NativeWin32.RegisterHotKey(_hwnd, candidateSlot, modifiers | NativeWin32.MOD_NOREPEAT, vk))
         {
-            errorMessageVi = $"Phím tắt '{hotkey.ToDisplayString()}' đang bị ứng dụng khác chiếm dụng. Vẫn giữ phím cũ hoặc dùng khay hệ thống.";
+            errorMessageVi = Say.It($"Phím {hotkey.ToDisplayString()} đang bị ứng dụng khác dùng. Chọn phím khác nhé.", $"{hotkey.ToDisplayString()} is taken by another app. Pick another shortcut.");
             return false;
         }
 
@@ -97,7 +98,7 @@ public sealed class Win32SystemBridge : IGlobalHotkeyService
         if (_hwnd == 0 || _disposed)
             return;
 
-        var newIcon = CreateSolidCircleTrayIcon(state);
+        var newIcon = CreateTrayIcon(state);
         var oldIcon = _currentIconHandle;
         _currentIconHandle = newIcon;
 
@@ -153,7 +154,7 @@ public sealed class Win32SystemBridge : IGlobalHotkeyService
                 var eventCode = (int)wParam;
                 if (eventCode == NativeWin32.WTS_SESSION_LOCK)
                 {
-                    SystemLockOrSuspendDetected?.Invoke("Khóa màn hình Windows");
+                    SystemLockOrSuspendDetected?.Invoke(Say.It("Máy vừa khóa", "The PC was locked"));
                 }
                 break;
             }
@@ -163,7 +164,7 @@ public sealed class Win32SystemBridge : IGlobalHotkeyService
                 var powerEvent = (int)wParam;
                 if (powerEvent == NativeWin32.PBT_APMSUSPEND)
                 {
-                    SystemLockOrSuspendDetected?.Invoke("Máy chuyển sang chế độ Ngủ (Sleep)");
+                    SystemLockOrSuspendDetected?.Invoke(Say.It("Máy đi ngủ", "The PC went to sleep"));
                 }
                 else if (powerEvent == NativeWin32.PBT_APMRESUMEAUTOMATIC)
                 {
@@ -238,38 +239,22 @@ public sealed class Win32SystemBridge : IGlobalHotkeyService
         return false;
     }
 
-    private static nint CreateSolidCircleTrayIcon(TrayVisualState state)
-    {
-        const int size = 16;
-        // BGRA 32-bit icon pixels: Off = slate #64748B, On = teal #247A79 with bright indicator dot, Error = red #DC2626
-        uint primaryBg = state switch
-        {
-            TrayVisualState.ActiveCameraOn => 0xFF247A79,
-            TrayVisualState.Error => 0xFFDC2626,
-            _ => 0xFF5A6878
-        };
+    /// <summary>Gives the tray picture for a state as straight ARGB pixels, row by row, for a square of the asked size.</summary>
+    public Func<TrayVisualState, int, uint[]>? TrayPicture { get; init; }
 
-        var pixels = new uint[size * size];
-        for (var y = 0; y < size; y++)
+    private nint CreateTrayIcon(TrayVisualState state)
+    {
+        const int size = 32;
+        var pixels = TrayPicture?.Invoke(state, size);
+        if (pixels is null || pixels.Length != size * size)
         {
-            for (var x = 0; x < size; x++)
+            pixels = new uint[size * size];
+            var colour = state switch { TrayVisualState.ActiveCameraOn => 0xFFFFEDB0, TrayVisualState.Error => 0xFFE9532F, _ => 0xFF261728 };
+            for (var i = 0; i < pixels.Length; i++)
             {
-                var dx = x - 7.5;
-                var dy = y - 7.5;
-                var distSq = dx * dx + dy * dy;
-                if (distSq <= 46.0)
-                {
-                    pixels[y * size + x] = primaryBg;
-                    if (state == TrayVisualState.ActiveCameraOn)
-                    {
-                        var dotDx = x - 11.5;
-                        var dotDy = y - 3.5;
-                        if (dotDx * dotDx + dotDy * dotDy <= 5.5)
-                        {
-                            pixels[y * size + x] = 0xFF4ADE80; // Bright green live camera indicator dot
-                        }
-                    }
-                }
+                var (x, y) = (i % size - 15.5, i / size - 15.5);
+                if (x * x + y * y <= 240)
+                    pixels[i] = colour;
             }
         }
 

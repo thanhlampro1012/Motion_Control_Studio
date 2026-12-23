@@ -1,3 +1,4 @@
+using MotionControl.Core.Services;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -8,7 +9,7 @@ public sealed record SelfCheckItem(string NameVi, bool Passed, string DetailVi);
 public sealed record SelfCheckReport(bool AllCriticalPassed, IReadOnlyList<SelfCheckItem> Items)
 {
     public string ToSummaryTextVi() =>
-        string.Join(Environment.NewLine, Items.Select(i => $"{(i.Passed ? "[OK]" : "[CẦN LƯU Ý]")} {i.NameVi}: {i.DetailVi}"));
+        string.Join(Environment.NewLine, Items.Select(i => Say.It($"{i.NameVi}: {i.DetailVi}", $"{i.NameVi}: {i.DetailVi}")));
 }
 
 /// <summary>
@@ -35,12 +36,12 @@ public static class SystemSelfCheckService
             var probe = Path.Combine(storageDirectory, $".write-probe-{Guid.NewGuid():N}");
             File.WriteAllText(probe, "ok");
             File.Delete(probe);
-            items.Add(new SelfCheckItem("Lưu trữ cấu hình (%LOCALAPPDATA%)", true, "Đọc/ghi nguyên tử hoạt động bình thường."));
+            items.Add(new SelfCheckItem(Say.It("Chỗ lưu cài đặt", "Settings folder"), true, Say.It("ghi được", "writable")));
         }
         catch (Exception ex)
         {
             allCriticalOk = false;
-            items.Add(new SelfCheckItem("Lưu trữ cấu hình (%LOCALAPPDATA%)", false, $"Không thể ghi thư mục dữ liệu: {ex.Message}"));
+            items.Add(new SelfCheckItem(Say.It("Chỗ lưu cài đặt", "Settings folder"), false, Say.It($"không ghi được. {ex.Message}", $"not writable. {ex.Message}")));
         }
 
         // 2. Worker executable locator
@@ -48,12 +49,12 @@ public static class SystemSelfCheckService
         try
         {
             spec = WorkerExecutableLocator.ResolveDefault(baseDirectoryOverride);
-            items.Add(new SelfCheckItem("Gói tiến trình nhận diện (Worker)", true, $"Sẵn sàng ({Path.GetFileName(spec.ExecutablePath)})."));
+            items.Add(new SelfCheckItem(Say.It("Phần nhìn tay", "Hand reader"), true, Say.It("có đủ", "found")));
         }
         catch (Exception ex)
         {
             allCriticalOk = false;
-            items.Add(new SelfCheckItem("Gói tiến trình nhận diện (Worker)", false, ex.Message));
+            items.Add(new SelfCheckItem(Say.It("Phần nhìn tay", "Hand reader"), false, ex.Message));
         }
 
         // 3. Model manifest + SHA-256 integrity check
@@ -63,7 +64,7 @@ public static class SystemSelfCheckService
             if (manifestPath is null)
             {
                 allCriticalOk = false;
-                items.Add(new SelfCheckItem("Mô hình AI (hand_landmarker.task)", false, "Không tìm thấy tệp manifest.json của mô hình."));
+                items.Add(new SelfCheckItem(Say.It("Tệp nhận dạng bàn tay", "Hand model file"), false, Say.It("thiếu tệp mô tả", "its description file is missing")));
             }
             else
             {
@@ -75,7 +76,7 @@ public static class SystemSelfCheckService
                 if (!File.Exists(modelFullPath))
                 {
                     allCriticalOk = false;
-                    items.Add(new SelfCheckItem("Mô hình AI (hand_landmarker.task)", false, "Thiếu tệp mô hình đi kèm gói ứng dụng."));
+                    items.Add(new SelfCheckItem(Say.It("Tệp nhận dạng bàn tay", "Hand model file"), false, Say.It("thiếu. Giải nén lại bản tải về", "missing. Unzip the download again")));
                 }
                 else
                 {
@@ -84,12 +85,12 @@ public static class SystemSelfCheckService
                     if (actualSha == expectedSha)
                     {
                         var sizeMiB = stream.Length / (1024.0 * 1024.0);
-                        items.Add(new SelfCheckItem("Mô hình AI (hand_landmarker.task)", true, $"Khớp mã băm SHA-256 ({sizeMiB:F2} MiB · Offline CPU)."));
+                        items.Add(new SelfCheckItem(Say.It("Tệp nhận dạng bàn tay", "Hand model file"), true, Say.It($"nguyên vẹn ({sizeMiB:F1} MB)", $"intact ({sizeMiB:F1} MB)")));
                     }
                     else
                     {
                         allCriticalOk = false;
-                        items.Add(new SelfCheckItem("Mô hình AI (hand_landmarker.task)", false, "Sai mã băm SHA-256! Vui lòng giải nén lại gói cài đặt gốc."));
+                        items.Add(new SelfCheckItem(Say.It("Tệp nhận dạng bàn tay", "Hand model file"), false, Say.It("bị sửa hoặc hỏng. Giải nén lại bản tải về", "changed or damaged. Unzip the download again")));
                     }
                 }
             }
@@ -97,21 +98,21 @@ public static class SystemSelfCheckService
         catch (Exception ex)
         {
             allCriticalOk = false;
-            items.Add(new SelfCheckItem("Mô hình AI (hand_landmarker.task)", false, $"Lỗi kiểm tra mô hình: {ex.Message}"));
+            items.Add(new SelfCheckItem(Say.It("Tệp nhận dạng bàn tay", "Hand model file"), false, Say.It($"không kiểm tra được. {ex.Message}", $"could not be checked. {ex.Message}")));
         }
 
         // 4. Master Hotkey status
         items.Add(isHotkeyRegistered
-            ? new SelfCheckItem("Phím tắt tổng duy nhất", true, $"Đã đăng ký '{hotkeyLabel}'.")
-            : new SelfCheckItem("Phím tắt tổng duy nhất", false, $"Phím '{hotkeyLabel}' đang trùng với ứng dụng khác — hãy đổi phím tắt hoặc bật từ khay hệ thống."));
+            ? new SelfCheckItem(Say.It("Phím tắt", "Shortcut"), true, Say.It($"{hotkeyLabel} dùng được", $"{hotkeyLabel} works"))
+            : new SelfCheckItem(Say.It("Phím tắt", "Shortcut"), false, Say.It($"{hotkeyLabel} đang bị ứng dụng khác dùng", $"{hotkeyLabel} is taken by another app")));
 
         // 5. Camera PnP enumeration (non-streaming)
         items.Add(detectedCameraCount > 0
-            ? new SelfCheckItem("Thiết bị Camera (liệt kê không mở luồng)", true, $"Phát hiện {detectedCameraCount} mục thiết bị video.")
-            : new SelfCheckItem("Thiết bị Camera (liệt kê không mở luồng)", false, "Chưa thấy webcam kết nối."));
+            ? new SelfCheckItem(Say.It("Camera", "Camera"), true, Say.It($"thấy {detectedCameraCount} cái", $"{detectedCameraCount} found"))
+            : new SelfCheckItem(Say.It("Camera", "Camera"), false, Say.It("chưa thấy cái nào", "none found")));
 
         // 6. Display work area
-        items.Add(new SelfCheckItem("Màn hình hiển thị & DPI", detectedMonitorCount > 0, $"Sẵn sàng ({Math.Max(1, detectedMonitorCount)} màn hình · Per-Monitor DPI V2)."));
+        items.Add(new SelfCheckItem(Say.It("Màn hình", "Displays"), detectedMonitorCount > 0, Say.It($"{Math.Max(1, detectedMonitorCount)}", $"{Math.Max(1, detectedMonitorCount)}")));
 
         return new SelfCheckReport(allCriticalOk, items);
     }

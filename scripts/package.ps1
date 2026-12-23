@@ -74,7 +74,7 @@ try {
             component = [ordered]@{
                 type = "application"
                 name = "MotionControlStudio"
-                version = "1.1.0-rc.1"
+                version = "1.2.0-rc.1"
                 description = "Local-first Windows 11 x64 webcam hand gesture & pointer utility (0 cloud, 0 network, 0 telemetry)"
             }
         }
@@ -131,6 +131,8 @@ try {
                 Copy-Item -Path $docName -Destination (Join-Path $target $docName) -Force
             }
         }
+        New-Item -ItemType Directory -Force -Path (Join-Path $target "licenses") | Out-Null
+        Copy-Item -Path "src\MotionControl.App\Fonts\*-OFL.txt" -Destination (Join-Path $target "licenses") -Force
         if (Test-Path "browser-extension") {
             Copy-Item -Path "browser-extension" -Destination (Join-Path $target "browser-extension") -Recurse -Force
         }
@@ -195,7 +197,7 @@ pause
     $HostZip = Join-Path $ZipOut "MotionControlStudio-win-x64-host-only.zip"
     $LiteZip = Join-Path $ZipOut "MotionControlStudio-win-x64-lite.zip"
     $StandaloneZip = Join-Path $ZipOut "MotionControlStudio-win-x64-standalone.zip"
-    $ExtZip = Join-Path $ZipOut "MotionControlStudio-browser-extension-v1.0.1.zip"
+    $ExtZip = Join-Path $ZipOut "MotionControlStudio-browser-extension-v1.0.2.zip"
     $InstallerExe = Join-Path $ZipOut "MotionControlStudio-Setup-win-x64.exe"
     $NativeLiteZip = Join-Path $ZipOut "MotionControlStudio-v2.0-native-win-x64-lite.zip"
     $NativeStandaloneZip = Join-Path $ZipOut "MotionControlStudio-v2.0-native-win-x64-standalone.zip"
@@ -273,7 +275,7 @@ pause
     $shaLines.Add("$($report.fullStandaloneZipSha256)  MotionControlStudio-win-x64-standalone.zip")
     $shaLines.Add("$($report.hostOnlyZipSha256)  MotionControlStudio-win-x64-host-only.zip")
     if ($null -ne $report.browserExtensionZipSha256) {
-        $shaLines.Add("$($report.browserExtensionZipSha256)  MotionControlStudio-browser-extension-v1.0.1.zip")
+        $shaLines.Add("$($report.browserExtensionZipSha256)  MotionControlStudio-browser-extension-v1.0.2.zip")
     }
     if ($null -ne $report.installerExeSha256) {
         $shaLines.Add("$($report.installerExeSha256)  MotionControlStudio-Setup-win-x64.exe")

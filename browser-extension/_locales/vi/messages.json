@@ -1,8 +1,65 @@
 {
   "extName": {
-    "message": "Motion Control Studio — Cầu nối Tab Cục bộ"
+    "message": "Motion Control: đúng thẻ, đúng nhạc"
   },
   "extDesc": {
-    "message": "Điều khiển tab video/bài giảng hoặc Google Slides bằng cử chỉ tay qua Native Messaging cục bộ (100% Offline, 0 gửi dữ liệu)."
+    "message": "Vẫy tay để dừng, phát đúng thẻ đang có tiếng và lật Google Slides. Cần ứng dụng Motion Control Studio trên máy."
+  },
+  "waiting": {
+    "message": "Đang hỏi thăm ứng dụng"
+  },
+  "connected": {
+    "message": "Đã nối với ứng dụng"
+  },
+  "notConnected": {
+    "message": "Chưa nối được"
+  },
+  "lastAction": {
+    "message": "Vừa làm: $1"
+  },
+  "howTo": {
+    "message": "Mở Motion Control, vào Cài đặt, bật phần nối với trình duyệt rồi dán mã này vào."
+  },
+  "copy": {
+    "message": "Chép mã"
+  },
+  "copied": {
+    "message": "Đã chép"
+  },
+  "retry": {
+    "message": "Thử lại"
+  },
+  "privacy": {
+    "message": "Chỉ nói chuyện với ứng dụng trên máy này, không ghi lại trang bạn xem."
+  },
+  "codeLabel": {
+    "message": "Mã tiện ích"
+  },
+  "didMediaPlayPause": {
+    "message": "phát hoặc dừng"
+  },
+  "didMediaNext": {
+    "message": "tua tới 10 giây"
+  },
+  "didMediaPrevious": {
+    "message": "tua lại 10 giây"
+  },
+  "didVolumeUp": {
+    "message": "to tiếng"
+  },
+  "didVolumeDown": {
+    "message": "nhỏ tiếng"
+  },
+  "didSlideNext": {
+    "message": "trang sau"
+  },
+  "didSlidePrevious": {
+    "message": "trang trước"
+  },
+  "didScrollUp": {
+    "message": "cuộn lên"
+  },
+  "didScrollDown": {
+    "message": "cuộn xuống"
   }
 }
