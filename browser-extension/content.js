@@ -20,7 +20,7 @@
     switch (msg.action) {
       case "MediaPlayPause":
         if (media) {
-          if (media.paused) media.play();
+          if (media.paused) Promise.resolve(media.play()).catch(() => {});
           else media.pause();
           sendResponse({ handled: true });
           return true;

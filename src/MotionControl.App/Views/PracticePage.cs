@@ -19,11 +19,20 @@ public sealed class PracticePage : UserControl, IWallGuest
     private readonly IStudio _studio;
     private readonly MainWindow _window;
     private readonly DispatcherTimer _tick;
+    private readonly EventHandler _onTick;
+    private readonly MouseEventHandler _onWallMouseMove;
+    private readonly MouseEventHandler _onWallMouseLeave;
+    private readonly MouseButtonEventHandler _onWallMouseLeftButtonDown;
+    private readonly MouseButtonEventHandler _onWallMouseLeftButtonUp;
+    private readonly MouseEventHandler _onWallLostMouseCapture;
+    private readonly KeyEventHandler _onWallKeyDown;
+    private readonly KeyEventHandler _onWallKeyUp;
     private readonly WrapPanel _strip = new() { Margin = new Thickness(30, 16, 24, 24), HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private double _lastMs;
     private Lesson _lesson;
-    private bool _camera, _entered, _pressed, _hovering, _armed;
+    private bool _camera, _entered, _pressed, _hovering, _armed, _detached;
+    private int _cameraEpoch;
     private double _nextAt = -1, _morph;
     private HandPose _from = HandPose.Open, _to = HandPose.Open;
     private Point _mouse = new(0.5, 0.5);
@@ -39,27 +48,36 @@ public sealed class PracticePage : UserControl, IWallGuest
         _window = window;
         _lesson = Lessons.All.FirstOrDefault(l => !Learned.Contains(l.Id)) ?? Lessons.All[0];
         _tick = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
-        _tick.Tick += (_, _) => Tick();
+        _onTick = (_, _) => Tick();
+        _tick.Tick += _onTick;
 
         var wall = window.TheWall;
-        wall.MouseMove += (_, e) =>
+        _onWallMouseMove = (_, e) =>
         {
             if (!_entered || _camera) return;
             _hovering = true;
             _mouse = Limit(wall.ToPicture(e.GetPosition(wall)));
         };
-        wall.MouseLeave += (_, _) => _hovering = _entered && wall.IsKeyboardFocused;
-        wall.MouseLeftButtonDown += (_, _) =>
+        _onWallMouseLeave = (_, _) => _hovering = _entered && wall.IsKeyboardFocused;
+        _onWallMouseLeftButtonDown = (_, _) =>
         {
             if (!_entered || _camera) return;
             wall.Focus();
             wall.CaptureMouse();
             _pressed = true;
         };
-        wall.MouseLeftButtonUp += (_, _) => { _pressed = false; wall.ReleaseMouseCapture(); };
-        wall.LostMouseCapture += (_, _) => _pressed = false;
-        wall.KeyDown += (_, e) => Keys(e, down: true);
-        wall.KeyUp += (_, e) => Keys(e, down: false);
+        _onWallMouseLeftButtonUp = (_, _) => { _pressed = false; wall.ReleaseMouseCapture(); };
+        _onWallLostMouseCapture = (_, _) => _pressed = false;
+        _onWallKeyDown = (_, e) => Keys(e, down: true);
+        _onWallKeyUp = (_, e) => Keys(e, down: false);
+
+        wall.MouseMove += _onWallMouseMove;
+        wall.MouseLeave += _onWallMouseLeave;
+        wall.MouseLeftButtonDown += _onWallMouseLeftButtonDown;
+        wall.MouseLeftButtonUp += _onWallMouseLeftButtonUp;
+        wall.LostMouseCapture += _onWallLostMouseCapture;
+        wall.KeyDown += _onWallKeyDown;
+        wall.KeyUp += _onWallKeyUp;
 
         Content = new ScrollViewer
         {
@@ -125,6 +143,7 @@ public sealed class PracticePage : UserControl, IWallGuest
         if (!_entered)
             return;
         _entered = false;
+        _cameraEpoch++;
         _tick.Stop();
         _game = null;
         _pressed = false;
@@ -135,7 +154,37 @@ public sealed class PracticePage : UserControl, IWallGuest
         {
             _camera = false;
             if (_studio.Controller.CurrentState is MasterState.Calibrating or MasterState.Starting)
-                _ = _studio.Controller.StopAsync();
+                _ = StopCameraSafelyAsync();
+        }
+    }
+
+    public void Detach()
+    {
+        if (_detached)
+            return;
+        _detached = true;
+        Leave();
+        _tick.Stop();
+        _tick.Tick -= _onTick;
+        var wall = _window.TheWall;
+        wall.MouseMove -= _onWallMouseMove;
+        wall.MouseLeave -= _onWallMouseLeave;
+        wall.MouseLeftButtonDown -= _onWallMouseLeftButtonDown;
+        wall.MouseLeftButtonUp -= _onWallMouseLeftButtonUp;
+        wall.LostMouseCapture -= _onWallLostMouseCapture;
+        wall.KeyDown -= _onWallKeyDown;
+        wall.KeyUp -= _onWallKeyUp;
+    }
+
+    private async Task StopCameraSafelyAsync()
+    {
+        try
+        {
+            await _studio.Controller.StopAsync();
+        }
+        catch (Exception ex)
+        {
+            _window.Tell(ex.Message);
         }
     }
 
@@ -160,20 +209,45 @@ public sealed class PracticePage : UserControl, IWallGuest
 
     private async void UseCamera()
     {
+        var epoch = ++_cameraEpoch;
         _camera = true;
         _window.TheWall.Cursor = null;
         _window.TheWall.ShowHand([], true);
         Restart();
-        await _studio.Controller.StartCalibrationAsync();
+        try
+        {
+            await _studio.Controller.StartCalibrationAsync();
+            if (!_entered || !_camera || _detached)
+            {
+                if (_studio.Controller.CurrentState is MasterState.Calibrating or MasterState.Starting)
+                    await _studio.Controller.StopAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            if (epoch == _cameraEpoch)
+            {
+                _camera = false;
+                _window.Tell(Say.It($"Chưa mở được camera tập: {ex.Message}", $"Could not open practice camera: {ex.Message}"));
+            }
+        }
     }
 
     private async void UseMouse()
     {
+        _cameraEpoch++;
         _camera = false;
         _window.TheWall.Cursor = Cursors.None;
         _window.TheWall.ShowHand([], true);
-        if (_studio.Controller.CurrentState is not MasterState.Off)
-            await _studio.Controller.StopAsync();
+        try
+        {
+            if (_studio.Controller.CurrentState is not MasterState.Off)
+                await _studio.Controller.StopAsync();
+        }
+        catch (Exception ex)
+        {
+            _window.Tell(ex.Message);
+        }
         Restart();
     }
 

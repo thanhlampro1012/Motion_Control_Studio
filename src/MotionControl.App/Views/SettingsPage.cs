@@ -196,11 +196,18 @@ public sealed class SettingsPage : UserControl
             Fill();
             return;
         }
-        var settings = S.Clone();
-        settings.Hotkey = next;
-        await _window.SaveAsync(settings, done: Say.It($"Từ giờ nhấn {next.ToDisplayString()}.", $"From now on, press {next.ToDisplayString()}."));
-        Fill();
-        _window.Tell();
+        try
+        {
+            var settings = S.Clone();
+            settings.Hotkey = next;
+            await _window.SaveAsync(settings, done: Say.It($"Từ giờ nhấn {next.ToDisplayString()}.", $"From now on, press {next.ToDisplayString()}."));
+            Fill();
+            _window.Tell();
+        }
+        catch (Exception ex)
+        {
+            _window.Tell(ex.Message);
+        }
     }
 
     private void Export()
@@ -241,8 +248,15 @@ public sealed class SettingsPage : UserControl
     {
         if (!AskDialog.Ask(_window, Say.It("Trả danh sách về ban đầu?", "Reset the app list?"), Say.It("Ứng dụng bạn tự thêm và các động tác đã chỉnh sẽ mất.", "Apps you added and moves you changed will be lost."), Say.It("Trả về", "Reset"), Say.It("Giữ lại", "Keep")))
             return;
-        await _window.SaveAsync(profiles: new ProfilesDocument(), done: Say.It("Danh sách đã về ban đầu. Bật lại ứng dụng bạn cần.", "The list is reset. Turn on the apps you need."));
-        _window.Reload();
+        try
+        {
+            await _window.SaveAsync(profiles: new ProfilesDocument(), done: Say.It("Danh sách đã về ban đầu. Bật lại ứng dụng bạn cần.", "The list is reset. Turn on the apps you need."));
+            _window.Reload();
+        }
+        catch (Exception ex)
+        {
+            _window.Tell(ex.Message);
+        }
     }
 
     private SelfCheckReport Look4Trouble() => SystemSelfCheckService.RunOfflineHealthCheck(

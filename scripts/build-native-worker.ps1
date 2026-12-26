@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$OrtVersion = "1.32.0",
     [string]$OrtSha256 = "aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127",
     [string]$OnnxRuntimeDir = "",

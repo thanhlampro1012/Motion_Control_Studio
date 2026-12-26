@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $RepoRoot
 $TempVerifyRoot = Join-Path $RepoRoot "_temp\Kiểm Chứng Phát Hành Có Dấu 2026\Motion Control Studio"

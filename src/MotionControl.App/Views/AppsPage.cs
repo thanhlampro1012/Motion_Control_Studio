@@ -51,10 +51,14 @@ public sealed class AppsPage : UserControl
         })
             bar.Children.Add(Ui.Button(name, async () =>
             {
-                var doc = _studio.Profiles.Clone();
-                var said = BuiltInProfileCatalog.ApplyQuickScenario(doc, key);
-                await _window.SaveAsync(profiles: doc, done: said);
-                Fill();
+                try
+                {
+                    var doc = _studio.Profiles.Clone();
+                    var said = BuiltInProfileCatalog.ApplyQuickScenario(doc, key);
+                    await _window.SaveAsync(profiles: doc, done: said);
+                    Fill();
+                }
+                catch (Exception ex) { _window.Tell(ex.Message); }
             }));
         return bar;
     }
@@ -115,10 +119,14 @@ public sealed class AppsPage : UserControl
 
         var on = Ui.Switch("", profile.Enabled, async value =>
         {
-            var doc = _studio.Profiles.Clone();
-            BuiltInProfileCatalog.SetEnabled(doc, profile.Id, value);
-            await _window.SaveAsync(profiles: doc);
-            Fill();
+            try
+            {
+                var doc = _studio.Profiles.Clone();
+                BuiltInProfileCatalog.SetEnabled(doc, profile.Id, value);
+                await _window.SaveAsync(profiles: doc);
+                Fill();
+            }
+            catch (Exception ex) { _window.Tell(ex.Message); }
         });
         AutomationProperties.SetName(on, name);
         Grid.SetColumn(on, 3);
@@ -167,24 +175,31 @@ public sealed class AppsPage : UserControl
 
         async void Change(Action<AppProfile> change, bool redraw = false)
         {
-            var doc = _studio.Profiles.Clone();
-            var target = doc.Profiles.FirstOrDefault(p => p.Id == shown.Id);
-            if (target is null)
+            try
             {
-                BuiltInProfileCatalog.UpsertPreset(doc, shown.Id, enableImmediately: false);
-                target = doc.Profiles.First(p => p.Id == shown.Id);
+                var doc = _studio.Profiles.Clone();
+                var target = doc.Profiles.FirstOrDefault(p => p.Id == shown.Id);
+                if (target is null)
+                {
+                    BuiltInProfileCatalog.UpsertPreset(doc, shown.Id, enableImmediately: false);
+                    target = doc.Profiles.First(p => p.Id == shown.Id);
+                }
+                change(target);
+                var check = SettingsValidator.ValidateProfiles(doc);
+                if (!check.IsValid)
+                {
+                    _window.Tell(string.Join(" ", check.Errors));
+                    Fill();
+                    return;
+                }
+                await _window.SaveAsync(profiles: doc);
+                if (redraw)
+                    Fill();
             }
-            change(target);
-            var check = SettingsValidator.ValidateProfiles(doc);
-            if (!check.IsValid)
+            catch (Exception ex)
             {
-                _window.Tell(string.Join(" ", check.Errors));
-                Fill();
-                return;
+                _window.Tell(ex.Message);
             }
-            await _window.SaveAsync(profiles: doc);
-            if (redraw)
-                Fill();
         }
 
         foreach (var (move, pose, jobs) in Ui.Moves)
@@ -241,14 +256,18 @@ public sealed class AppsPage : UserControl
                 on => Change(p => p.AllowSafeTimedDrag = on ? true : null), Say.It("Tự thả sau 8 giây hoặc khi không thấy tay nữa.", "It lets go after 8 seconds or when your hand is gone.")));
         panel.Children.Add(Ui.Switch(Say.It("Hai tay chụm rồi kéo ra để phóng to", "Pinch with both hands and pull apart to zoom"), shown.AllowTwoHandZoom == true, async on =>
         {
-            var doc = _studio.Profiles.Clone();
-            if (doc.Profiles.FirstOrDefault(p => p.Id == shown.Id) is not { } target)
-                return;
-            target.AllowTwoHandZoom = on ? true : null;
-            var settings = _studio.Settings.Clone();
-            if (on)
-                settings.EnableTwoHandGestures = true;
-            await _window.SaveAsync(settings, doc);
+            try
+            {
+                var doc = _studio.Profiles.Clone();
+                if (doc.Profiles.FirstOrDefault(p => p.Id == shown.Id) is not { } target)
+                    return;
+                target.AllowTwoHandZoom = on ? true : null;
+                var settings = _studio.Settings.Clone();
+                if (on)
+                    settings.EnableTwoHandGestures = true;
+                await _window.SaveAsync(settings, doc);
+            }
+            catch (Exception ex) { _window.Tell(ex.Message); }
         }));
 
         var title = new TextBox { Text = BuiltInProfileCatalog.DisplayName(shown), MaxLength = 40 };
@@ -277,10 +296,14 @@ public sealed class AppsPage : UserControl
         if (BuiltInProfileCatalog.GetAllPresets().Any(p => p.Id == shown.Id))
             tools.Children.Add(Ui.Button(Say.It("Về như ban đầu", "Reset"), async () =>
             {
-                var doc = _studio.Profiles.Clone();
-                BuiltInProfileCatalog.UpsertPreset(doc, shown.Id, shown.Enabled);
-                await _window.SaveAsync(profiles: doc);
-                Fill();
+                try
+                {
+                    var doc = _studio.Profiles.Clone();
+                    BuiltInProfileCatalog.UpsertPreset(doc, shown.Id, shown.Enabled);
+                    await _window.SaveAsync(profiles: doc);
+                    Fill();
+                }
+                catch (Exception ex) { _window.Tell(ex.Message); }
             }));
         tools.Children.Add(Ui.Button(Say.It("Làm thêm một bản", "Duplicate"), () => Copy(shown)));
         tools.Children.Add(Ui.Button(Say.It("Lưu ra tệp để gửi", "Save a file to share"), () => Share(shown)));
@@ -289,11 +312,15 @@ public sealed class AppsPage : UserControl
             {
                 if (!AskDialog.Ask(_window, Say.It($"Bỏ \"{shown.Name}\"?", $"Remove \"{shown.Name}\"?"), Say.It("Các động tác bạn chọn cho ứng dụng này cũng mất.", "The moves you chose for it go too."), Say.It("Bỏ", "Remove"), Say.It("Giữ lại", "Keep")))
                     return;
-                var doc = _studio.Profiles.Clone();
-                doc.Profiles.RemoveAll(p => p.Id == shown.Id);
-                _open = null;
-                await _window.SaveAsync(profiles: doc);
-                Fill();
+                try
+                {
+                    var doc = _studio.Profiles.Clone();
+                    doc.Profiles.RemoveAll(p => p.Id == shown.Id);
+                    _open = null;
+                    await _window.SaveAsync(profiles: doc);
+                    Fill();
+                }
+                catch (Exception ex) { _window.Tell(ex.Message); }
             }));
         panel.Children.Add(tools);
         return panel;
@@ -317,14 +344,18 @@ public sealed class AppsPage : UserControl
 
     private void AddMenu(Button at) => RunningMenu(at, async exe =>
     {
-        var doc = _studio.Profiles.Clone();
-        var name = Path.GetFileNameWithoutExtension(exe);
-        doc.Profiles.Add(new AppProfile
+        try
         {
-            Id = FreeId(doc, name), Name = char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..], Enabled = true, ProcessNames = [exe],
-            Actions = new Dictionary<string, ProfileActionBinding>(StringComparer.Ordinal) { ["twoFingerScroll"] = ProfileActionBinding.Pair(ActionType.ScrollUp, ActionType.ScrollDown) }
-        });
-        await SaveNew(doc);
+            var doc = _studio.Profiles.Clone();
+            var name = Path.GetFileNameWithoutExtension(exe);
+            doc.Profiles.Add(new AppProfile
+            {
+                Id = FreeId(doc, name), Name = char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..], Enabled = true, ProcessNames = [exe],
+                Actions = new Dictionary<string, ProfileActionBinding>(StringComparer.Ordinal) { ["twoFingerScroll"] = ProfileActionBinding.Pair(ActionType.ScrollUp, ActionType.ScrollDown) }
+            });
+            await SaveNew(doc);
+        }
+        catch (Exception ex) { _window.Tell(ex.Message); }
     });
 
     private void RunningMenu(Button at, Action<string> chosen)
@@ -369,16 +400,23 @@ public sealed class AppsPage : UserControl
 
     private async void Copy(AppProfile source)
     {
-        var doc = _studio.Profiles.Clone();
-        var copy = JsonSerializer.Deserialize<AppProfile>(JsonSerializer.Serialize(source, SettingsJsonContext.DefaultOptions), SettingsJsonContext.DefaultOptions)!;
-        copy.Id = FreeId(doc, source.Id);
-        copy.Name = Say.It($"{BuiltInProfileCatalog.DisplayName(source)}, bản hai", $"{BuiltInProfileCatalog.DisplayName(source)}, copy");
-        copy.Enabled = false;
-        if (copy.BrowserMediaEnabled is not null)
-            copy.SetBrowserMediaOptIn(false);
-        copy.BrowserMediaEnabled = null;
-        doc.Profiles.Add(copy);
-        await SaveNew(doc);
+        try
+        {
+            var doc = _studio.Profiles.Clone();
+            var copy = JsonSerializer.Deserialize<AppProfile>(JsonSerializer.Serialize(source, SettingsJsonContext.DefaultOptions), SettingsJsonContext.DefaultOptions)!;
+            copy.Id = FreeId(doc, source.Id);
+            copy.Name = Say.It($"{BuiltInProfileCatalog.DisplayName(source)}, bản hai", $"{BuiltInProfileCatalog.DisplayName(source)}, copy");
+            copy.Enabled = false;
+            if (copy.BrowserMediaEnabled is not null)
+                copy.SetBrowserMediaOptIn(false);
+            copy.BrowserMediaEnabled = null;
+            doc.Profiles.Add(copy);
+            await SaveNew(doc);
+        }
+        catch (Exception ex)
+        {
+            _window.Tell(ex.Message);
+        }
     }
 
     private void Share(AppProfile profile)

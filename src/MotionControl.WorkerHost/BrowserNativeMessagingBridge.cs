@@ -86,7 +86,7 @@ public sealed class BrowserBridgePipeServer : IAsyncDisposable
                     PipeDirection.InOut,
                     maxNumberOfServerInstances: 4,
                     PipeTransmissionMode.Byte,
-                    PipeOptions.Asynchronous);
+                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 
                 _listeningReady.Set();
                 await server.WaitForConnectionAsync(ct).ConfigureAwait(false);
@@ -163,7 +163,7 @@ public static class BrowserNativeMessagingStdioRelay
     {
         var targetPipe = string.IsNullOrWhiteSpace(pipeName) ? BrowserBridgePipeServer.DefaultPipeName : pipeName;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        using var pipe = new NamedPipeClientStream(".", targetPipe, PipeDirection.InOut, PipeOptions.Asynchronous);
+        using var pipe = new NamedPipeClientStream(".", targetPipe, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 
         try
         {

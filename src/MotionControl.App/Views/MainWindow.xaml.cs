@@ -60,6 +60,8 @@ public partial class MainWindow : Window
         KeyDown += (_, e) => { if (e.Key == Key.F1) { GoTo(1); e.Handled = true; } };
         Closed += (_, _) =>
         {
+            _practice?.Detach();
+            _noticeTimer.Stop();
             studio.Controller.StatusChanged -= OnStatus;
             studio.Controller.HandSeen -= OnHand;
             studio.Controller.DryRunFrameProcessed -= OnPractice;
@@ -93,6 +95,7 @@ public partial class MainWindow : Window
     {
         var page = Math.Max(0, Names.SelectedIndex);
         Guest?.Leave();
+        _practice?.Detach();
         _building = true;
         _english = Say.English;
         _apps = new AppsPage(_studio, this);
