@@ -482,6 +482,28 @@ public sealed class CompetitiveFeaturesTests : IDisposable
             baseDirectoryOverride: isolatedBadBase);
 
         Assert.False(badReport.AllCriticalPassed);
+        var packagedWorkerItem = badReport.Items[1];
+        Assert.False(packagedWorkerItem.Passed);
+        Assert.Contains("motion_worker.exe", packagedWorkerItem.DetailVi);
+
+        // Simulate source checkout layout missing .venv/Scripts/python.exe -> must identify .venv rather than unzip prompt
+        var fakeDevRoot = Path.Combine(_tempDir, "fake-dev-checkout");
+        var fakeDevBin = Path.Combine(fakeDevRoot, "src", "App", "bin", "Release");
+        Directory.CreateDirectory(Path.Combine(fakeDevRoot, "worker"));
+        Directory.CreateDirectory(fakeDevBin);
+        File.WriteAllText(Path.Combine(fakeDevRoot, "worker", "__main__.py"), "# stub");
+        var devMissingVenvReport = SystemSelfCheckService.RunOfflineHealthCheck(
+            storageDirectory: _tempDir,
+            isHotkeyRegistered: true,
+            hotkeyLabel: "Ctrl + Alt + M",
+            detectedCameraCount: 1,
+            detectedMonitorCount: 1,
+            baseDirectoryOverride: fakeDevBin);
+
+        Assert.False(devMissingVenvReport.AllCriticalPassed);
+        Assert.False(devMissingVenvReport.Items[1].Passed);
+        Assert.Contains(".venv", devMissingVenvReport.Items[1].DetailVi);
+        Assert.DoesNotContain("motion_worker.exe", devMissingVenvReport.Items[1].DetailVi);
     }
 
     [Fact]

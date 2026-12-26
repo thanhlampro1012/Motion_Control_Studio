@@ -90,19 +90,41 @@ public static class WorkerExecutableLocator
         }
 
         // 2. Local developer repository layout (.venv + worker/__main__.py)
+        string? detectedDevRepo = null;
         var dir = new DirectoryInfo(appBase);
         for (var depth = 0; depth < 6 && dir is not null; depth++, dir = dir.Parent)
         {
             var workerMain = Path.Combine(dir.FullName, "worker", "__main__.py");
             var venvPython = Path.Combine(dir.FullName, ".venv", "Scripts", "python.exe");
-            if (File.Exists(workerMain) && File.Exists(venvPython))
+            if (File.Exists(workerMain))
             {
-                return new WorkerLaunchSpec(venvPython, ["-m", "worker"], dir.FullName, "python");
+                detectedDevRepo ??= dir.FullName;
+                if (File.Exists(venvPython))
+                {
+                    return new WorkerLaunchSpec(venvPython, ["-m", "worker"], dir.FullName, "python");
+                }
             }
         }
 
-        throw new FileNotFoundException(
-            Say.It("Thiếu phần nhìn tay đi kèm. Giải nén lại bản tải về.", "The hand reader is missing. Unzip the download again."));
+        if (detectedDevRepo is not null)
+        {
+            throw new FileNotFoundException(Say.It("Đang chạy từ mã nguồn nhưng thiếu môi trường Python (.venv\\Scripts\\python.exe). Hãy tạo .venv và cài worker\\requirements.lock.", "Running from a source checkout without the Python worker venv (.venv\\Scripts\\python.exe). Create .venv and install worker\\requirements.lock."));
+        }
+
+        throw new FileNotFoundException(Say.It("Thiếu tệp phần nhìn tay đi kèm (worker\\motion_worker\\motion_worker.exe). Hãy giải nén lại bản tải về.", "Missing packaged hand reader (worker\\motion_worker\\motion_worker.exe). Unzip the download again."));
+    }
+
+    public static bool IsSourceCheckoutLayout(string? baseDirectoryOverride = null)
+    {
+        var appBase = Path.GetFullPath(baseDirectoryOverride ?? AppContext.BaseDirectory);
+        var dir = new DirectoryInfo(appBase);
+        for (var depth = 0; depth < 6 && dir is not null; depth++, dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "worker", "__main__.py")))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool HasNativeExecutableAndModels(string exePath)

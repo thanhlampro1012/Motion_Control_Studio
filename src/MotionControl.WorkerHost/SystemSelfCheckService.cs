@@ -44,12 +44,20 @@ public static class SystemSelfCheckService
             items.Add(new SelfCheckItem(Say.It("Chỗ lưu cài đặt", "Settings folder"), false, Say.It($"không ghi được. {ex.Message}", $"not writable. {ex.Message}")));
         }
 
+        var isDevCheckout = WorkerExecutableLocator.IsSourceCheckoutLayout(baseDirectoryOverride);
+
         // 2. Worker executable locator
         WorkerLaunchSpec? spec = null;
         try
         {
             spec = WorkerExecutableLocator.ResolveDefault(baseDirectoryOverride);
-            items.Add(new SelfCheckItem(Say.It("Phần nhìn tay", "Hand reader"), true, Say.It("có đủ", "found")));
+            var isPythonModuleVenv = spec.EngineKind == "python" && spec.Arguments.Contains("-m");
+            var modeDetail = spec.EngineKind == "native"
+                ? Say.It("có đủ (C++20 ONNX)", "found (C++20 ONNX)")
+                : (isPythonModuleVenv
+                    ? Say.It("có đủ (Python .venv · mã nguồn)", "found (Python .venv · source)")
+                    : Say.It("có đủ (Python đóng gói)", "found (packaged Python)"));
+            items.Add(new SelfCheckItem(Say.It("Phần nhìn tay", "Hand reader"), true, modeDetail));
         }
         catch (Exception ex)
         {
@@ -64,7 +72,12 @@ public static class SystemSelfCheckService
             if (manifestPath is null)
             {
                 allCriticalOk = false;
-                items.Add(new SelfCheckItem(Say.It("Tệp nhận dạng bàn tay", "Hand model file"), false, Say.It("thiếu tệp mô tả", "its description file is missing")));
+                items.Add(new SelfCheckItem(
+                    Say.It("Tệp nhận dạng bàn tay", "Hand model file"),
+                    false,
+                    isDevCheckout
+                        ? Say.It("thiếu worker\\models\\manifest.json trong mã nguồn", "missing worker\\models\\manifest.json in source checkout")
+                        : Say.It("thiếu tệp mô tả (manifest.json). Giải nén lại bản tải về", "its description file (manifest.json) is missing. Unzip the download again")));
             }
             else
             {
@@ -76,7 +89,12 @@ public static class SystemSelfCheckService
                 if (!File.Exists(modelFullPath))
                 {
                     allCriticalOk = false;
-                    items.Add(new SelfCheckItem(Say.It("Tệp nhận dạng bàn tay", "Hand model file"), false, Say.It("thiếu. Giải nén lại bản tải về", "missing. Unzip the download again")));
+                    items.Add(new SelfCheckItem(
+                        Say.It("Tệp nhận dạng bàn tay", "Hand model file"),
+                        false,
+                        isDevCheckout
+                            ? Say.It($"thiếu {modelFile} trong worker\\models\\", $"missing {modelFile} in worker\\models\\")
+                            : Say.It($"thiếu {modelFile}. Giải nén lại bản tải về", $"missing {modelFile}. Unzip the download again")));
                 }
                 else
                 {
@@ -90,7 +108,12 @@ public static class SystemSelfCheckService
                     else
                     {
                         allCriticalOk = false;
-                        items.Add(new SelfCheckItem(Say.It("Tệp nhận dạng bàn tay", "Hand model file"), false, Say.It("bị sửa hoặc hỏng. Giải nén lại bản tải về", "changed or damaged. Unzip the download again")));
+                        items.Add(new SelfCheckItem(
+                            Say.It("Tệp nhận dạng bàn tay", "Hand model file"),
+                            false,
+                            isDevCheckout
+                                ? Say.It($"{modelFile} sai SHA-256 trong mã nguồn", $"{modelFile} SHA-256 mismatch in source checkout")
+                                : Say.It($"{modelFile} bị sửa hoặc hỏng. Giải nén lại bản tải về", $"{modelFile} changed or damaged. Unzip the download again")));
                     }
                 }
             }
